@@ -21,9 +21,9 @@ USER azinco
 CMD ["python", "-c", "import azinco_worker; print('azinco-worker', azinco_worker.__version__, '- no queue consumer until Phase 1')"]
 
 FROM base AS dev
-# OCR trial (DEC-09): Tesseract + English data in the test image only, not in runtime.
+# OCR trial (DEC-09): Tesseract + English and Urdu data in the test image only, not in runtime.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng \
+ && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-urd \
  && rm -rf /var/lib/apt/lists/*
 RUN --mount=type=cache,target=/root/.cache/pip pip install ".[dev]"
 COPY services/worker/tests ./tests

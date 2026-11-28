@@ -1,7 +1,7 @@
 """Golden-set CLI.
 
 python -m azinco_worker.goldens check   <set_dir>                 # integrity (CI)
-python -m azinco_worker.goldens build   <set_dir> [--seed N] [--count N]   # [MOCK] synthetic
+python -m azinco_worker.goldens build   <set_dir> [--seed N] [--count N] [--kind en|ur]  # [MOCK]
 python -m azinco_worker.goldens run     <set_dir> --out report.json        # [MOCK] provider
 python -m azinco_worker.goldens compare <report.json> <baseline.json>      # regression gate
 """
@@ -25,6 +25,7 @@ from azinco_worker.goldens.core import (
 )
 from azinco_worker.goldens.predictors import gateway_categorizer
 from azinco_worker.goldens.synth import SYNTHETIC_CHART, generate
+from azinco_worker.goldens.synth_ur import generate_ur
 from azinco_worker.graph.demo import mock_gateway
 
 
@@ -37,6 +38,7 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("set_dir", type=Path)
     b.add_argument("--seed", type=int, default=20261118)
     b.add_argument("--count", type=int, default=100)
+    b.add_argument("--kind", choices=["en", "ur"], default="en", help="ur = Urdu OCR set (60)")
     r = sub.add_parser("run")
     r.add_argument("set_dir", type=Path)
     r.add_argument("--out", type=Path, required=True)
@@ -54,7 +56,21 @@ def main(argv: list[str] | None = None) -> int:
                 f"items={len(g.items)} policy={m_.data_policy}"
             )
         elif args.cmd == "build":
-            items = generate(seed=args.seed, count=args.count)
+            if args.kind == "ur":
+                seed = args.seed if args.seed != 20261118 else 20261129
+                items = generate_ur(seed=seed)
+                description = (
+                    "[MOCK] Synthetic Urdu bills and invoices for invented PK businesses "
+                    "(Naskh, Nastaliq, mixed English/Urdu); for the OCR trial (DEC-09)."
+                )
+                generator = f"azinco_worker.goldens.synth_ur seed={seed}"
+            else:
+                items = generate(seed=args.seed, count=args.count)
+                description = (
+                    "[MOCK] Synthetic invoices, bills and receipts for invented "
+                    "PK and GB businesses; labels proposed by the generator."
+                )
+                generator = f"azinco_worker.goldens.synth seed={args.seed} count={args.count}"
             g = write_set(
                 args.set_dir,
                 {
@@ -62,9 +78,8 @@ def main(argv: list[str] | None = None) -> int:
                     "version": args.set_dir.name,
                     "status": "draft",
                     "data_policy": "synthetic",
-                    "description": "[MOCK] Synthetic invoices, bills and receipts for invented "
-                    "PK and GB businesses; labels proposed by the generator.",
-                    "generator": f"azinco_worker.goldens.synth seed={args.seed} count={args.count}",
+                    "description": description,
+                    "generator": generator,
                     "created": datetime.now(UTC).date().isoformat(),
                     "labelled_by": "generator ([MOCK]) - awaiting Reviewer of Record confirmation",
                     "chart_of_accounts": SYNTHETIC_CHART,

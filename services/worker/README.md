@@ -29,8 +29,8 @@ process resumes from PostgreSQL and finishes **without calling the model again**
 
 ## OCR trial harness (`azinco_worker.ocr`, ADR-0010, DEC-09)
 
-Renders synthetic golden-set documents as page images, runs an `OcrEngine` (Tesseract self-hosted,
-or **[MOCK]**), reads fields with fixed rules and reports field accuracy, character error rate,
+Renders synthetic golden-set documents (English, and Urdu in Naskh / Nastaliq) as page images,
+runs an `OcrEngine` (Tesseract self-hosted, or **[MOCK]**), reads fields with fixed rules and reports field accuracy, character error rate,
 evidence-locatable rate and latency. Cloud engines are added only after the Owner approves the
 DEC-09 trial. Synthetic data only.
 

@@ -35,7 +35,9 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "N", "SIM", "RUF", "DTZ"]
 known-first-party = ["azinco_worker", "tests"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "S603"]
+"tests/**" = ["S101", "S603", "RUF001"]
+# Urdu sample text (Arabic full stop etc.) is intentional in the synthetic Urdu generator.
+"azinco_worker/goldens/synth_ur.py" = ["RUF001"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

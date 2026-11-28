@@ -1,6 +1,7 @@
 """OCR trial CLI (DEC-09). Synthetic golden sets only.
 
 python -m azinco_worker.ocr trial  <set_dir> --engine tesseract --out report.json [--limit N]
+python -m azinco_worker.ocr trial  <urdu_set> --engine tesseract --lang urd+eng --out r.json
 python -m azinco_worker.ocr trial  <set_dir> --engine mock      --out report.json   # [MOCK]
 python -m azinco_worker.ocr render <set_dir> <out_dir> [--limit N]   # save page images to inspect
 """
@@ -26,6 +27,7 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("set_dir", type=Path)
     t.add_argument("--engine", choices=["tesseract", "mock"], default="tesseract")
     t.add_argument("--lang", default="eng", help="Tesseract languages, e.g. eng or eng+urd")
+    t.add_argument("--tessdata-dir", help="folder with *.traineddata (e.g. urd)")
     t.add_argument("--out", type=Path, required=True)
     t.add_argument("--limit", type=int)
     t.add_argument("--summary-only", action="store_true")
@@ -44,7 +46,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"RENDERED {min(args.limit, len(golden.items))} -> {args.out_dir}")
             return 0
         if args.engine == "tesseract":
-            shared = TesseractEngine(languages=args.lang)
+            shared = TesseractEngine(languages=args.lang, tessdata_dir=args.tessdata_dir)
 
             def engine_for(item: Item) -> OcrEngine:
                 return shared

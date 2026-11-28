@@ -36,13 +36,20 @@ class TesseractEngine:
 
     engine_id = "tesseract"
 
-    def __init__(self, languages: str = "eng", binary: str | None = None, timeout: float = 60.0):
+    def __init__(
+        self,
+        languages: str = "eng",
+        binary: str | None = None,
+        timeout: float = 60.0,
+        tessdata_dir: str | None = None,
+    ):
         found = binary or shutil.which("tesseract")
         if not found:
             raise OcrError("tesseract binary not found (install tesseract-ocr)")
         self._bin = found
         self._langs = languages
         self._timeout = timeout
+        self._tessdata = ["--tessdata-dir", tessdata_dir] if tessdata_dir else []
         self.version = self._version()
 
     def _version(self) -> str:
@@ -55,7 +62,19 @@ class TesseractEngine:
     def recognize(self, image: bytes) -> OcrResult:
         try:
             done = subprocess.run(  # noqa: S603 - fixed argv, image passed on stdin
-                [self._bin, "stdin", "stdout", "-l", self._langs, "tsv"],
+                [
+                    self._bin,
+                    "stdin",
+                    "stdout",
+                    *self._tessdata,
+                    "-l",
+                    self._langs,
+                    # TSV via variables, not the "tsv" config file (absent in custom tessdata dirs)
+                    "-c",
+                    "tessedit_create_tsv=1",
+                    "-c",
+                    "tessedit_create_txt=0",
+                ],
                 input=image,
                 capture_output=True,
                 timeout=self._timeout,
@@ -65,7 +84,10 @@ class TesseractEngine:
             raise OcrError(f"tesseract timed out after {self._timeout}s") from exc
         if done.returncode != 0:
             raise OcrError(f"tesseract failed: {done.stderr.decode(errors='replace')[:300]}")
-        text, words = parse_tsv(done.stdout.decode("utf-8", errors="replace"))
+        tsv = done.stdout.decode("utf-8", errors="replace")
+        if not tsv.startswith("level\t"):  # never accept a silent non-TSV answer
+            raise OcrError(f"tesseract returned no TSV: {tsv[:120]!r}")
+        text, words = parse_tsv(tsv)
         return OcrResult(
             engine_id=f"{self.engine_id}:{self._langs}",
             engine_version=self.version,

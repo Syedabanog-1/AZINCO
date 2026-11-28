@@ -78,6 +78,9 @@ class Item(_Strict):
     document: Annotated[str, Field(min_length=20)]
     document_sha256: Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
     expected: Expected
+    # How the OCR trial draws the page (DEC-09): None/"latin" = default font; "naskh" or
+    # "nastaliq" = Urdu script styles (Nastaliq is the common Urdu print style and harder to OCR).
+    render_style: Literal["latin", "naskh", "nastaliq"] | None = None
 
     @model_validator(mode="after")
     def _hash_matches(self) -> Self:

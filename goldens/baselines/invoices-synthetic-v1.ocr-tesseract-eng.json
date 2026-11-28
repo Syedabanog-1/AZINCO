@@ -11,8 +11,8 @@
       "field_accuracy.overall": 1.0,
       "field_accuracy.supplier": 1.0,
       "field_accuracy.total": 1.0,
-      "latency_ms_mean": 204.2,
-      "latency_ms_p95": 259.1
+      "latency_ms_mean": 198.6,
+      "latency_ms_p95": 242.6
     },
     "clean": {
       "all_fields_correct": 1.0,
@@ -25,8 +25,8 @@
       "field_accuracy.overall": 1.0,
       "field_accuracy.supplier": 1.0,
       "field_accuracy.total": 1.0,
-      "latency_ms_mean": 194.4,
-      "latency_ms_p95": 219.0
+      "latency_ms_mean": 196.0,
+      "latency_ms_p95": 234.7
     },
     "noisy": {
       "all_fields_correct": 0.9,
@@ -39,11 +39,27 @@
       "field_accuracy.overall": 0.97,
       "field_accuracy.supplier": 0.95,
       "field_accuracy.total": 0.9,
-      "latency_ms_mean": 296.5,
-      "latency_ms_p95": 360.2
+      "latency_ms_mean": 288.4,
+      "latency_ms_p95": 312.3
     }
   },
-  "created_at": "2026-11-28T22:26:13+00:00",
+  "by_style": {
+    "latin": {
+      "all_fields_correct": 0.98,
+      "cer_mean": 0.0096,
+      "cer_p95": 0.0551,
+      "evidence_locatable": 0.998,
+      "field_accuracy.currency": 1.0,
+      "field_accuracy.invoice_date": 1.0,
+      "field_accuracy.invoice_number": 1.0,
+      "field_accuracy.overall": 0.994,
+      "field_accuracy.supplier": 0.99,
+      "field_accuracy.total": 0.98,
+      "latency_ms_mean": 214.7,
+      "latency_ms_p95": 304.9
+    }
+  },
+  "created_at": "2026-11-28T22:52:48+00:00",
   "engine_id": "tesseract:eng",
   "engine_version": "tesseract 5.3.4",
   "errors": 0,
@@ -60,10 +76,10 @@
     "field_accuracy.overall": 0.994,
     "field_accuracy.supplier": 0.99,
     "field_accuracy.total": 0.98,
-    "latency_ms_mean": 215.8,
-    "latency_ms_p95": 305.9
+    "latency_ms_mean": 214.7,
+    "latency_ms_p95": 304.9
   },
-  "render_version": "render-v1",
+  "render_version": "render-v2",
   "set_id": "invoices-synthetic",
   "set_version": "v1"
 }

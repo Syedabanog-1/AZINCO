@@ -6,6 +6,7 @@ import hashlib
 import io
 import os
 import shutil
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -16,7 +17,15 @@ from PIL import Image
 
 from azinco_worker.goldens.core import load_set
 from azinco_worker.goldens.model import Difficulty, Expected, ExpectedFields, Item, sha256
-from azinco_worker.ocr import MockEngine, OcrResult, TesseractEngine, cer, read_fields, run_trial
+from azinco_worker.ocr import (
+    MockEngine,
+    OcrError,
+    OcrResult,
+    TesseractEngine,
+    cer,
+    read_fields,
+    run_trial,
+)
 from azinco_worker.ocr.engines import parse_tsv
 from azinco_worker.ocr.metrics import levenshtein
 from azinco_worker.ocr.render import PAGE_H, PAGE_W, render_item
@@ -173,3 +182,110 @@ def test_tesseract_reads_a_clean_rendered_invoice() -> None:
     assert fields.get("invoice_number") == "SYN-51430"
     assert fields.get("total") == "14194.81"
     assert result.words and all(0 <= w.bbox.x <= 1 for w in result.words)
+
+
+# ---------------------------------------------------------------- Urdu (DEC-09 Urdu set)
+SET_UR = GOLDENS / "sets" / "invoices-synthetic-ur" / "v1"
+LRM, RLM = chr(0x200E), chr(0x200F)  # invisible direction marks that OCR engines emit
+
+
+def test_reads_urdu_labels_in_logical_order() -> None:
+    text = "انوائس\nمنجانب: گرینائٹ پراپرٹیز\nبل نمبر: SYN-15917\nتاریخ: 22/07/2026\n"
+    text += "کرنسی: PKR\nکل رقم: PKR 162575.32"
+    assert read_fields(text) == {
+        "invoice_number": "SYN-15917",
+        "invoice_date": "2026-07-22",
+        "supplier": "گرینائٹ پراپرٹیز",
+        "currency": "PKR",
+        "total": "162575.32",
+    }
+
+
+def test_reads_visual_order_lines_direction_marks_and_urdu_digits() -> None:
+    text = f"بل نمبر: SYN-15917{RLM}\nPKR کرنسی:{LRM}\nPKR 162575.32 کل رقم:{LRM}\n"
+    text += "تاریخ: ۲۲/۰۷/۲۰۲۶"
+    fields = read_fields(text)
+    assert fields["invoice_number"] == "SYN-15917"
+    assert fields["currency"] == "PKR"
+    assert fields["total"] == "162575.32"
+    assert fields["invoice_date"] == "2026-07-22"  # Urdu digits normalised
+
+
+def test_arabic_letter_forms_become_urdu_forms() -> None:
+    arabic_yeh_kaf = "منجانب: " + "كي"  # Arabic kaf + Arabic yeh
+    assert read_fields(arabic_yeh_kaf)["supplier"] == "کی"  # Urdu kaf + Urdu yeh
+
+
+def test_urdu_set_composition_and_determinism() -> None:
+    from azinco_worker.goldens.synth_ur import generate_ur
+
+    a, b = generate_ur(), generate_ur()
+    assert [i.document_sha256 for i in a] == [i.document_sha256 for i in b]
+    assert len(a) == 60
+    assert sum(i.render_style == "nastaliq" for i in a) == 15 + 8 + 3
+    assert all(i.language == "ur" and i.jurisdiction == "PK" for i in a)
+    assert {f for i in a for f in i.expected.flags} == {
+        "prompt_injection",
+        "totals_mismatch",
+        "duplicate",
+    }
+
+
+def test_urdu_pages_render_right_aligned_and_deterministic() -> None:
+    golden = load_set(SET_UR)
+    nastaliq = next(i for i in golden.items if i.render_style == "nastaliq")
+    png = render_item(nastaliq)
+    assert png == render_item(nastaliq)
+    img = Image.open(io.BytesIO(png)).convert("L")
+    # Urdu lines are right-aligned: ink in the right half of the top band, little on the left.
+    top = img.crop((0, 60, PAGE_W, 260))
+    left, right = top.crop((0, 0, PAGE_W // 2, 200)), top.crop((PAGE_W // 2, 0, PAGE_W, 200))
+
+    def ink(im: Image.Image) -> int:
+        histogram = im.histogram()  # 256 bins for an "L" image
+        return sum(histogram[:128])
+
+    assert ink(right) > 5 * max(ink(left), 1)
+
+
+def test_mock_engine_trial_on_the_urdu_set_is_perfect() -> None:
+    golden = load_set(SET_UR)
+    report = run_trial(golden, lambda item: MockEngine(item.document), "t")
+    assert report.metrics["field_accuracy.overall"] == 1.0
+    assert report.metrics["evidence_locatable"] == 1.0
+    assert set(report.by_style) == {"naskh", "nastaliq"}
+
+
+def test_non_tsv_output_is_an_error_not_an_empty_page(tmp_path: Path) -> None:
+    if sys.platform == "win32":
+        fake = tmp_path / "tesseract.bat"
+        fake.write_text("@echo off\r\necho tesseract 0.0\r\nexit /b 0\r\n", encoding="utf-8")
+    else:
+        fake = tmp_path / "tesseract"
+        fake.write_text("#!/bin/sh\necho 'tesseract 0.0'\nexit 0\n", encoding="utf-8")
+        fake.chmod(0o755)
+    engine = TesseractEngine(binary=str(fake))
+    with pytest.raises(OcrError, match="no TSV"):
+        engine.recognize(b"png")
+
+
+def _has_urdu() -> bool:
+    binary = shutil.which("tesseract")
+    if binary is None:
+        return False
+    import subprocess
+
+    langs = subprocess.run(
+        [binary, "--list-langs"], capture_output=True, text=True, check=False
+    ).stdout
+    return "urd" in langs.split()
+
+
+@pytest.mark.skipif(not _has_urdu(), reason="tesseract Urdu data (urd) not installed")
+def test_tesseract_reads_a_clean_naskh_bill() -> None:
+    golden = load_set(SET_UR)
+    item = next(
+        i for i in golden.items if i.render_style == "naskh" and i.difficulty is Difficulty.CLEAN
+    )
+    result = TesseractEngine(languages="urd+eng").recognize(render_item(item))
+    assert read_fields(result.text).get("invoice_date") == str(item.expected.fields.invoice_date)

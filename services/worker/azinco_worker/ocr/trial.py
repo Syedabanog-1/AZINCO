@@ -27,12 +27,12 @@ from dataclasses import asdict, dataclass, field
 from azinco_worker.goldens.core import GoldenSet
 from azinco_worker.goldens.model import Item
 from azinco_worker.ocr.engines import OcrEngine
-from azinco_worker.ocr.fields import read_fields
+from azinco_worker.ocr.fields import normalise_ocr_text, read_fields
 from azinco_worker.ocr.metrics import cer
 from azinco_worker.ocr.model import OcrResult
 from azinco_worker.ocr.render import render_item
 
-RENDER_VERSION = "render-v1"
+RENDER_VERSION = "render-v2"  # v2: Urdu Naskh / Nastaliq styles
 FIELDS = ("invoice_number", "invoice_date", "supplier", "currency", "total")
 EngineFactory = Callable[[Item], OcrEngine]
 
@@ -42,6 +42,7 @@ class ItemResult:
     item_id: str
     difficulty: str
     language: str
+    style: str
     expected: dict[str, str]
     read: dict[str, str]
     correct: dict[str, bool]
@@ -65,6 +66,7 @@ class TrialReport:
     errors: int
     metrics: dict[str, float | None] = field(default_factory=dict)
     by_difficulty: dict[str, dict[str, float | None]] = field(default_factory=dict)
+    by_style: dict[str, dict[str, float | None]] = field(default_factory=dict)
     results: list[ItemResult] = field(default_factory=list)
 
     def to_json(self, include_items: bool = True) -> str:
@@ -81,7 +83,7 @@ def _expected(item: Item) -> dict[str, str]:
 
 
 def _token(s: str) -> str:
-    return re.sub(r"[^0-9A-Za-z؀-ۿ]", "", s).lower()
+    return re.sub(r"[^0-9A-Za-z\u0600-\u06ff]", "", normalise_ocr_text(s)).lower()
 
 
 def _variants(value: str) -> list[str]:
@@ -127,6 +129,7 @@ def run_item(item: Item, engine: OcrEngine) -> tuple[ItemResult, str, str]:
                 item_id=item.item_id,
                 difficulty=item.difficulty.value,
                 language=item.language,
+                style=item.render_style or "latin",
                 expected=expected,
                 read={},
                 correct=dict.fromkeys(expected, False),
@@ -148,6 +151,7 @@ def run_item(item: Item, engine: OcrEngine) -> tuple[ItemResult, str, str]:
             item_id=item.item_id,
             difficulty=item.difficulty.value,
             language=item.language,
+            style=item.render_style or "latin",
             expected=expected,
             read=read,
             correct=correct,
@@ -209,4 +213,8 @@ def run_trial(
     for r in results:
         groups[r.difficulty].append(r)
     report.by_difficulty = {g: _summarise(rs) for g, rs in sorted(groups.items())}
+    styles: dict[str, list[ItemResult]] = defaultdict(list)
+    for r in results:
+        styles[r.style].append(r)
+    report.by_style = {g: _summarise(rs) for g, rs in sorted(styles.items())}
     return report
