@@ -8,6 +8,7 @@ Governance: `docs/governance/golden-set-plan.md` (BS §7.4, §8.8, §13). Code:
 | `sets/<set-id>/<version>/manifest.yaml` | Set metadata: status, data policy, chart of accounts, who labelled and who **reviewed**, hash of `items.jsonl` |
 | `sets/<set-id>/<version>/items.jsonl` | One item per line: document, its SHA-256, expected account, fields and flags |
 | `baselines/*.json` | Accepted reports; CI fails if a new run is worse (`compare`) |
+| `baselines/*.ocr-*.json` | OCR trial summaries (DEC-09, ADR-0010) — e.g. Tesseract baseline on synthetic renders |
 
 ## First set: `invoices-synthetic/v1` — status **draft**
 
