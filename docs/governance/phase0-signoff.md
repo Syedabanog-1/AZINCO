@@ -4,12 +4,14 @@
 |---|---|
 | Base Standard | §15 (exit gate), §8.7 (approvals record name, licence status and time) |
 | Rule | Signatures are added by the people themselves (commit or signed PDF stored beside this file). An AI assistant never signs. |
+| Owner | **Aun Ali Zaidi, FCMA** — Owner of AZINCO and also the named Reviewer of Record (DEC-13). Technical Lead: Syeda Gulzar Bano |
+| Dual role | Allowed with safeguards: four-eyes approvals need a different second qualified reviewer (enforced by the platform); security review signed by someone independent of the Owner and the developer; legal review by external counsel |
 
 ## Items to approve
 
 | Item | Document | Approver role | Name | Licence / registration | Decision | Date |
 |---|---|---|---|---|---|---|
-| ADR-0001 … ADR-0016 | `docs/adr/` | Owner | | — | | |
+| ADR-0001 … ADR-0016 | `docs/adr/` (Pack 1) | Owner | Aun Ali Zaidi | — | | |
 | Threat model | `threat-model.md` | Security reviewer | | — | | |
 | Security checklist | `phase0-security-checklist.md` | Security reviewer | | — | | |
 | Delivery-mode matrix | `delivery-mode-matrix.md` | Reviewer of Record + counsel | | | | |
@@ -19,6 +21,10 @@
 | Named Reviewer of Record (DEC-13) | — | Owner | Aun Ali Zaidi, FCMA | CIMA (UK) — membership no. `######` (masked); verified 2026-11-18 (evidence held outside the repository) | Named and verified — owner signature pending | 2026-11-18 |
 
 ## Owner decisions
+
+Decisions below were communicated by the Technical Lead; the Owner confirms them by signing Pack 1
+(`signoff-pack/01-ADR-approval-pack-owner.pdf`). Open decisions DEC-09, DEC-10 and GAP-ACC-04 are
+briefed in `signoff-pack/04-Owner-Decision-Brief.pdf`.
 
 | ID | Question | Current value |
 |---|---|---|
