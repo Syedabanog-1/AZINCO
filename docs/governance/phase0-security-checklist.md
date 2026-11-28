@@ -22,7 +22,7 @@
 | DB roles: no superuser / BYPASSRLS; no DELETE for runtime roles | ✅ | `verify_stack` (39/39 on 2026-11-18) |
 | Services bound to localhost; ledger not exposed | ✅ | `verify_stack` |
 | Agents cannot write the books or approve | ✅ | `test_ledger_db.py`, ledger `test_api.py`, worker `test_graph.py`, `verify_stack` worker check |
-| CI supply chain | 🟡 | read-only token, pinned versions, Dependabot; ⏳ digest pinning |
+| CI supply chain | 🟡 | read-only token, Dependabot (pip, npm, actions, Dockerfiles, compose); GitHub Actions pinned to commit SHAs ✅ (2026-11-28); `infra/ci/check_pins.py` gate in CI ✅; container image digests ⏳ owner runs `python infra/ci/pin_images.py` (needs Docker) then CI must be green |
 
 ## Phase 0 acceptance criteria
 
