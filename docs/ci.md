@@ -23,6 +23,24 @@ Only the exact `[MOCK]` values in `.gitleaks.toml` are exempt from secret scanni
 * To pin or refresh image digests on a machine with Docker: `python infra/ci/pin_images.py`.
 * Dependabot updates actions, Dockerfiles and compose images weekly, keeping tag and pin together.
 
+## Dependency update policy (Dependabot)
+
+* Patch and minor updates arrive **grouped** (React pair, Tailwind pair, ESLint, GitHub Actions,
+  Python minor) and are merged when all four CI jobs are green.
+* **Major upgrades of runtimes and toolchains are not taken from Dependabot.** They get their own
+  branch, a short note of what changes, and an owner decision:
+
+| Component | Current | Held major | Why it waits |
+|---|---|---|---|
+| Node.js (web image) | 22 | 26 | Runtime change for the whole web app; `@types/node` must move with it |
+| Python (api, ledger, worker images) | 3.12 | 3.15 | All services, mypy/ruff `target-version` and dependencies must move together |
+| TypeScript | 5.x | 7.x | New compiler; the Dependabot PR failed CI |
+| Redis | 7 | 8 | Licence terms differ from 7.x — review before adopting (alternative: a compatible fork) |
+| pgvector / PostgreSQL | pg16 | — | Database major upgrades need a dump/restore plan |
+
+* GitHub Actions majors (checkout/setup-node/setup-python v7) are low-risk: merge the pinned
+  Dependabot PRs when CI is green.
+
 ## Branch protection for `main` (set once on GitHub)
 
 GitHub → repository → **Settings → Branches → Add branch ruleset** (or *Add rule*), target `main`:
