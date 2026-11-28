@@ -6,7 +6,7 @@ on pushes to `main` and manually (`workflow_dispatch`). Read-only token (`conten
 | Job | What it proves | Fails when |
 |---|---|---|
 | `python` | ruff lint + format; `mypy --strict` for py-common, rule-engine, api, ledger; rule-pack activation gate; unit + Hypothesis property tests | any lint/type error, failing test, invalid or untested gated rule pack |
-| `web` | `tsc --noEmit`, vitest, `next build` | type error, failing test, build error |
+| `web` | `tsc --noEmit`, ESLint (Next + `eslint-plugin-security` + `eslint-plugin-no-unsanitized`, 0 warnings allowed), vitest, `next build` | type error, lint or security-rule finding, failing test, build error |
 | `security` | gitleaks over the **whole git history**; `pip-audit`; `npm audit --omit=dev --audit-level=high` | a secret is found; a dependency has a known vulnerability |
 | `stack` | builds every Docker image, scans the runtime images with trivy (CRITICAL, fix available), starts the full stack, runs `api-test` (alembic check, RLS tenant-isolation suite, auth, audit, ledger DB invariants, Money, rule engine) and `ledger-test`, then `verify_stack.py` | anything a developer would hit with the run-step scripts |
 
@@ -21,7 +21,7 @@ GitHub → repository → **Settings → Branches → Add branch ruleset** (or *
    rule-engine, migrations and security changes, matching the four-eyes principle].
 2. **Require status checks to pass** and **require branches to be up to date**. Required checks:
    - `python (lint, types, unit, property, rule-packs)`
-   - `web (typecheck, unit tests, build)`
+   - `web (typecheck, lint + SAST, unit tests, build)`
    - `security (secrets, dependency audit)`
    - `stack (images, scan, migrations, integration, isolation, ledger, verify)`
 3. **Block force pushes** and **restrict deletions**.

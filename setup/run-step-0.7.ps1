@@ -14,7 +14,7 @@ $compose = @("compose", "--env-file", ".env", "-f", "infra/docker/compose.yml")
 
 try {
     Section ".env additions"
-    foreach ($kv in @("API_PORT=8000", "WEB_PORT=3000", "AZINCO_REPORTING_CURRENCIES=PKR,USD")) {
+    foreach ($kv in @("API_PORT=8000", "WEB_PORT=3000", "AZINCO_REPORTING_CURRENCIES=USD,PKR")) {
         $k = $kv.Split("=")[0]
         if (-not (Select-String -Path ".env" -Pattern "^$k=" -Quiet)) { Add-Content ".env" "`n$kv"; Write-Host "Added $k" }
     }

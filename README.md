@@ -34,7 +34,7 @@ AI-Powered Autonomous Accounting, Bookkeeping & Tax Management Platform.
 6. Every action is written to an append-only, hash-chained audit log.
 7. Tenant data is isolated with PostgreSQL Row-Level Security.
 8. Domestic Pakistani payments are always called **Banking Channels** in client-facing text.
-9. Money is `Decimal` / `NUMERIC(20,4)`; platform base currency is **PKR**.
+9. Money is `Decimal` / `NUMERIC(20,4)`; platform base currency is **USD** (DEC-12); each client keeps its own functional currency for its books.
 10. Only synthetic test data in development. No secrets in git.
 
 Full detail: `docs/blueprint/01-requirements-analysis.md` … `05-roadmap-and-phase0.md`.

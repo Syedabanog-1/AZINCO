@@ -12,7 +12,7 @@ Template: `0000-template.md`. Number ADRs sequentially; never edit an Accepted A
 | [0006](0006-authentication.md) | Authentication — FastAPI-native sessions, Argon2id, TOTP MFA | **Accepted** (Step 0.7) |
 | [0007](0007-encryption-and-keys.md) | Encryption & keys | **Accepted** for Phase 0; envelope encryption Proposed (Phase 1) |
 | [0008](0008-rule-pack-format.md) | Rule-pack format — YAML decision tables, pure evaluator, activation gate | **Accepted** (Step 0.10a) |
-| [0009](0009-money-and-fx.md) | Money & FX — Decimal, NUMERIC(20,4), base PKR | **Accepted** |
+| [0009](0009-money-and-fx.md) | Money & FX — Decimal, NUMERIC(20,4), platform base USD (DEC-12, 2026-11-28) | **Accepted** |
 | [0010](0010-ocr-engine.md) | OCR engine | Open (spike in Phase 1, DEC-09) |
 | [0011](0011-payment-adapter.md) | Payment adapter — "Banking Channels" + Card via Stripe, funds_handling | Proposed (Phase 1) |
 | [0012](0012-audit-store.md) | Audit store — append-only, hash-chained Postgres table | **Accepted** (Step 0.8) |
@@ -25,7 +25,7 @@ Owner decisions log:
 
 | Decision | Value | Date | Status |
 |---|---|---|---|
-| DEC-12 Base currency | PKR primary; reporting in PKR **and** USD | 2026-11-17 | Confirmed by owner (updated same day) |
+| DEC-12 Base currency | **USD** platform base; reporting in USD **and** PKR. Client books stay in each entity's functional currency (e.g. PKR for Pakistani companies) | 2026-11-28 | Confirmed by owner (supersedes PKR-base value of 2026-11-17) |
 | DEC-14 International payments | **Stripe** only (PayPal removed). Client label: "Card" with "processed by Stripe". Adapter stays provider-agnostic | 2026-11-17 | Confirmed by owner |
 | DEC-01 First international market | UK | 2026-11-18 | **Confirmed by owner** |
 | DEC-11 Auth approach | (a) FastAPI-native (ADR-0006) | 2026-11-18 | **Confirmed by owner** |

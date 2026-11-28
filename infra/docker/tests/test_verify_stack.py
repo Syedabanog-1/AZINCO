@@ -40,7 +40,7 @@ def test_env_example_parses_and_contains_required_keys() -> None:
         "S3_SECRET_KEY",
     ):
         assert env.get(key), key
-    assert env["AZINCO_BASE_CURRENCY"] == "PKR"
+    assert env["AZINCO_BASE_CURRENCY"] == "USD"
     assert env["AZINCO_PAYMENTS_MODE"] == "mock"
     assert env["AZINCO_FUNDS_HANDLING_DEFAULT"] == "ledger"
 

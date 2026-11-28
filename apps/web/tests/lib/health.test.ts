@@ -7,8 +7,8 @@ const HEALTH = {
   service: "azinco-api",
   version: "0.1.0",
   environment: "local",
-  base_currency: "PKR",
-  reporting_currencies: ["PKR", "USD"],
+  base_currency: "USD",
+  reporting_currencies: ["USD", "PKR"],
 };
 const READY = {
   status: "ready",

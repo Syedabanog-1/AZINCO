@@ -44,8 +44,10 @@ export const DELIVERY_MODES = [
   { code: "D", title: "Bookkeeping only", body: "Books and reports without tax computation." },
 ] as const;
 
-// Owner decision 2026-11-17: reporting in both PKR and USD; PKR is the primary base currency.
-export const REPORTING_CURRENCIES = ["PKR", "USD"] as const;
+// DEC-12 (owner, 2026-11-28): USD is the platform base currency; reports in USD and PKR.
+// Each client's books stay in that client's own functional currency.
+export const BASE_CURRENCY = "USD";
+export const REPORTING_CURRENCIES = ["USD", "PKR"] as const;
 
 export const JURISDICTIONS = [
   "Pakistan",
