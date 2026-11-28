@@ -1,0 +1,18 @@
+set_id: invoices-synthetic-ur
+version: v1
+status: draft
+data_policy: synthetic
+description: '[MOCK] Synthetic Urdu bills and invoices for invented PK businesses
+  (Naskh, Nastaliq, mixed English/Urdu); for the OCR trial (DEC-09).'
+generator: azinco_worker.goldens.synth_ur seed=20261129
+created: '2026-11-28'
+labelled_by: generator ([MOCK]) - awaiting Reviewer of Record confirmation
+reviewed_by: null
+reviewed_on: null
+chart_of_accounts:
+  '5000': Purchases (cost of sales)
+  '6000': Rent
+  '6100': Utilities
+  '6200': Office supplies
+  '6300': Travel
+items_sha256: 3ca97d5098fe7f6b0b8294bbf8b41813e00299d05125f042bc8adb1025af18f8

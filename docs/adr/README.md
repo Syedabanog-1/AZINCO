@@ -21,7 +21,7 @@ Template: `0000-template.md`. Number ADRs sequentially; never edit an Accepted A
 | [0016](0016-ledger-service-internal-api.md) | Ledger Service: separate internal deployable, scoped service tokens | **Accepted** (Step 0.9b) |
 | [0014](0014-local-object-storage-image.md) | Local object storage image (Chainguard MinIO, swappable via `S3_IMAGE`) | **Accepted** (Step 0.2) |
 
-Owner decisions log:
+Owner decisions log (Owner: **Aun Ali Zaidi, FCMA**; communicated by the Technical Lead, confirmed by the Owner through Pack 1):
 
 | Decision | Value | Date | Status |
 |---|---|---|---|

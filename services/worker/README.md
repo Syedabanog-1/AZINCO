@@ -27,6 +27,17 @@ Agents call `ModelGateway.complete(ModelRequest, OutputModel)`, never a provider
 Proven by tests: a child process reaches the interrupt and is killed with `os._exit(1)`; a fresh
 process resumes from PostgreSQL and finishes **without calling the model again**.
 
+## OCR trial harness (`azinco_worker.ocr`, ADR-0010, DEC-09)
+
+Renders synthetic golden-set documents (English, and Urdu in Naskh / Nastaliq) as page images,
+runs an `OcrEngine` (Tesseract self-hosted, or **[MOCK]**), reads fields with fixed rules and reports field accuracy, character error rate,
+evidence-locatable rate and latency. Cloud engines are added only after the Owner approves the
+DEC-09 trial. Synthetic data only.
+
+```
+python -m azinco_worker.ocr trial goldens/sets/invoices-synthetic/v1 --engine tesseract --out r.json
+```
+
 ## Tests
 
 `docker compose ... --profile test run --rm worker-test` → `WORKER-TESTS-OK`.
