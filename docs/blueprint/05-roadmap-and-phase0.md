@@ -53,6 +53,8 @@ The Audit & Logging Service (component 15) is built in Phase 0 and used by every
 
 ## 5.3 Phase 1 — MVP (Pakistan + one international market, recommended UK)
 
+Step-by-step build plan: [Part 6 — Phase 1 plan](06-phase1-plan.md).
+
 | Area | Content |
 |---|---|
 | Objectives | First end-to-end paid task with human review of **every** item [BS §8.8] |

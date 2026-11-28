@@ -5,13 +5,23 @@ on pushes to `main` and manually (`workflow_dispatch`). Read-only token (`conten
 
 | Job | What it proves | Fails when |
 |---|---|---|
-| `python` | ruff lint + format; `mypy --strict` for py-common, rule-engine, api, ledger; rule-pack activation gate; unit + Hypothesis property tests | any lint/type error, failing test, invalid or untested gated rule pack |
+| `python` | supply-chain pin check; ruff lint + format; `mypy --strict` for py-common, rule-engine, api, ledger; rule-pack activation gate; unit + Hypothesis property tests | any lint/type error, failing test, invalid or untested gated rule pack |
 | `web` | `tsc --noEmit`, ESLint (Next + `eslint-plugin-security` + `eslint-plugin-no-unsanitized`, 0 warnings allowed), vitest, `next build` | type error, lint or security-rule finding, failing test, build error |
 | `security` | gitleaks over the **whole git history**; `pip-audit`; `npm audit --omit=dev --audit-level=high` | a secret is found; a dependency has a known vulnerability |
 | `stack` | builds every Docker image, scans the runtime images with trivy (CRITICAL, fix available), starts the full stack, runs `api-test` (alembic check, RLS tenant-isolation suite, auth, audit, ledger DB invariants, Money, rule engine) and `ledger-test`, then `verify_stack.py` | anything a developer would hit with the run-step scripts |
 
 Each run generates a fresh `.env` with random secrets (`generate_env.py`); no real data is used.
 Only the exact `[MOCK]` values in `.gitleaks.toml` are exempt from secret scanning.
+
+## Supply-chain pinning
+
+* Every GitHub Action is referenced by its full commit SHA with the version in a comment
+  (`uses: actions/checkout@<sha> # v6.1.0`). A moved or hijacked tag cannot change what runs.
+* Every third-party container image (compose, Dockerfiles, `S3_IMAGE`) is referenced by digest
+  (`redis:7-alpine@sha256:…`). Images built by this repo (`azinco-*`) are exempt.
+* `python infra/ci/check_pins.py` runs in the `python` job and fails on any unpinned reference.
+* To pin or refresh image digests on a machine with Docker: `python infra/ci/pin_images.py`.
+* Dependabot updates actions, Dockerfiles and compose images weekly, keeping tag and pin together.
 
 ## Branch protection for `main` (set once on GitHub)
 

@@ -54,7 +54,7 @@ x-api-depends: &api-depends
 services:
   # ---------------------------------------------------------------- PostgreSQL 16 + pgvector
   postgres:
-    image: pgvector/pgvector:pg16
+    image: pgvector/pgvector:pg16@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_SUPERUSER:?set POSTGRES_SUPERUSER in .env}
@@ -83,7 +83,7 @@ services:
 
   # ---------------------------------------------------------------- Redis 7 (queues, rate limits)
   redis:
-    image: redis:7-alpine
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
     restart: unless-stopped
     command:
       - redis-server
@@ -111,7 +111,7 @@ services:
   # MinIO build. The app talks plain S3 API only, so the image can be swapped via S3_IMAGE
   # (see infra/docker/README.md). [MOCK] local storage — production uses managed S3 + KMS.
   storage:
-    image: ${S3_IMAGE:-cgr.dev/chainguard/minio:latest}
+    image: ${S3_IMAGE:-cgr.dev/chainguard/minio:latest@sha256:37919418497f2f8ac6ef5c18760fcd01d1c8f2d17d36723fae0cb2fae67d8093}
     restart: unless-stopped
     command: ["server", "/data", "--address", ":9000", "--console-address", ":9001"]
     environment:
@@ -127,7 +127,7 @@ services:
 
   # One-shot: waits for storage, creates buckets (archive with object lock + versioning).
   storage-init:
-    image: amazon/aws-cli:latest
+    image: amazon/aws-cli:latest@sha256:4e569d37c0b93893f660946f9b00a442b1172b1c4ba86338a3a1af3937ed62b5
     depends_on:
       storage:
         condition: service_started
@@ -146,7 +146,7 @@ services:
 
   # ---------------------------------------------------------------- ClamAV (upload virus scan)
   clamav:
-    image: clamav/clamav:stable
+    image: clamav/clamav:stable@sha256:64e30c0bf976198024deb3dc6d5cfe2485fb969c0f73549ba0fdb364b9469614
     restart: unless-stopped
     volumes:
       - clamav_db:/var/lib/clamav
@@ -162,7 +162,7 @@ services:
 
   # ---------------------------------------------------------------- Mailpit (dev email catcher)
   mailpit:
-    image: axllent/mailpit:latest
+    image: axllent/mailpit:latest@sha256:23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e
     restart: unless-stopped
     environment:
       MP_SMTP_AUTH_ACCEPT_ANY: "1"
