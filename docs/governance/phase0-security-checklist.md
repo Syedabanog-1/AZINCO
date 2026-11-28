@@ -4,7 +4,7 @@
 |---|---|
 | Base Standard | §12 (security), §15 (phase exit: golden-set targets, Reviewer of Record sign-off, security review) |
 | Source of items | Roadmap Phase 0 "Security checks" and "Acceptance criteria" |
-| Last updated | 2026-11-18 (Step 0.12) |
+| Last updated | 2026-11-28 (web SAST added) |
 
 ✅ done with evidence · 🟡 partial · ⏳ open (owner action or later step)
 
@@ -15,7 +15,7 @@
 | Secrets scan (gitleaks, full history) | ✅ | CI `security`; history scan 2026-11-18: no leaks; `.gitleaks.toml` allows only [MOCK] values |
 | Dependency audit (pip-audit, npm audit) | ✅ | CI `security` green on runs #1 and #14 |
 | SAST — Python | ✅ | ruff `S` rules (flake8-bandit equivalent) on all Python packages, CI `python` |
-| SAST — web (eslint security rules) | ⏳ | ESLint not configured in `apps/web` yet — first web task of Phase 1 |
+| SAST — web (eslint security rules) | ✅ | `apps/web/eslint.config.mjs`: Next core-web-vitals + TypeScript + `eslint-plugin-security` + `eslint-plugin-no-unsanitized`, `react/no-danger`, `no-eval`; `npm run lint` (max 0 warnings) in CI `web` job; 2026-11-28 clean |
 | Container scan (trivy) | ✅ | CI `stack` run #14: no CRITICAL vulnerability with an available fix (trivy 0.76.2) |
 | Threat model (STRIDE) reviewed | 🟡 | `threat-model.md` drafted; review signature pending |
 | MFA enforced for staff, reviewer, platform roles | ✅ | `test_auth_flow.py`, RBAC `MFA_REQUIRED_TENANT_ROLES` |

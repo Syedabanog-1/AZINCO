@@ -67,7 +67,7 @@ jobs:
           pytest -p no:cacheprovider infra/docker/tests
 
   web:
-    name: web (typecheck, unit tests, build)
+    name: web (typecheck, lint + SAST, unit tests, build)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     defaults:
@@ -82,6 +82,7 @@ jobs:
           cache-dependency-path: apps/web/package-lock.json
       - run: npm ci
       - run: npm run typecheck
+      - run: npm run lint  # SAST — web: eslint-plugin-security + no-unsanitized
       - run: npm test
       - run: npm run build
         env:

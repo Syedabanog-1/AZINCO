@@ -34,14 +34,15 @@ def test_settings_read_from_environment(monkeypatch: pytest.MonkeyPatch) -> None
     s = Settings()
     assert s.env is Environment.DEV
     assert s.log_level == "DEBUG"
-    assert s.base_currency == "PKR"
+    assert s.base_currency == "USD"
     assert "x" * 20 not in repr(s)
 
 
-def test_default_reporting_currencies_are_pkr_and_usd() -> None:
+def test_default_base_is_usd_and_reporting_is_usd_and_pkr() -> None:
+    # DEC-12 (owner, 2026-11-28): platform base currency USD; reports in USD and PKR.
     s = make_settings()
-    assert s.base_currency == "PKR"
-    assert s.reporting_currencies == ("PKR", "USD")
+    assert s.base_currency == "USD"
+    assert s.reporting_currencies == ("USD", "PKR")
 
 
 def test_reporting_currencies_from_env_string(monkeypatch: pytest.MonkeyPatch) -> None:

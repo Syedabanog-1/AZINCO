@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
@@ -111,25 +112,22 @@ export function PageHeader({
   );
 }
 
-/** Brand mark: a ledger page with a balancing rule. */
-export function Logo({ inverted = false }: { inverted?: boolean }) {
+/**
+ * Official AZINCO logo (owner-supplied artwork, 2026-11-26).
+ * Files: `public/brand/azinco-logo.png` (light backgrounds) and
+ * `public/brand/azinco-logo-inverted.png` (dark backgrounds). Source ratio 964 x 151.
+ */
+export function Logo({ inverted = false, height = 30 }: { inverted?: boolean; height?: number }) {
+  const width = Math.round((height * 964) / 151);
   return (
-    <span className="inline-flex items-center gap-2.5">
-      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden>
-        <rect width="28" height="28" rx="6" fill={inverted ? "#ffffff" : "var(--color-brand)"} />
-        <path
-          d="M8 9h12M8 13h12M8 17h12"
-          stroke={inverted ? "var(--color-brand)" : "#ffffff"}
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          opacity="0.55"
-        />
-        <path d="M8 21h12" stroke={inverted ? "var(--color-brand)" : "#ffffff"} strokeWidth="2" strokeLinecap="round" />
-        <path d="M14 6v16" stroke="var(--color-seal)" strokeWidth="1.6" />
-      </svg>
-      <span className={`font-display text-xl font-semibold tracking-tight ${inverted ? "text-white" : "text-ink"}`}>
-        AZINCO
-      </span>
-    </span>
+    <Image
+      src={inverted ? "/brand/azinco-logo-inverted.png" : "/brand/azinco-logo.png"}
+      alt="AZINCO"
+      width={width}
+      height={height}
+      priority
+      className="block select-none"
+      style={{ width, height }}
+    />
   );
 }
