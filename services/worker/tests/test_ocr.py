@@ -6,6 +6,7 @@ import hashlib
 import io
 import os
 import shutil
+import subprocess
 import sys
 from datetime import date
 from pathlib import Path
@@ -29,6 +30,7 @@ from azinco_worker.ocr import (
 from azinco_worker.ocr.engines import parse_tsv
 from azinco_worker.ocr.metrics import levenshtein
 from azinco_worker.ocr.render import PAGE_H, PAGE_W, render_item
+
 
 def _repo_goldens() -> Path:
     if env := os.environ.get("AZINCO_GOLDENS_DIR"):
@@ -275,6 +277,10 @@ def test_non_tsv_output_is_an_error_not_an_empty_page(tmp_path: Path) -> None:
         fake = tmp_path / "tesseract"
         fake.write_text("#!/bin/sh\necho 'tesseract 0.0'\nexit 0\n", encoding="utf-8")
         fake.chmod(0o755)
+        try:
+            subprocess.run([str(fake)], capture_output=True, check=False)
+        except PermissionError:
+            pytest.skip("tmp_path is mounted noexec (hardened container /tmp)")
     engine = TesseractEngine(binary=str(fake))
     with pytest.raises(OcrError, match="no TSV"):
         engine.recognize(b"png")
@@ -284,8 +290,6 @@ def _has_urdu() -> bool:
     binary = shutil.which("tesseract")
     if binary is None:
         return False
-    import subprocess
-
     langs = subprocess.run(
         [binary, "--list-langs"], capture_output=True, text=True, check=False
     ).stdout
