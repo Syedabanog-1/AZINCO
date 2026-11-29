@@ -30,7 +30,14 @@ from azinco_worker.ocr.engines import parse_tsv
 from azinco_worker.ocr.metrics import levenshtein
 from azinco_worker.ocr.render import PAGE_H, PAGE_W, render_item
 
-GOLDENS = Path(os.environ.get("AZINCO_GOLDENS_DIR", Path(__file__).parents[3] / "goldens"))
+def _repo_goldens() -> Path:
+    if env := os.environ.get("AZINCO_GOLDENS_DIR"):
+        return Path(env)
+    parents = Path(__file__).resolve().parents
+    return parents[3] / "goldens" if len(parents) > 3 else Path("/nonexistent")
+
+
+GOLDENS = _repo_goldens()
 SET_V1 = GOLDENS / "sets" / "invoices-synthetic" / "v1"
 
 DOC = (
@@ -149,6 +156,7 @@ def test_parse_tsv_builds_lines_and_normalised_boxes() -> None:
 
 
 # ---------------------------------------------------------------- trial
+@pytest.mark.skipif(not SET_V1.is_dir(), reason="repository goldens/ not available here")
 def test_mock_engine_trial_on_the_v1_set_is_perfect() -> None:
     """With perfect OCR the reader must get every field right: proves the reader, not OCR."""
     golden = load_set(SET_V1)
@@ -161,6 +169,7 @@ def test_mock_engine_trial_on_the_v1_set_is_perfect() -> None:
     assert set(report.by_difficulty) == {"adversarial", "clean", "noisy"}
 
 
+@pytest.mark.skipif(not SET_V1.is_dir(), reason="repository goldens/ not available here")
 def test_engine_failure_is_counted_not_raised() -> None:
     class Broken:
         engine_id = "broken"
@@ -231,6 +240,7 @@ def test_urdu_set_composition_and_determinism() -> None:
     }
 
 
+@pytest.mark.skipif(not SET_UR.is_dir(), reason="repository goldens/ not available here")
 def test_urdu_pages_render_right_aligned_and_deterministic() -> None:
     golden = load_set(SET_UR)
     nastaliq = next(i for i in golden.items if i.render_style == "nastaliq")
@@ -248,6 +258,7 @@ def test_urdu_pages_render_right_aligned_and_deterministic() -> None:
     assert ink(right) > 5 * max(ink(left), 1)
 
 
+@pytest.mark.skipif(not SET_UR.is_dir(), reason="repository goldens/ not available here")
 def test_mock_engine_trial_on_the_urdu_set_is_perfect() -> None:
     golden = load_set(SET_UR)
     report = run_trial(golden, lambda item: MockEngine(item.document), "t")
@@ -282,6 +293,7 @@ def _has_urdu() -> bool:
 
 
 @pytest.mark.skipif(not _has_urdu(), reason="tesseract Urdu data (urd) not installed")
+@pytest.mark.skipif(not SET_UR.is_dir(), reason="repository goldens/ not available here")
 def test_tesseract_reads_a_clean_naskh_bill() -> None:
     golden = load_set(SET_UR)
     item = next(

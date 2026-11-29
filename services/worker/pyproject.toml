@@ -15,7 +15,7 @@ dependencies = [
   "psycopg[binary]>=3.2,<4",
   "psycopg-pool>=3.2,<4",
   "pyyaml>=6.0.2,<7",
-  "pillow>=11.0,<13",  # OCR trial renderer (synthetic documents only)
+  "pillow>=13.0,<14",  # OCR trial renderer (synthetic documents only)
 ]
 
 [project.optional-dependencies]
