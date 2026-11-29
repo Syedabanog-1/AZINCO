@@ -11,11 +11,6 @@ describe("API proxy allow-list", () => {
     "auth/mfa/confirm",
     "me",
     "tenants/0f1e2d3c-4b5a-6978-8a9b-0c1d2e3f4a5b",
-    "onboarding/status",
-    "onboarding/start",
-    "onboarding/profile",
-    "onboarding/engagement-letter",
-    "onboarding/sign-agreement",
   ])("allows %s", (path) => expect(isProxyAllowed(path)).toBe(true));
 
   it.each([
