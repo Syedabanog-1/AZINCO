@@ -15,7 +15,6 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from azinco_api import __version__
 from azinco_api.audit.router import router as audit_router
 from azinco_api.auth.router import router as auth_router
-from azinco_api.onboarding.router import router as onboarding_router
 from azinco_api.core.config import Settings, get_settings
 from azinco_api.core.errors import register_exception_handlers
 from azinco_api.core.logging import configure_logging, get_logger
@@ -69,7 +68,6 @@ def create_app(
     app.include_router(health_router)
     app.include_router(auth_router)
     app.include_router(audit_router)
-    app.include_router(onboarding_router)
 
     get_logger("azinco.api").info(
         "api.configured", environment=settings.env.value, docs=settings.docs_enabled
