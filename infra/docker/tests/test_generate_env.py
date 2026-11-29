@@ -31,7 +31,7 @@ def test_all_placeholders_replaced() -> None:
 
 def test_non_secret_values_untouched() -> None:
     text, _ = ge.render(EXAMPLE_TEXT)
-    assert "AZINCO_BASE_CURRENCY=PKR" in text
+    assert "AZINCO_BASE_CURRENCY=USD" in text
     assert "AZINCO_PAYMENTS_MODE=mock" in text
     assert "POSTGRES_SUPERUSER=postgres" in text
 

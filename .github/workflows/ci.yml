@@ -1,5 +1,6 @@
 # AZINCO CI (Step 0.11). Runs on every pull request and on pushes to main.
 # Jobs: python (lint/type/unit/property + rule-packs gate), web (types/tests/build),
+#       (worker: Model Gateway + LangGraph crash/resume test runs in `stack`),
 #       security (secrets + dependency audit), stack (real Docker images, migrations,
 #       integration + tenant-isolation + ledger suites, verify_stack).
 # Synthetic data only: every secret below is generated per run by generate_env.py.
@@ -29,8 +30,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
@@ -39,18 +40,23 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -e "packages/py-common[dev]" -e "packages/rule-engine[dev]" \
-                      -e "services/api[dev]" -e "services/ledger[dev]"
+                      -e "services/api[dev]" -e "services/ledger[dev]" -e "services/worker[dev]"
       - name: Ruff (lint + format)
         run: |
           ruff check --no-cache .
           ruff format --check --no-cache .
       - name: mypy --strict (each package)
         run: |
-          for pkg in packages/py-common packages/rule-engine services/api services/ledger; do
+          for pkg in packages/py-common packages/rule-engine services/api services/ledger services/worker; do
             echo "::group::mypy $pkg"; (cd "$pkg" && mypy) ; echo "::endgroup::"
           done
+      - name: Supply-chain pins (actions by commit SHA, images by digest)
+        run: python infra/ci/check_pins.py
       - name: Rule-pack activation gate
         run: python -m azinco_rules check rule-packs
+      - name: Golden-set integrity (hashes, labels, review status)
+        run: |
+          for set in goldens/sets/*/v*; do python -m azinco_worker.goldens check "$set"; done
       - name: Unit + property tests (no services; integration tests run in `stack`)
         env:
           AZINCO_ENV: ci
@@ -59,24 +65,27 @@ jobs:
           pytest -p no:cacheprovider packages/rule-engine/tests
           (cd services/api && pytest -p no:cacheprovider)
           (cd services/ledger && pytest -p no:cacheprovider)
+          (cd services/worker && pytest -p no:cacheprovider)
           pytest -p no:cacheprovider infra/docker/tests
+          pytest -p no:cacheprovider infra/ci/tests
 
   web:
-    name: web (typecheck, unit tests, build)
+    name: web (typecheck, lint + SAST, unit tests, build)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     defaults:
       run:
         working-directory: apps/web
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
       - run: npm ci
       - run: npm run typecheck
+      - run: npm run lint  # SAST — web: eslint-plugin-security + no-unsanitized
       - run: npm test
       - run: npm run build
         env:
@@ -87,22 +96,23 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # whole history: a secret removed later is still a leak
       - name: gitleaks (secrets in the full git history)
         run: |
           docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.21.2 \
             git --redact --verbose /repo
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       - name: pip-audit (known vulnerabilities in Python dependencies)
         run: |
           python -m pip install --upgrade pip pip-audit
-          pip install "packages/py-common" "packages/rule-engine" "services/api" "services/ledger"
+          pip install "packages/py-common" "packages/rule-engine" "services/api" "services/ledger" \
+                      "services/worker"
           pip-audit --skip-editable --progress-spinner off
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: npm audit (production dependencies, high and critical)
@@ -110,18 +120,29 @@ jobs:
         run: npm audit --omit=dev --audit-level=high
 
   stack:
-    name: stack (images, migrations, integration, isolation, ledger, verify)
+    name: stack (images, scan, migrations, integration, isolation, ledger, verify)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       - name: Generate a throw-away .env (random secrets, synthetic data only)
         run: python infra/docker/generate_env.py
       - name: Build all images (runtime + test targets)
         run: docker compose --env-file .env -f infra/docker/compose.yml --profile test build
+      - name: Container scan (trivy, CRITICAL with a fix available)
+        # Pinned to a release published after the March 2026 trivy supply-chain incident; the
+        # trivy GitHub Actions are deliberately not used. [Recommended] pin by digest.
+        run: |
+          for image in azinco-api:dev azinco-ledger:dev azinco-web:dev; do
+            echo "::group::trivy $image"
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+              aquasec/trivy:0.76.2 image --scanners vuln --severity CRITICAL \
+              --ignore-unfixed --exit-code 1 --no-progress "$image"
+            echo "::endgroup::"
+          done
       - name: Start the stack
         run: docker compose --env-file .env -f infra/docker/compose.yml up -d
       - name: Wait until every service is healthy (ClamAV downloads signatures first)
@@ -138,6 +159,8 @@ jobs:
         run: docker compose --env-file .env -f infra/docker/compose.yml --profile test run --rm api-test
       - name: Ledger Service tests (domain, Hypothesis, end-to-end)
         run: docker compose --env-file .env -f infra/docker/compose.yml --profile test run --rm ledger-test
+      - name: Worker tests (Model Gateway, LangGraph interrupt/resume, crash recovery)
+        run: docker compose --env-file .env -f infra/docker/compose.yml --profile test run --rm worker-test
       - name: verify_stack.py (roles, RLS, ports, chains, scanners, probes)
         run: python infra/docker/verify_stack.py
       - name: Logs on failure

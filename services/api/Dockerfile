@@ -3,7 +3,7 @@
 #   runtime - production-like image (non-root, read-only friendly); also runs migrations
 #   dev     - runtime + test/lint tools + tests (used by the `api-test` compose service)
 
-FROM python:3.12-slim AS base
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS base
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \

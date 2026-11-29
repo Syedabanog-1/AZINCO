@@ -9,18 +9,16 @@ import { apiCall, messageFor } from "@/lib/auth/client";
 export function VerifyEmail() {
   const token = useSearchParams().get("token") ?? "";
   const started = useRef(false);
-  const [state, setState] = useState<{ kind: "info" | "success" | "error"; text: string }>({
-    kind: "info",
-    text: "Confirming your e-mail…",
-  });
+  const [state, setState] = useState<{ kind: "info" | "success" | "error"; text: string }>(() =>
+    token
+      ? { kind: "info", text: "Confirming your e-mail…" }
+      : { kind: "error", text: "This link is missing its token." },
+  );
 
   useEffect(() => {
     if (started.current) return; // tokens are single-use: never submit twice
+    if (!token) return; // initial state already shows the error
     started.current = true;
-    if (!token) {
-      setState({ kind: "error", text: "This link is missing its token." });
-      return;
-    }
     void apiCall<{ message: string }>("auth/verify-email", { method: "POST", body: { token } }).then(
       (res) =>
         setState(res.ok ? { kind: "success", text: res.data.message } : { kind: "error", text: messageFor(res.problem) }),

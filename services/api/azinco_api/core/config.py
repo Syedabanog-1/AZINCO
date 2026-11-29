@@ -37,11 +37,14 @@ class Settings(BaseSettings):
 
     env: Environment = Field(default=Environment.LOCAL, alias="AZINCO_ENV")
     log_level: str = Field(default="INFO", alias="AZINCO_LOG_LEVEL")
-    base_currency: str = Field(default="PKR", alias="AZINCO_BASE_CURRENCY", pattern=r"^[A-Z]{3}$")
-    # Owner decision 2026-11-17: platform reports in PKR and USD. The base currency is the
-    # primary one used for ledger base amounts; every other listed currency is a reporting view.
+    # DEC-12 (updated by owner 2026-11-28): the PLATFORM base currency is USD (BS §5.1: report
+    # in client currency and platform base currency). Each client entity keeps its own
+    # functional currency for its books (e.g. PKR for a Pakistani company); that is a per-entity
+    # setting, not this one. Every listed reporting currency is a view converted at the FX rate
+    # recorded at the transaction or payment date.
+    base_currency: str = Field(default="USD", alias="AZINCO_BASE_CURRENCY", pattern=r"^[A-Z]{3}$")
     reporting_currencies: Annotated[tuple[str, ...], NoDecode] = Field(
-        default=("PKR", "USD"), alias="AZINCO_REPORTING_CURRENCIES"
+        default=("USD", "PKR"), alias="AZINCO_REPORTING_CURRENCIES"
     )
 
     postgres_host: str = Field(default="localhost", alias="POSTGRES_HOST")
