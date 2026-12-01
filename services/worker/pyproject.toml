@@ -63,5 +63,5 @@ follow_untyped_imports = true
 
 [[tool.mypy.overrides]]
 # Optional `gcp` / `easyocr` / `paddle` extras; imported lazily by their OCR engines.
-module = ["google.*", "easyocr", "easyocr.*", "paddleocr", "paddleocr.*"]
+module = ["google.*", "easyocr", "easyocr.*", "paddleocr", "paddleocr.*", "numpy", "numpy.*"]
 ignore_missing_imports = true
