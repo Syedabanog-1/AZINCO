@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted (implemented in Step 0.7) |
 | Date | 2026-11-17 |
-| Deciders | Owner (DEC-11, option a), Engineer |
+| Deciders | Founder (DEC-11, option a), Engineer |
 | Requirements | FR-IAM-01, FR-IAM-03, FR-IAM-04, FR-IAM-07, NFR-SEC-03 |
 | Base Standard | BS §8.7 (approver identity), §12 (RBAC, MFA for staff and Reviewers) |
 | Label | [Source] requirement, [Recommended] mechanism |

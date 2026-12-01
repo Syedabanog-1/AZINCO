@@ -12,7 +12,7 @@ Metrics
 * latency_ms_mean / latency_ms_p95 and errors
 
 No accuracy target is enforced here; the Phase 1 target (>= 98 % field accuracy on the clean set,
-BS §13) is checked when the Owner-approved trial runs.
+BS §13) is checked when the Founder-approved trial runs.
 """
 
 from __future__ import annotations
@@ -21,13 +21,13 @@ import json
 import re
 import time
 from collections import defaultdict
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass, field
 
 from azinco_worker.goldens.core import GoldenSet
 from azinco_worker.goldens.model import Item
 from azinco_worker.ocr.engines import OcrEngine
-from azinco_worker.ocr.fields import normalise_ocr_text, read_fields
+from azinco_worker.ocr.fields import normalise_ocr_text, read_fields_voted
 from azinco_worker.ocr.metrics import cer
 from azinco_worker.ocr.model import OcrResult
 from azinco_worker.ocr.render import render_item
@@ -118,11 +118,19 @@ def _pct(values: list[float], q: float) -> float | None:
     return round(ordered[min(len(ordered) - 1, int(q * len(ordered)))], 4)
 
 
-def run_item(item: Item, engine: OcrEngine) -> tuple[ItemResult, str, str]:
+def run_item(
+    item: Item,
+    engine: OcrEngine,
+    known_suppliers: Sequence[str] = (),
+    page: bytes | None = None,
+) -> tuple[ItemResult, str, str]:
+    """Read one item. With `known_suppliers` (the tenant's vendor master), the supplier name is
+    replaced by the matched master name, or dropped when no clear match exists (§7.3(4)).
+    `page` is a pre-rendered page image (`pages.PageStore`); without it the item is rendered."""
     expected = _expected(item)
     started = time.perf_counter()
     try:
-        result = engine.recognize(render_item(item))
+        result = engine.recognize(page if page is not None else render_item(item))
     except Exception as exc:
         return (
             ItemResult(
@@ -143,7 +151,14 @@ def run_item(item: Item, engine: OcrEngine) -> tuple[ItemResult, str, str]:
             "",
         )
     latency = round((time.perf_counter() - started) * 1000, 1)
-    read = read_fields(result.text)
+    read = read_fields_voted([result.text, *result.alternatives])
+    if known_suppliers and "supplier" in read:
+        # imported here: the validation package itself builds on azinco_worker.ocr
+        from azinco_worker.validation.counterparty import match_counterparty
+
+        match = match_counterparty(read.pop("supplier"), known_suppliers)
+        if match is not None:
+            read["supplier"] = match.name
     correct = {k: read.get(k) == v for k, v in expected.items()}
     confs = [w.confidence for w in result.words if w.confidence is not None]
     return (
@@ -187,20 +202,26 @@ def _summarise(results: list[ItemResult]) -> dict[str, float | None]:
 
 
 def run_trial(
-    golden: GoldenSet, engine_for: EngineFactory, created_at: str, limit: int | None = None
+    golden: GoldenSet,
+    engine_for: EngineFactory,
+    created_at: str,
+    limit: int | None = None,
+    known_suppliers: Sequence[str] = (),
+    page_for: Callable[[Item], bytes] | None = None,
 ) -> TrialReport:
     items = list(golden.items[:limit] if limit else golden.items)
     results: list[ItemResult] = []
     engine_id = engine_version = ""
     for item in items:
-        res, eid, ever = run_item(item, engine_for(item))
+        page = page_for(item) if page_for is not None else None
+        res, eid, ever = run_item(item, engine_for(item), known_suppliers, page)
         results.append(res)
         engine_id, engine_version = eid or engine_id, ever or engine_version
     report = TrialReport(
         set_id=golden.manifest.set_id,
         set_version=golden.manifest.version,
         items_sha256=golden.manifest.items_sha256,
-        engine_id=engine_id or "unknown",
+        engine_id=(engine_id or "unknown") + ("+vendor-master" if known_suppliers else ""),
         engine_version=engine_version or "unknown",
         render_version=RENDER_VERSION,
         created_at=created_at,

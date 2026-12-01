@@ -4,10 +4,10 @@
 | Field | Value |
 |---|---|
 | Document | AZINCO Blueprint, Part 5 of 5 |
-| Version | 0.1 (DRAFT — awaiting owner approval) |
+| Version | 0.1 (DRAFT — awaiting Founder approval) |
 | Date | 2026-11-17 |
 | Sources | Base Standard (BS) §15, §8.8, §7.4, §7.8, §13, §16, App. A; Project Instructions (PI) §12; Parts 1–4 |
-| Owner decisions applied | DEC-12 base currency PKR. Pending: DEC-01 (first international market — UK recommended), DEC-11 (auth — option (a) FastAPI-native assumed), DEC-13 (named Reviewer of Record) |
+| Founder decisions applied | DEC-12 base currency PKR. Pending: DEC-01 (first international market — UK recommended), DEC-11 (auth — option (a) FastAPI-native assumed), DEC-13 (named Reviewer of Record) |
 | Labels | **[Source]** · **[PI]** · **[Recommended]** |
 
 > No dates are promised. Each phase ends only when its **exit gate** passes: golden-set accuracy targets met, Reviewer of Record sign-off, security review [Source BS §15]. Nothing in this roadmap is production-ready until the Phase 1 gate (at the earliest) and a go-live decision.
@@ -44,7 +44,7 @@ The Audit & Logging Service (component 15) is built in Phase 0 and used by every
 |---|---|
 | Features | Repo + Docker Compose; FastAPI and Next.js skeletons; PostgreSQL + Alembic; RLS tenant isolation; auth (Argon2id + TOTP MFA + server sessions); RBAC; append-only hash-chained audit log; Ledger Service skeleton with DB invariants (no agent access yet); Rule-engine package skeleton (empty packs + schema + test harness); Model Gateway interface with [MOCK] provider; CI pipeline |
 | Non-code work | Legal/licensing review per jurisdiction (GAP-LEG-01); delivery mode per jurisdiction (DEC-02); rule-pack governance procedure; golden-set programme plan (GAP-AGT-02); ADR-001…013 written; threat model; data-retention draft |
-| Dependencies | Owner: DEC-01, DEC-11, DEC-13; counsel availability; GitHub repo |
+| Dependencies | Founder: DEC-01, DEC-11, DEC-13; counsel availability; GitHub repo |
 | Agent implementation order | None. Only `gateway` interface + `MockProvider`, and a 2-node LangGraph "hello graph" proving checkpoint + interrupt/resume |
 | Testing | Unit (pytest, vitest); property tests (Hypothesis) on money and ledger invariants; integration tests with real Postgres/Redis/MinIO in CI; RLS isolation suite; auth/RBAC tests; audit hash-chain verifier test |
 | Security checks | Secrets scan (gitleaks); dependency audit (pip-audit, npm audit); SAST (bandit, eslint security rules); container scan (trivy); threat model (STRIDE) reviewed; MFA enforced for staff roles; DB roles have no BYPASSRLS |
@@ -117,7 +117,7 @@ Each step = one response with objective, requirements (§), folder structure, co
 | 0.9 | Ledger Service skeleton | `services/ledger`, `ledger` schema, journals/lines/periods, deferred balance trigger, immutability & period triggers, draft/post/reverse internal API (human-approval token required to post) | Property tests: no unbalanced or edited-posted journal persists |
 | 0.10 | Rule engine & Gateway skeletons | `packages/rule-engine` (pack schema, loader, pure evaluator, empty packs), `gateway` interface + [MOCK] provider, LangGraph 2-node graph with Postgres checkpointer + interrupt/resume | Unit tests pass; graph resumes after simulated crash |
 | 0.11 | CI pipeline | GitHub Actions: lint, typecheck, unit/property, integration (services), isolation suite, security scans, migration check, image build | Green on PR; branch protection documented |
-| 0.12 | Phase 0 governance pack | ADR-001…013, threat model, delivery-mode matrix template, rule-pack governance SOP, golden-set plan, Phase 0 security checklist | Owner + Reviewer sign-off recorded |
+| 0.12 | Phase 0 governance pack | ADR-001…013, threat model, delivery-mode matrix template, rule-pack governance SOP, golden-set plan, Phase 0 security checklist | Founder + Reviewer sign-off recorded |
 
 ### Phase 0 Definition of Done
 1. All 12 steps merged to `main` with CI green.

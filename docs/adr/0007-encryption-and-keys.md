@@ -20,4 +20,5 @@
   storage server-side encryption with per-tenant keys; encrypted backups with tested restore
   (RTO 4h / RPO 15m, BS §13 indicative).
 * Key rotation runbook (MFA key re-encryption job, service-token rotation).
-* KMS choice depends on hosting (ADR-0013, DEC-10).
+* KMS: **Google Cloud KMS in `europe-west2`** (hosting decided in ADR-0013, DEC-10, 2026-11-30);
+  Cloud Storage and Cloud SQL use customer-managed keys (CMEK).

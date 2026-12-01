@@ -8,6 +8,6 @@
 | [golden-set-plan.md](golden-set-plan.md) | Golden-set programme, data rules, gates | Ready for Reviewer approval |
 | [data-retention-draft.md](data-retention-draft.md) | Retention/deletion defaults; legal periods open | Draft — counsel |
 | [phase0-security-checklist.md](phase0-security-checklist.md) | Security checks + Phase 0 acceptance status | Living document |
-| [phase0-signoff.md](phase0-signoff.md) | Signatures and open owner decisions | Awaiting signatures |
+| [phase0-signoff.md](phase0-signoff.md) | Signatures and open Founder decisions | Awaiting signatures |
 
 ADRs: `docs/adr/` (0001–0016). CI and branch protection: `docs/ci.md`.

@@ -4,7 +4,7 @@
 | Field | Value |
 |---|---|
 | Document | AZINCO Blueprint, Part 4 of 5 |
-| Version | 0.1 (DRAFT — awaiting owner approval) |
+| Version | 0.1 (DRAFT — awaiting Founder approval) |
 | Date | 2026-11-17 |
 | Sources | Project Instructions (PI) §7, §10; Base Standard (BS) §4.1, §7.5, §10.1, §10.2; Parts 1–3 |
 | Scope | Screens, key components and role access for the 14 interfaces of PI §10. Wireframes come later |
@@ -124,7 +124,7 @@ Global UI rules:
 | Clients | Tenant list, acceptance status, engagement terms, kill switch | PA | P1 |
 | Engagements | Mode, payment model, funds handling, credit limit | PA | P1 |
 | Users & roles | Staff, reviewers, memberships, licence register | PA | P1 |
-| Pricing | Price lists, advance %, rush fees (values entered by owner) | PA | P1 |
+| Pricing | Price lists, advance %, rush fees (values entered by the Founder) | PA | P1 |
 | Jurisdictions | Allowed modes, `filing_enabled` and `option_b_enabled` toggles with approval workflow | PA + RV | P1 |
 | Feature flags & kill switch | Tenant / platform | PA | P1 |
 

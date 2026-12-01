@@ -37,3 +37,6 @@ class OcrResult(_Frozen):
     text: str  # reading order, lines separated by "\n"
     words: tuple[Word, ...]
     pages: Annotated[int, Field(ge=1)] = 1
+    # Other complete readings of the same page (e.g. with a different Latin-script recogniser);
+    # the field reader votes across `text` and these. Empty for single-reading engines.
+    alternatives: tuple[str, ...] = ()

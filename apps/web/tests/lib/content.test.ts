@@ -14,7 +14,7 @@ describe("public content", () => {
     expect(content.DELIVERY_MODES.map((m) => m.code)).toEqual(["A", "B", "C", "D"]);
   });
 
-  it("uses USD as base, reports in USD and PKR, and offers Card via Stripe, not PayPal (owner decisions)", () => {
+  it("uses USD as base, reports in USD and PKR, and offers Card via Stripe, not PayPal (Founder decisions)", () => {
     expect(content.BASE_CURRENCY).toBe("USD");
     expect(content.REPORTING_CURRENCIES).toEqual(["USD", "PKR"]);
     expect(JSON.stringify(content).toLowerCase()).not.toContain("paypal");
