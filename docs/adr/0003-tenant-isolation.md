@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted (implemented in Step 0.6) |
 | Date | 2026-11-17 |
-| Deciders | Owner, Engineer |
+| Deciders | Founder, Engineer |
 | Requirements | NFR-SEC-01, FR-IAM-02 |
 | Base Standard | BS §8.4, §12, §14 ("data leak between clients") |
 | Label | [Source] requirement, [Recommended] mechanism |

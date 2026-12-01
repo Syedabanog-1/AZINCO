@@ -4,7 +4,7 @@
 | Field | Value |
 |---|---|
 | Document | AZINCO Blueprint, Part 1 of 5 |
-| Version | 0.2 (DRAFT — awaiting owner approval; DEC-12 resolved: base currency PKR) |
+| Version | 0.2 (DRAFT — awaiting Founder approval; DEC-12 resolved: base currency PKR) |
 | Date | 2026-11-17 |
 | Primary source | `Global_Accounting_AI_Agency.pdf` — Base Standard (33 pp), cited as "BS §x" |
 | Supporting source | `Platform_Base_Standard_Summary.pdf` (1 p) — no conflicts with the Base Standard found |
@@ -717,10 +717,10 @@ All 20 are marked resolved in the Base Standard; AZINCO carries each into a requ
 | RSK-24 | Misleading "escrow" language → consumer-protection exposure | Wording review by counsel (DEC-07) | [PI] |
 | RSK-25 | US multi-state sales tax scope explosion if US chosen as first market | Choose UK/CA/AU first or limit US to federal + 1 state | [Recommended] |
 
-### E. Open decisions (owner action required)
+### E. Open decisions (Founder action required)
 | ID | Decision | Options / recommendation | Owner | Label |
 |---|---|---|---|---|
-| DEC-01 | First international market for MVP | Recommend **UK** (one VAT regime, time-zone overlap, English) — confirm | Owner + Reviewer | [Recommended] |
+| DEC-01 | First international market for MVP | Recommend **UK** (one VAT regime, time-zone overlap, English) — confirm | Founder + Reviewer | [Recommended] |
 | DEC-02 | Delivery mode per jurisdiction | Recommend PK: B until licence verified (A later); UK/US/CA/AU: B or D at launch | Reviewer + counsel | [Source] App. A |
 | DEC-03 | Payment model per client segment | Default Model 1; Model 2 for approved repeat clients; Model 3 Phase 2 | Platform Admin | [Source] App. A |
 | DEC-04 | Orchestration framework | LangGraph (persistent checkpointer, interrupts) for the graph; OpenAI Agents SDK optional for individual agents behind gateway — ADR in Phase 0 | AI Engineer | [Recommended] |
@@ -729,10 +729,10 @@ All 20 are marked resolved in the Base Standard; AZINCO carries each into a requ
 | DEC-07 | Client-facing wording of "In Escrow (Work Active)" under Option A | Draft disclosure in §1.8.1 for counsel review | Counsel | [PI] |
 | DEC-08 | Second-reviewer qualification rule | See AMB-07 | Reviewer | [Recommended] |
 | DEC-09 | OCR engine (open-source vs cloud) & initial model set | ADR in Phase 0 after cost/accuracy spike on synthetic set | AI Engineer | [Recommended] |
-| DEC-10 | Hosting provider & region; KMS | ADR in Phase 0 | Owner | [Recommended] |
-| DEC-11 | Auth approach (self-hosted FastAPI auth vs managed IdP) | ADR in Phase 0 | Owner + Engineer | [Recommended] |
-| DEC-12 | Platform base currency | **RESOLVED 2026-11-17: PKR** (owner decision). Client currency still stored per payment with FX rate (BS §5.1) | Owner | [Owner decision] |
-| DEC-13 | Who is the named Reviewer of Record for Phase 1, and their licence(s) | Required before any approval flow goes live | Owner | [Source] |
+| DEC-10 | Hosting provider & region; KMS | ADR in Phase 0 | Founder | [Recommended] |
+| DEC-11 | Auth approach (self-hosted FastAPI auth vs managed IdP) | ADR in Phase 0 | Founder + Engineer | [Recommended] |
+| DEC-12 | Platform base currency | **RESOLVED 2026-11-17: PKR** (Founder decision). Client currency still stored per payment with FX rate (BS §5.1) | Founder | [Founder decision] |
+| DEC-13 | Who is the named Reviewer of Record for Phase 1, and their licence(s) | Required before any approval flow goes live | Founder | [Source] |
 
 ---
 

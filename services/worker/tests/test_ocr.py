@@ -25,6 +25,7 @@ from azinco_worker.ocr import (
     TesseractEngine,
     cer,
     read_fields,
+    read_fields_voted,
     run_trial,
 )
 from azinco_worker.ocr.engines import parse_tsv
@@ -305,3 +306,73 @@ def test_tesseract_reads_a_clean_naskh_bill() -> None:
     )
     result = TesseractEngine(languages="urd+eng").recognize(render_item(item))
     assert read_fields(result.text).get("invoice_date") == str(item.expected.fields.invoice_date)
+
+
+def test_reader_falls_back_to_value_shapes_when_labels_are_unreadable() -> None:
+    # Urdu labels garbled by OCR; values still have their usual shapes.
+    text = "SYN-68662: ب\n28/03_ /2026\nPKR : رنسی\nPKR 310041.65 طا رق"
+    assert read_fields(text) == {
+        "invoice_number": "SYN-68662",
+        "invoice_date": "2026-03-28",
+        "currency": "PKR",
+        "total": "310041.65",
+    }
+
+
+def test_labelled_values_win_over_fallback_shapes() -> None:
+    text = "Invoice No: INV-1001\nRef: ABC-999\nDate: 05/11/2026\nTotal: GBP 10.00\nUSD 99.00"
+    fields = read_fields(text)
+    assert (fields["invoice_number"], fields["total"], fields["currency"]) == (
+        "INV-1001",
+        "10.00",
+        "GBP",
+    )
+
+
+def test_fallback_ignores_impossible_dates_and_unknown_codes() -> None:
+    assert read_fields("31/02/2026\nXYZ 10.00") == {}
+
+
+def test_vowel_marks_are_ignored_in_names() -> None:
+    assert read_fields("منجانب : ساحل ٹُریڈرز")["supplier"] == "ساحل ٹریڈرز"
+
+
+def test_table_rules_and_end_punctuation_are_not_part_of_a_name() -> None:
+    assert read_fields("منجانب : کریسنٹ | اسٹیٹس .")["supplier"] == "کریسنٹ اسٹیٹس"
+
+
+def test_reader_tolerates_common_ocr_damage_to_dates_and_the_supplier_label() -> None:
+    fields = read_fields("منجاب : ساحل ٹریڈرز\nتاریخ 28/05,_/2026:&,t")
+    assert fields["supplier"] == "ساحل ٹریڈرز"
+    assert fields["invoice_date"] == "2026-05-28"
+
+
+def test_voting_takes_the_majority_then_the_earliest_reading() -> None:
+    texts = ["Invoice No: INV-1\nTotal: GBP 10.00", "Invoice No: INV-7", "Invoice No: INV-7"]
+    assert read_fields_voted(texts) == {
+        "invoice_number": "INV-7",
+        "total": "10.00",
+        "currency": "GBP",
+    }
+    assert read_fields_voted(["Total: GBP 1.00", "Total: GBP 2.00"])["total"] == "1.00"
+    assert read_fields_voted(["Invoice No: INV-1"]) == read_fields("Invoice No: INV-1")
+
+
+def test_pre_rendered_pages_are_hash_checked(tmp_path: Path) -> None:
+    import dataclasses
+
+    from azinco_worker.ocr.pages import PageStore, write_pages
+
+    golden = load_set(SET_V1)
+    small = dataclasses.replace(golden, items=golden.items[:2])
+    assert write_pages(small, tmp_path, "render-test") == 2
+    store = PageStore(tmp_path, small, "render-test")
+    item = small.items[0]
+    assert store.page(item) == render_item(item)
+    with pytest.raises(OcrError, match="render_version"):
+        PageStore(tmp_path, small, "render-other")
+    (tmp_path / f"{item.item_id}.png").write_bytes(b"changed")
+    with pytest.raises(OcrError, match="hash mismatch"):
+        store.page(item)
+    with pytest.raises(OcrError, match="no page"):
+        store.page(golden.items[5])
