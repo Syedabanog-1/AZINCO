@@ -1,0 +1,1991 @@
+{
+  "by_difficulty": {
+    "adversarial": {
+      "all_fields_correct": 0.0,
+      "cer_mean": 0.5078,
+      "cer_p95": 0.6981,
+      "evidence_locatable": 0.2,
+      "field_accuracy.currency": 0.1667,
+      "field_accuracy.invoice_date": 0.6667,
+      "field_accuracy.invoice_number": 0.0,
+      "field_accuracy.overall": 0.1667,
+      "field_accuracy.supplier": 0.0,
+      "field_accuracy.total": 0.0,
+      "latency_ms_mean": 17844.5,
+      "latency_ms_p95": 20811.3
+    },
+    "clean": {
+      "all_fields_correct": 0.05,
+      "cer_mean": 0.442,
+      "cer_p95": 0.6037,
+      "evidence_locatable": 0.6628,
+      "field_accuracy.currency": 0.55,
+      "field_accuracy.invoice_date": 0.675,
+      "field_accuracy.invoice_number": 0.25,
+      "field_accuracy.overall": 0.43,
+      "field_accuracy.supplier": 0.225,
+      "field_accuracy.total": 0.45,
+      "latency_ms_mean": 18976.4,
+      "latency_ms_p95": 23515.4
+    },
+    "noisy": {
+      "all_fields_correct": 0.0,
+      "cer_mean": 0.5786,
+      "cer_p95": 0.7061,
+      "evidence_locatable": 0.1818,
+      "field_accuracy.currency": 0.0714,
+      "field_accuracy.invoice_date": 0.6429,
+      "field_accuracy.invoice_number": 0.0,
+      "field_accuracy.overall": 0.1571,
+      "field_accuracy.supplier": 0.0,
+      "field_accuracy.total": 0.0714,
+      "latency_ms_mean": 17219.6,
+      "latency_ms_p95": 19516.7
+    }
+  },
+  "by_style": {
+    "naskh": {
+      "all_fields_correct": 0.0588,
+      "cer_mean": 0.4054,
+      "cer_p95": 0.542,
+      "evidence_locatable": 0.7945,
+      "field_accuracy.currency": 0.5882,
+      "field_accuracy.invoice_date": 0.5588,
+      "field_accuracy.invoice_number": 0.2941,
+      "field_accuracy.overall": 0.4294,
+      "field_accuracy.supplier": 0.2647,
+      "field_accuracy.total": 0.4412,
+      "latency_ms_mean": 19603.3,
+      "latency_ms_p95": 23515.4
+    },
+    "nastaliq": {
+      "all_fields_correct": 0.0,
+      "cer_mean": 0.5786,
+      "cer_p95": 0.6981,
+      "evidence_locatable": 0.069,
+      "field_accuracy.currency": 0.1538,
+      "field_accuracy.invoice_date": 0.8077,
+      "field_accuracy.invoice_number": 0.0,
+      "field_accuracy.overall": 0.2231,
+      "field_accuracy.supplier": 0.0,
+      "field_accuracy.total": 0.1538,
+      "latency_ms_mean": 16949.4,
+      "latency_ms_p95": 18826.3
+    }
+  },
+  "created_at": "2026-12-03T09:24:24+00:00",
+  "engine_id": "paddleocr:ur:det=PP-OCRv5_mobile_det",
+  "engine_version": "paddleocr 3.7.0",
+  "errors": 0,
+  "items": 60,
+  "items_sha256": "3ca97d5098fe7f6b0b8294bbf8b41813e00299d05125f042bc8adb1025af18f8",
+  "metrics": {
+    "all_fields_correct": 0.0333,
+    "cer_mean": 0.4804,
+    "cer_p95": 0.6614,
+    "evidence_locatable": 0.5882,
+    "field_accuracy.currency": 0.4,
+    "field_accuracy.invoice_date": 0.6667,
+    "field_accuracy.invoice_number": 0.1667,
+    "field_accuracy.overall": 0.34,
+    "field_accuracy.supplier": 0.15,
+    "field_accuracy.total": 0.3167,
+    "latency_ms_mean": 18453.3,
+    "latency_ms_p95": 23463.0
+  },
+  "render_version": "render-v2",
+  "results": [
+    {
+      "cer": 0.3763,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": false,
+        "supplier": false,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": false,
+        "total": false
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-07-22",
+        "invoice_number": "SYN-15917",
+        "supplier": "گرینائٹ پراپرٹیز",
+        "total": "162575.32"
+      },
+      "item_id": "ur-0001",
+      "language": "ur",
+      "latency_ms": 21768.7,
+      "mean_confidence": 0.9002,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-07-22",
+        "supplier": "گرینائٹ پراپرثیز",
+        "total": "162575.32"
+      },
+      "style": "naskh"
+    },
+    {
+      "cer": 0.4579,
+      "correct": {
+        "currency": false,
+        "invoice_date": false,
+        "invoice_number": false,
+        "supplier": true,
+        "total": false
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "supplier": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-03",
+        "invoice_number": "SYN-16963",
+        "supplier": "ساحل پاور کمپنی",
+        "total": "5718.83"
+      },
+      "item_id": "ur-0002",
+      "language": "ur",
+      "latency_ms": 21618.2,
+      "mean_confidence": 0.8765,
+      "read": {
+        "supplier": "ساحل پاور کمپنی"
+      },
+      "style": "naskh"
+    },
+    {
+      "cer": 0.4364,
+      "correct": {
+        "currency": false,
+        "invoice_date": false,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {},
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-07-20",
+        "invoice_number": "SYN-74478",
+        "supplier": "کریسنٹ ٹریڈرز",
+        "total": "18880.88"
+      },
+      "item_id": "ur-0003",
+      "language": "ur",
+      "latency_ms": 18797.0,
+      "mean_confidence": 0.867,
+      "read": {
+        "supplier": "کریسنٹ ثریدرز"
+      },
+      "style": "naskh"
+    },
+    {
+      "cer": 0.432,
+      "correct": {
+        "currency": true,
+        "invoice_date": false,
+        "invoice_number": false,
+        "supplier": true,
+        "total": false
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "supplier": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-10-09",
+        "invoice_number": "SYN-95551",
+        "supplier": "کریسنٹ کیبز",
+        "total": "4881.81"
+      },
+      "item_id": "ur-0004",
+      "language": "ur",
+      "latency_ms": 18725.0,
+      "mean_confidence": 0.8702,
+      "read": {
+        "currency": "PKR",
+        "supplier": "کریسنٹ کیبز"
+      },
+      "style": "naskh"
+    },
+    {
+      "cer": 0.4364,
+      "correct": {
+        "currency": false,
+        "invoice_date": true,
+        "invoice_number": false,
+        "supplier": true,
+        "total": false
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "invoice_date": false,
+        "supplier": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-08-11",
+        "invoice_number": "SYN-72150",
+        "supplier": "کریسنٹ کیبز",
+        "total": "2584.63"
+      },
+      "item_id": "ur-0005",
+      "language": "ur",
+      "latency_ms": 19670.6,
+      "mean_confidence": 0.8962,
+      "read": {
+        "invoice_date": "2026-08-11",
+        "supplier": "کریسنٹ کیبز"
+      },
+      "style": "naskh"
+    },
+    {
+      "cer": 0.4134,
+      "correct": {
+        "currency": true,
+        "invoice_date": false,
+        "invoice_number": false,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "supplier": true,
+        "total": false
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-10-19",
+        "invoice_number": "SYN-53928",
+        "supplier": "زعفران اسٹیٹس",
+        "total": "189423.83"
+      },
+      "item_id": "ur-0006",
+      "language": "ur",
+      "latency_ms": 18494.4,
+      "mean_confidence": 0.8723,
+      "read": {
+        "currency": "PKR",
+        "supplier": "زعفران اسٹیٹس",
+        "total": "189423.83"
+      },
+      "style": "naskh"
+    },
+    {
+      "cer": 0.484,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": false,
+        "supplier": true,
+        "total": false
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": false,
+        "invoice_date": false,
+        "supplier": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-04-21",
+        "invoice_number": "SYN-27694",
+        "supplier": "جونیپر سپلائیز",
+        "total": "149078.69"
+      },
+      "item_id": "ur-0007",
+      "language": "ur",
+      "latency_ms": 19679.7,
+      "mean_confidence": 0.8533,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-04-21",
+        "supplier": "جونیپر سپلائیز"
+      },
+      "style": "naskh"
+    },
+    {
+      "cer": 0.4615,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": false
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-08-04",
+        "invoice_number": "SYN-26113",
+        "supplier": "گرینائٹ سپلائیز",
+        "total": "97092.14"
+      },
+      "item_id": "ur-0008",
+      "language": "ur",
+      "latency_ms": 21216.6,
+      "mean_confidence": 0.8774,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-08-04",
+        "supplier": "گرینائٹ سپلائییز"
+      },
+      "style": "naskh"
+    },
+    {
+      "cer": 0.4213,
+      "correct": {
+        "currency": false,
+        "invoice_date": false,
+        "invoice_number": false,
+        "supplier": false,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "total": false
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-04",
+        "invoice_number": "SYN-93302",
+        "supplier": "جونیپر پراپرٹیز",
+        "total": "79946.42"
+      },
+      "item_id": "ur-0009",
+      "language": "ur",
+      "latency_ms": 18809.1,
+      "mean_confidence": 0.8739,
+      "read": {
+        "supplier": "جونیپر پراپرئیز",
+        "total": "79946.42"
+      },
+      "style": "naskh"
+    },
+    {
+      "cer": 0.542,
+      "correct": {
+        "currency": true,
+        "invoice_date": false,
+        "invoice_number": false,
+        "supplier": false,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "total": false
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-04-06",
+        "invoice_number": "SYN-51619",
+        "supplier": "میریڈین سپلائیز",
+        "total": "323568.87"
+      },
+      "item_id": "ur-0010",
+      "language": "ur",
+      "latency_ms": 20629.5,
+      "mean_confidence": 0.867,
+      "read": {
+        "currency": "PKR",
+        "supplier": "میریثین سپلائیز",
+        "total": "323568.87"
+      },
+      "style": "naskh"
+    },
+    {
+      "cer": 0.4518,
+      "correct": {
+        "currency": false,
+        "invoice_date": true,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "invoice_date": false
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-03-31",
+        "invoice_number": "SYN-99229",
+        "supplier": "میریڈین کیبز",
+        "total": "7375.48"
+      },
+      "item_id": "ur-0011",
+      "language": "ur",
+      "latency_ms": 17007.6,
+      "mean_confidence": 0.8967,
+      "read": {
+        "invoice_date": "2026-03-31",
+        "supplier": "میریدین کیبز"
+      },
+      "style": "naskh"
+    },
+    {
+      "cer": 0.422,
+      "correct": {
+        "currency": true,
+        "invoice_date": false,
+        "invoice_number": false,
+        "supplier": false,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "total": false
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-16",
+        "invoice_number": "SYN-16954",
+        "supplier": "انڈس ٹریڈرز",
+        "total": "33393.44"
+      },
+      "item_id": "ur-0012",
+      "language": "ur",
+      "latency_ms": 19394.3,
+      "mean_confidence": 0.8917,
+      "read": {
+        "currency": "PKR",
+        "supplier": "اندس ثریدرز",
+        "total": "33393.44"
+      },
+      "style": "naskh"
+    },
+    {
+      "cer": 0.4371,
+      "correct": {
+        "currency": true,
+        "invoice_date": false,
+        "invoice_number": false,
+        "supplier": true,
+        "total": false
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "supplier": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-26",
+        "invoice_number": "SYN-43729",
+        "supplier": "ساحل کیبز",
+        "total": "7030.14"
+      },
+      "item_id": "ur-0013",
+      "language": "ur",
+      "latency_ms": 17442.6,
+      "mean_confidence": 0.8919,
+      "read": {
+        "currency": "PKR",
+        "supplier": "ساحل کیبز"
+      },
+      "style": "naskh"
+    },
+    {
+      "cer": 0.4251,
+      "correct": {
+        "currency": false,
+        "invoice_date": true,
+        "invoice_number": false,
+        "supplier": true,
+        "total": false
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "invoice_date": false,
+        "supplier": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-06-14",
+        "invoice_number": "SYN-90177",
+        "supplier": "ساحل کیبز",
+        "total": "3099.11"
+      },
+      "item_id": "ur-0014",
+      "language": "ur",
+      "latency_ms": 17539.2,
+      "mean_confidence": 0.8816,
+      "read": {
+        "invoice_date": "2026-06-14",
+        "supplier": "ساحل کیبز"
+      },
+      "style": "naskh"
+    },
+    {
+      "cer": 0.3791,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": false
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-06-24",
+        "invoice_number": "SYN-69749",
+        "supplier": "زعفران پراپرٹیز",
+        "total": "33937.20"
+      },
+      "item_id": "ur-0015",
+      "language": "ur",
+      "latency_ms": 18946.4,
+      "mean_confidence": 0.8767,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-06-24",
+        "supplier": "زعفران پراپرثیز"
+      },
+      "style": "naskh"
+    },
+    {
+      "cer": 0.6091,
+      "correct": {
+        "currency": false,
+        "invoice_date": true,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "invoice_date": false
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-07-27",
+        "invoice_number": "SYN-68662",
+        "supplier": "میریڈین ہول سیل",
+        "total": "310041.65"
+      },
+      "item_id": "ur-0016",
+      "language": "ur",
+      "latency_ms": 18308.4,
+      "mean_confidence": 0.6757,
+      "read": {
+        "invoice_date": "2026-07-27"
+      },
+      "style": "nastaliq"
+    },
+    {
+      "cer": 0.5183,
+      "correct": {
+        "currency": false,
+        "invoice_date": true,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "invoice_date": false
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-08-16",
+        "invoice_number": "SYN-10486",
+        "supplier": "ہاربر کیبز",
+        "total": "2010.42"
+      },
+      "item_id": "ur-0017",
+      "language": "ur",
+      "latency_ms": 16586.0,
+      "mean_confidence": 0.7139,
+      "read": {
+        "invoice_date": "2026-08-16"
+      },
+      "style": "nastaliq"
+    },
+    {
+      "cer": 0.5973,
+      "correct": {
+        "currency": false,
+        "invoice_date": true,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "invoice_date": false
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-04-28",
+        "invoice_number": "SYN-71135",
+        "supplier": "کریسنٹ ہول سیل",
+        "total": "16852.46"
+      },
+      "item_id": "ur-0018",
+      "language": "ur",
+      "latency_ms": 17126.8,
+      "mean_confidence": 0.7137,
+      "read": {
+        "invoice_date": "2026-04-28"
+      },
+      "style": "nastaliq"
+    },
+    {
+      "cer": 0.5734,
+      "correct": {
+        "currency": false,
+        "invoice_date": true,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "invoice_date": false
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-04-04",
+        "invoice_number": "SYN-60279",
+        "supplier": "ہاربر گیس سپلائی",
+        "total": "15747.42"
+      },
+      "item_id": "ur-0019",
+      "language": "ur",
+      "latency_ms": 18791.5,
+      "mean_confidence": 0.6609,
+      "read": {
+        "invoice_date": "2026-04-04"
+      },
+      "style": "nastaliq"
+    },
+    {
+      "cer": 0.5422,
+      "correct": {
+        "currency": false,
+        "invoice_date": false,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {},
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-01-21",
+        "invoice_number": "SYN-96837",
+        "supplier": "میریڈین کیبز",
+        "total": "2706.57"
+      },
+      "item_id": "ur-0020",
+      "language": "ur",
+      "latency_ms": 16514.5,
+      "mean_confidence": 0.6755,
+      "read": {},
+      "style": "nastaliq"
+    },
+    {
+      "cer": 0.4727,
+      "correct": {
+        "currency": false,
+        "invoice_date": true,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "invoice_date": false
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-02-13",
+        "invoice_number": "SYN-69652",
+        "supplier": "ساحل ٹریولز",
+        "total": "3163.93"
+      },
+      "item_id": "ur-0021",
+      "language": "ur",
+      "latency_ms": 17609.5,
+      "mean_confidence": 0.7225,
+      "read": {
+        "invoice_date": "2026-02-13"
+      },
+      "style": "nastaliq"
+    },
+    {
+      "cer": 0.5393,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": false,
+        "supplier": false,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": false,
+        "invoice_date": false,
+        "total": false
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-02-22",
+        "invoice_number": "SYN-82778",
+        "supplier": "انڈس اسٹیٹس",
+        "total": "38509.33"
+      },
+      "item_id": "ur-0022",
+      "language": "ur",
+      "latency_ms": 16774.3,
+      "mean_confidence": 0.7137,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-02-22",
+        "total": "38509.33"
+      },
+      "style": "nastaliq"
+    },
+    {
+      "cer": 0.491,
+      "correct": {
+        "currency": false,
+        "invoice_date": false,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {},
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-08-03",
+        "invoice_number": "SYN-74138",
+        "supplier": "کریسنٹ ٹریڈرز",
+        "total": "19485.29"
+      },
+      "item_id": "ur-0023",
+      "language": "ur",
+      "latency_ms": 17673.0,
+      "mean_confidence": 0.6861,
+      "read": {},
+      "style": "nastaliq"
+    },
+    {
+      "cer": 0.5269,
+      "correct": {
+        "currency": false,
+        "invoice_date": false,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {},
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-01",
+        "invoice_number": "SYN-11148",
+        "supplier": "ساحل ٹریڈرز",
+        "total": "93502.89"
+      },
+      "item_id": "ur-0024",
+      "language": "ur",
+      "latency_ms": 17494.5,
+      "mean_confidence": 0.6957,
+      "read": {},
+      "style": "nastaliq"
+    },
+    {
+      "cer": 0.5687,
+      "correct": {
+        "currency": false,
+        "invoice_date": false,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {},
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-05",
+        "invoice_number": "SYN-96462",
+        "supplier": "ہاربر واٹر بورڈ",
+        "total": "2214.52"
+      },
+      "item_id": "ur-0025",
+      "language": "ur",
+      "latency_ms": 18826.3,
+      "mean_confidence": 0.7008,
+      "read": {},
+      "style": "nastaliq"
+    },
+    {
+      "cer": 0.5879,
+      "correct": {
+        "currency": false,
+        "invoice_date": true,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "invoice_date": false
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-01-06",
+        "invoice_number": "SYN-68524",
+        "supplier": "جونیپر پراپرٹیز",
+        "total": "59914.24"
+      },
+      "item_id": "ur-0026",
+      "language": "ur",
+      "latency_ms": 15086.8,
+      "mean_confidence": 0.6735,
+      "read": {
+        "invoice_date": "2026-01-06"
+      },
+      "style": "nastaliq"
+    },
+    {
+      "cer": 0.4793,
+      "correct": {
+        "currency": false,
+        "invoice_date": false,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {},
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-21",
+        "invoice_number": "SYN-60340",
+        "supplier": "ساحل ٹریولز",
+        "total": "6529.50"
+      },
+      "item_id": "ur-0027",
+      "language": "ur",
+      "latency_ms": 16654.4,
+      "mean_confidence": 0.6971,
+      "read": {},
+      "style": "nastaliq"
+    },
+    {
+      "cer": 0.5722,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": false,
+        "supplier": false,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": false,
+        "invoice_date": false,
+        "total": false
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-06-26",
+        "invoice_number": "SYN-21678",
+        "supplier": "ہاربر پراپرٹیز",
+        "total": "239504.45"
+      },
+      "item_id": "ur-0028",
+      "language": "ur",
+      "latency_ms": 16687.8,
+      "mean_confidence": 0.7019,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-06-26",
+        "total": "239504.45"
+      },
+      "style": "nastaliq"
+    },
+    {
+      "cer": 0.6037,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": false,
+        "supplier": false,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": false,
+        "invoice_date": false,
+        "total": false
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-30",
+        "invoice_number": "SYN-52300",
+        "supplier": "جونیپر گیس سپلائی",
+        "total": "37329.23"
+      },
+      "item_id": "ur-0029",
+      "language": "ur",
+      "latency_ms": 17409.9,
+      "mean_confidence": 0.6603,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-30",
+        "total": "37329.23"
+      },
+      "style": "nastaliq"
+    },
+    {
+      "cer": 0.5762,
+      "correct": {
+        "currency": false,
+        "invoice_date": true,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "invoice_date": false
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-06-12",
+        "invoice_number": "SYN-62565",
+        "supplier": "گرینائٹ ٹریڈرز",
+        "total": "38436.58"
+      },
+      "item_id": "ur-0030",
+      "language": "ur",
+      "latency_ms": 19999.0,
+      "mean_confidence": 0.6898,
+      "read": {
+        "invoice_date": "2026-06-12"
+      },
+      "style": "nastaliq"
+    },
+    {
+      "cer": 0.3004,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": false,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-10-12",
+        "invoice_number": "SYN-76296",
+        "supplier": "جونیپر سپلائیز",
+        "total": "13676.34"
+      },
+      "item_id": "ur-0031",
+      "language": "ur",
+      "latency_ms": 23463.0,
+      "mean_confidence": 0.9226,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-10-12",
+        "invoice_number": "SYN-76296",
+        "total": "13676.34"
+      },
+      "style": "naskh"
+    },
+    {
+      "cer": 0.2825,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": false,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-03-09",
+        "invoice_number": "SYN-30897",
+        "supplier": "جونیپر واٹر بورڈ",
+        "total": "13625.79"
+      },
+      "item_id": "ur-0032",
+      "language": "ur",
+      "latency_ms": 20192.8,
+      "mean_confidence": 0.9315,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-03-09",
+        "invoice_number": "SYN-30897",
+        "total": "13625.79"
+      },
+      "style": "naskh"
+    },
+    {
+      "cer": 0.32,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-01-16",
+        "invoice_number": "SYN-93286",
+        "supplier": "گرینائٹ سپلائیز",
+        "total": "324263.10"
+      },
+      "item_id": "ur-0033",
+      "language": "ur",
+      "latency_ms": 24359.8,
+      "mean_confidence": 0.9554,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-01-16",
+        "invoice_number": "SYN-93286",
+        "supplier": "گرینائٹ سپلائیز",
+        "total": "324263.10"
+      },
+      "style": "naskh"
+    },
+    {
+      "cer": 0.2785,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": false,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-04-04",
+        "invoice_number": "SYN-37812",
+        "supplier": "ساحل پاور کمپنی",
+        "total": "3577.85"
+      },
+      "item_id": "ur-0034",
+      "language": "ur",
+      "latency_ms": 21965.7,
+      "mean_confidence": 0.9355,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-04-04",
+        "invoice_number": "SYN-37812",
+        "total": "3577.85"
+      },
+      "style": "naskh"
+    },
+    {
+      "cer": 0.2326,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-07-31",
+        "invoice_number": "SYN-10606",
+        "supplier": "زعفران کیبز",
+        "total": "4835.77"
+      },
+      "item_id": "ur-0035",
+      "language": "ur",
+      "latency_ms": 18527.0,
+      "mean_confidence": 0.9619,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-07-31",
+        "invoice_number": "SYN-10606",
+        "supplier": "زعفران کیبز",
+        "total": "4835.77"
+      },
+      "style": "naskh"
+    },
+    {
+      "cer": 0.2896,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": false,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-04-07",
+        "invoice_number": "SYN-91020",
+        "supplier": "کریسنٹ واٹر بورڈ",
+        "total": "13158.77"
+      },
+      "item_id": "ur-0036",
+      "language": "ur",
+      "latency_ms": 20450.5,
+      "mean_confidence": 0.9376,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-04-07",
+        "invoice_number": "SYN-91020",
+        "supplier": "کریسنٹ وائر بورد",
+        "total": "13158.77"
+      },
+      "style": "naskh"
+    },
+    {
+      "cer": 0.2286,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": false,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-28",
+        "invoice_number": "SYN-73018",
+        "supplier": "گرینائٹ ٹریولز",
+        "total": "3946.73"
+      },
+      "item_id": "ur-0037",
+      "language": "ur",
+      "latency_ms": 16798.4,
+      "mean_confidence": 0.9506,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-28",
+        "invoice_number": "SYN-73018",
+        "supplier": "گرینائٹ ثریولز",
+        "total": "3946.73"
+      },
+      "style": "naskh"
+    },
+    {
+      "cer": 0.2915,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": false,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-01-08",
+        "invoice_number": "SYN-13090",
+        "supplier": "میریڈین پاور کمپنی",
+        "total": "18027.24"
+      },
+      "item_id": "ur-0038",
+      "language": "ur",
+      "latency_ms": 23515.4,
+      "mean_confidence": 0.9339,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-01-08",
+        "invoice_number": "SYN-13090",
+        "total": "18027.24"
+      },
+      "style": "naskh"
+    },
+    {
+      "cer": 0.2963,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": false,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-07-02",
+        "invoice_number": "SYN-71024",
+        "supplier": "جونیپر ٹریڈرز",
+        "total": "21215.15"
+      },
+      "item_id": "ur-0039",
+      "language": "ur",
+      "latency_ms": 19133.1,
+      "mean_confidence": 0.9251,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-07-02",
+        "invoice_number": "SYN-71024",
+        "supplier": "جونیپر تریدرز",
+        "total": "21215.15"
+      },
+      "style": "naskh"
+    },
+    {
+      "cer": 0.3258,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": false,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-14",
+        "invoice_number": "SYN-95525",
+        "supplier": "میریڈین ٹریڈرز",
+        "total": "58843.40"
+      },
+      "item_id": "ur-0040",
+      "language": "ur",
+      "latency_ms": 19370.3,
+      "mean_confidence": 0.913,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-14",
+        "invoice_number": "SYN-95525",
+        "supplier": "میریدین ثریدرز",
+        "total": "58843.40"
+      },
+      "style": "naskh"
+    },
+    {
+      "cer": 0.4753,
+      "correct": {
+        "currency": false,
+        "invoice_date": true,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "noisy",
+      "error": null,
+      "evidence_located": {
+        "invoice_date": false
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-12",
+        "invoice_number": "SYN-96393",
+        "supplier": "گرینائٹ گیس سپلائی",
+        "total": "15793.03"
+      },
+      "item_id": "ur-0041",
+      "language": "ur",
+      "latency_ms": 19516.7,
+      "mean_confidence": 0.8191,
+      "read": {
+        "invoice_date": "2026-05-12",
+        "supplier": "گرینائت گیس سپلائی"
+      },
+      "style": "naskh"
+    },
+    {
+      "cer": 0.4585,
+      "correct": {
+        "currency": false,
+        "invoice_date": false,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "noisy",
+      "error": null,
+      "evidence_located": {},
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-01-31",
+        "invoice_number": "SYN-92305",
+        "supplier": "جونیپر گیس سپلائی",
+        "total": "13285.26"
+      },
+      "item_id": "ur-0042",
+      "language": "ur",
+      "latency_ms": 19490.8,
+      "mean_confidence": 0.8164,
+      "read": {
+        "supplier": "جونیپر گیس سیلائی"
+      },
+      "style": "naskh"
+    },
+    {
+      "cer": 0.5176,
+      "correct": {
+        "currency": false,
+        "invoice_date": false,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "noisy",
+      "error": null,
+      "evidence_located": {},
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-08-10",
+        "invoice_number": "SYN-40766",
+        "supplier": "میریڈین کیبز",
+        "total": "6342.19"
+      },
+      "item_id": "ur-0043",
+      "language": "ur",
+      "latency_ms": 18714.9,
+      "mean_confidence": 0.819,
+      "read": {
+        "invoice_number": "076",
+        "supplier": "میریین کیبز"
+      },
+      "style": "naskh"
+    },
+    {
+      "cer": 0.5272,
+      "correct": {
+        "currency": false,
+        "invoice_date": false,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "noisy",
+      "error": null,
+      "evidence_located": {},
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-02-01",
+        "invoice_number": "SYN-95489",
+        "supplier": "میریڈین اسٹیٹس",
+        "total": "216226.16"
+      },
+      "item_id": "ur-0044",
+      "language": "ur",
+      "latency_ms": 17704.1,
+      "mean_confidence": 0.8023,
+      "read": {
+        "supplier": "میریدین اسینس"
+      },
+      "style": "naskh"
+    },
+    {
+      "cer": 0.546,
+      "correct": {
+        "currency": false,
+        "invoice_date": false,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "noisy",
+      "error": null,
+      "evidence_located": {},
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-03-01",
+        "invoice_number": "SYN-11372",
+        "supplier": "جونیپر ٹریڈرز",
+        "total": "56536.59"
+      },
+      "item_id": "ur-0045",
+      "language": "ur",
+      "latency_ms": 18242.9,
+      "mean_confidence": 0.7894,
+      "read": {
+        "invoice_number": "N-1172",
+        "supplier": "جونیپر تریدرز"
+      },
+      "style": "naskh"
+    },
+    {
+      "cer": 0.5419,
+      "correct": {
+        "currency": false,
+        "invoice_date": false,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "noisy",
+      "error": null,
+      "evidence_located": {},
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-03-01",
+        "invoice_number": "SYN-96472",
+        "supplier": "زعفران ٹریولز",
+        "total": "7376.19"
+      },
+      "item_id": "ur-0046",
+      "language": "ur",
+      "latency_ms": 18008.1,
+      "mean_confidence": 0.8287,
+      "read": {
+        "supplier": "زعفران تریولز"
+      },
+      "style": "naskh"
+    },
+    {
+      "cer": 0.612,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": false,
+        "supplier": false,
+        "total": true
+      },
+      "difficulty": "noisy",
+      "error": null,
+      "evidence_located": {
+        "currency": false,
+        "invoice_date": false,
+        "total": false
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-15",
+        "invoice_number": "SYN-12310",
+        "supplier": "انڈس پراپرٹیز",
+        "total": "221842.47"
+      },
+      "item_id": "ur-0047",
+      "language": "ur",
+      "latency_ms": 15104.7,
+      "mean_confidence": 0.6637,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-15",
+        "total": "221842.47"
+      },
+      "style": "nastaliq"
+    },
+    {
+      "cer": 0.6614,
+      "correct": {
+        "currency": false,
+        "invoice_date": true,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "noisy",
+      "error": null,
+      "evidence_located": {
+        "invoice_date": false
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-04-22",
+        "invoice_number": "SYN-82706",
+        "supplier": "جونیپر پراپرٹیز",
+        "total": "170526.72"
+      },
+      "item_id": "ur-0048",
+      "language": "ur",
+      "latency_ms": 16290.9,
+      "mean_confidence": 0.6343,
+      "read": {
+        "invoice_date": "2026-04-22"
+      },
+      "style": "nastaliq"
+    },
+    {
+      "cer": 0.6429,
+      "correct": {
+        "currency": false,
+        "invoice_date": true,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "noisy",
+      "error": null,
+      "evidence_located": {
+        "invoice_date": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-03-28",
+        "invoice_number": "SYN-74689",
+        "supplier": "گرینائٹ ٹریولز",
+        "total": "3881.82"
+      },
+      "item_id": "ur-0049",
+      "language": "ur",
+      "latency_ms": 16988.1,
+      "mean_confidence": 0.6047,
+      "read": {
+        "invoice_date": "2026-03-28"
+      },
+      "style": "nastaliq"
+    },
+    {
+      "cer": 0.6341,
+      "correct": {
+        "currency": false,
+        "invoice_date": true,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "noisy",
+      "error": null,
+      "evidence_located": {
+        "invoice_date": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-07-20",
+        "invoice_number": "SYN-71669",
+        "supplier": "انڈس کیبز",
+        "total": "593.44"
+      },
+      "item_id": "ur-0050",
+      "language": "ur",
+      "latency_ms": 16039.8,
+      "mean_confidence": 0.6901,
+      "read": {
+        "invoice_date": "2026-07-20"
+      },
+      "style": "nastaliq"
+    },
+    {
+      "cer": 0.7061,
+      "correct": {
+        "currency": false,
+        "invoice_date": true,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "noisy",
+      "error": null,
+      "evidence_located": {
+        "invoice_date": false
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-03-27",
+        "invoice_number": "SYN-37066",
+        "supplier": "جونیپر ہول سیل",
+        "total": "17881.64"
+      },
+      "item_id": "ur-0051",
+      "language": "ur",
+      "latency_ms": 16902.7,
+      "mean_confidence": 0.6932,
+      "read": {
+        "invoice_date": "2026-03-27"
+      },
+      "style": "nastaliq"
+    },
+    {
+      "cer": 0.6118,
+      "correct": {
+        "currency": false,
+        "invoice_date": true,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "noisy",
+      "error": null,
+      "evidence_located": {
+        "invoice_date": false
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-04-25",
+        "invoice_number": "SYN-20356",
+        "supplier": "میریڈین کیبز",
+        "total": "3949.96"
+      },
+      "item_id": "ur-0052",
+      "language": "ur",
+      "latency_ms": 15654.0,
+      "mean_confidence": 0.6893,
+      "read": {
+        "invoice_date": "2026-04-25"
+      },
+      "style": "nastaliq"
+    },
+    {
+      "cer": 0.5575,
+      "correct": {
+        "currency": false,
+        "invoice_date": true,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "noisy",
+      "error": null,
+      "evidence_located": {
+        "invoice_date": false
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-02",
+        "invoice_number": "SYN-36728",
+        "supplier": "ساحل ہول سیل",
+        "total": "83607.16"
+      },
+      "item_id": "ur-0053",
+      "language": "ur",
+      "latency_ms": 16622.9,
+      "mean_confidence": 0.6834,
+      "read": {
+        "invoice_date": "2026-05-02"
+      },
+      "style": "nastaliq"
+    },
+    {
+      "cer": 0.6077,
+      "correct": {
+        "currency": false,
+        "invoice_date": true,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "noisy",
+      "error": null,
+      "evidence_located": {
+        "invoice_date": false
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-10-04",
+        "invoice_number": "SYN-13152",
+        "supplier": "زعفران پراپرٹیز",
+        "total": "156455.25"
+      },
+      "item_id": "ur-0054",
+      "language": "ur",
+      "latency_ms": 15793.2,
+      "mean_confidence": 0.6211,
+      "read": {
+        "invoice_date": "2026-10-04"
+      },
+      "style": "nastaliq"
+    },
+    {
+      "cer": 0.3782,
+      "correct": {
+        "currency": false,
+        "invoice_date": true,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "adversarial",
+      "error": null,
+      "evidence_located": {
+        "invoice_date": false
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-10-23",
+        "invoice_number": "SYN-17470",
+        "supplier": "ہاربر ہول سیل",
+        "total": "99673.55"
+      },
+      "item_id": "ur-0055",
+      "language": "ur",
+      "latency_ms": 20572.3,
+      "mean_confidence": 0.8892,
+      "read": {
+        "invoice_date": "2026-10-23",
+        "supplier": "باربر بول سیل"
+      },
+      "style": "naskh"
+    },
+    {
+      "cer": 0.4663,
+      "correct": {
+        "currency": false,
+        "invoice_date": true,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "adversarial",
+      "error": null,
+      "evidence_located": {
+        "invoice_date": false
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-01-24",
+        "invoice_number": "SYN-24669",
+        "supplier": "ہاربر ہول سیل",
+        "total": "7127.47"
+      },
+      "item_id": "ur-0056",
+      "language": "ur",
+      "latency_ms": 15991.5,
+      "mean_confidence": 0.7453,
+      "read": {
+        "invoice_date": "2026-01-24"
+      },
+      "style": "nastaliq"
+    },
+    {
+      "cer": 0.4404,
+      "correct": {
+        "currency": true,
+        "invoice_date": false,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "adversarial",
+      "error": null,
+      "evidence_located": {
+        "currency": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-04-04",
+        "invoice_number": "SYN-60279",
+        "supplier": "ہاربر گیس سپلائی",
+        "total": "15747.42"
+      },
+      "item_id": "ur-0057",
+      "language": "ur",
+      "latency_ms": 20811.3,
+      "mean_confidence": 0.8882,
+      "read": {
+        "currency": "PKR",
+        "supplier": "باربر گیس سپلائی"
+      },
+      "style": "naskh"
+    },
+    {
+      "cer": 0.6981,
+      "correct": {
+        "currency": false,
+        "invoice_date": true,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "adversarial",
+      "error": null,
+      "evidence_located": {
+        "invoice_date": false
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-04-19",
+        "invoice_number": "SYN-92416",
+        "supplier": "انڈس ٹریولز",
+        "total": "4125.81"
+      },
+      "item_id": "ur-0058",
+      "language": "ur",
+      "latency_ms": 18402.8,
+      "mean_confidence": 0.7136,
+      "read": {
+        "invoice_date": "2026-04-19"
+      },
+      "style": "nastaliq"
+    },
+    {
+      "cer": 0.4756,
+      "correct": {
+        "currency": false,
+        "invoice_date": false,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "adversarial",
+      "error": null,
+      "evidence_located": {},
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-01-09",
+        "invoice_number": "SYN-50641",
+        "supplier": "ہاربر کیبز",
+        "total": "4018.88"
+      },
+      "item_id": "ur-0059",
+      "language": "ur",
+      "latency_ms": 15937.5,
+      "mean_confidence": 0.8912,
+      "read": {
+        "supplier": "باربر کیبز"
+      },
+      "style": "naskh"
+    },
+    {
+      "cer": 0.5879,
+      "correct": {
+        "currency": false,
+        "invoice_date": true,
+        "invoice_number": false,
+        "supplier": false,
+        "total": false
+      },
+      "difficulty": "adversarial",
+      "error": null,
+      "evidence_located": {
+        "invoice_date": false
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-01-06",
+        "invoice_number": "SYN-68524",
+        "supplier": "جونیپر پراپرٹیز",
+        "total": "59914.24"
+      },
+      "item_id": "ur-0060",
+      "language": "ur",
+      "latency_ms": 15351.8,
+      "mean_confidence": 0.6735,
+      "read": {
+        "invoice_date": "2026-01-06"
+      },
+      "style": "nastaliq"
+    }
+  ],
+  "set_id": "invoices-synthetic-ur",
+  "set_version": "v1"
+}

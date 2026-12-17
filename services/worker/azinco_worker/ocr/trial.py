@@ -208,6 +208,7 @@ def run_trial(
     limit: int | None = None,
     known_suppliers: Sequence[str] = (),
     page_for: Callable[[Item], bytes] | None = None,
+    progress: Callable[[int, int, ItemResult], None] | None = None,
 ) -> TrialReport:
     items = list(golden.items[:limit] if limit else golden.items)
     results: list[ItemResult] = []
@@ -216,6 +217,8 @@ def run_trial(
         page = page_for(item) if page_for is not None else None
         res, eid, ever = run_item(item, engine_for(item), known_suppliers, page)
         results.append(res)
+        if progress is not None:
+            progress(len(results), len(items), res)
         engine_id, engine_version = eid or engine_id, ever or engine_version
     report = TrialReport(
         set_id=golden.manifest.set_id,

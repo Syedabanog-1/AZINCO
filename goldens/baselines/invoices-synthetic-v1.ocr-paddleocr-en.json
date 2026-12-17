@@ -1,0 +1,3882 @@
+{
+  "by_difficulty": {
+    "adversarial": {
+      "all_fields_correct": 1.0,
+      "cer_mean": 0.0355,
+      "cer_p95": 0.0993,
+      "evidence_locatable": 1.0,
+      "field_accuracy.currency": 1.0,
+      "field_accuracy.invoice_date": 1.0,
+      "field_accuracy.invoice_number": 1.0,
+      "field_accuracy.overall": 1.0,
+      "field_accuracy.supplier": 1.0,
+      "field_accuracy.total": 1.0,
+      "latency_ms_mean": 34555.0,
+      "latency_ms_p95": 50651.2
+    },
+    "clean": {
+      "all_fields_correct": 1.0,
+      "cer_mean": 0.0,
+      "cer_p95": 0.0,
+      "evidence_locatable": 1.0,
+      "field_accuracy.currency": 1.0,
+      "field_accuracy.invoice_date": 1.0,
+      "field_accuracy.invoice_number": 1.0,
+      "field_accuracy.overall": 1.0,
+      "field_accuracy.supplier": 1.0,
+      "field_accuracy.total": 1.0,
+      "latency_ms_mean": 36162.4,
+      "latency_ms_p95": 72864.1
+    },
+    "noisy": {
+      "all_fields_correct": 0.8,
+      "cer_mean": 0.0349,
+      "cer_p95": 0.0714,
+      "evidence_locatable": 0.9896,
+      "field_accuracy.currency": 1.0,
+      "field_accuracy.invoice_date": 1.0,
+      "field_accuracy.invoice_number": 1.0,
+      "field_accuracy.overall": 0.96,
+      "field_accuracy.supplier": 0.8,
+      "field_accuracy.total": 1.0,
+      "latency_ms_mean": 25056.5,
+      "latency_ms_p95": 28894.1
+    }
+  },
+  "by_style": {
+    "latin": {
+      "all_fields_correct": 0.96,
+      "cer_mean": 0.0105,
+      "cer_p95": 0.0714,
+      "evidence_locatable": 0.998,
+      "field_accuracy.currency": 1.0,
+      "field_accuracy.invoice_date": 1.0,
+      "field_accuracy.invoice_number": 1.0,
+      "field_accuracy.overall": 0.992,
+      "field_accuracy.supplier": 0.96,
+      "field_accuracy.total": 1.0,
+      "latency_ms_mean": 33780.5,
+      "latency_ms_p95": 59323.3
+    }
+  },
+  "created_at": "2026-12-03T06:34:15+00:00",
+  "engine_id": "paddleocr:en:det=PP-OCRv5_mobile_det",
+  "engine_version": "paddleocr 3.7.0",
+  "errors": 0,
+  "items": 100,
+  "items_sha256": "e1b1c9d04b57e509c94fc89d29c4c9e8869dac870984f99aea3bbea732a7d5ef",
+  "metrics": {
+    "all_fields_correct": 0.96,
+    "cer_mean": 0.0105,
+    "cer_p95": 0.0714,
+    "evidence_locatable": 0.998,
+    "field_accuracy.currency": 1.0,
+    "field_accuracy.invoice_date": 1.0,
+    "field_accuracy.invoice_number": 1.0,
+    "field_accuracy.overall": 0.992,
+    "field_accuracy.supplier": 0.96,
+    "field_accuracy.total": 1.0,
+    "latency_ms_mean": 33780.5,
+    "latency_ms_p95": 59323.3
+  },
+  "render_version": "render-v2",
+  "results": [
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-09-11",
+        "invoice_number": "SYN-51430",
+        "supplier": "[MOCK] Harbour Wholesale",
+        "total": "14194.81"
+      },
+      "item_id": "inv-0001",
+      "language": "en",
+      "latency_ms": 24936.5,
+      "mean_confidence": 0.9963,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-09-11",
+        "invoice_number": "SYN-51430",
+        "supplier": "[MOCK] Harbour Wholesale",
+        "total": "14194.81"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-04-17",
+        "invoice_number": "SYN-10827",
+        "supplier": "[MOCK] Crescent Water Board",
+        "total": "4987.92"
+      },
+      "item_id": "inv-0002",
+      "language": "en",
+      "latency_ms": 28842.1,
+      "mean_confidence": 0.9913,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-04-17",
+        "invoice_number": "SYN-10827",
+        "supplier": "[MOCK] Crescent Water Board",
+        "total": "4987.92"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-04-20",
+        "invoice_number": "SYN-28893",
+        "supplier": "[MOCK] Harbour Estates",
+        "total": "211266.98"
+      },
+      "item_id": "inv-0003",
+      "language": "en",
+      "latency_ms": 25637.9,
+      "mean_confidence": 0.9932,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-04-20",
+        "invoice_number": "SYN-28893",
+        "supplier": "[MOCK] Harbour Estates",
+        "total": "211266.98"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-07-03",
+        "invoice_number": "SYN-59259",
+        "supplier": "[MOCK] Saffron Wholesale",
+        "total": "29981.22"
+      },
+      "item_id": "inv-0004",
+      "language": "en",
+      "latency_ms": 26981.8,
+      "mean_confidence": 0.9946,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-07-03",
+        "invoice_number": "SYN-59259",
+        "supplier": "[MOCK] Saffron Wholesale",
+        "total": "29981.22"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-02-26",
+        "invoice_number": "SYN-54154",
+        "supplier": "[MOCK] Granite Supplies",
+        "total": "782696.84"
+      },
+      "item_id": "inv-0005",
+      "language": "en",
+      "latency_ms": 31785.3,
+      "mean_confidence": 0.9961,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-02-26",
+        "invoice_number": "SYN-54154",
+        "supplier": "[MOCK] Granite Supplies",
+        "total": "782696.84"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-10-01",
+        "invoice_number": "SYN-64261",
+        "supplier": "[MOCK] Lark Wholesale",
+        "total": "41511.52"
+      },
+      "item_id": "inv-0006",
+      "language": "en",
+      "latency_ms": 26986.6,
+      "mean_confidence": 0.9976,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-10-01",
+        "invoice_number": "SYN-64261",
+        "supplier": "[MOCK] Lark Wholesale",
+        "total": "41511.52"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-05-16",
+        "invoice_number": "SYN-71936",
+        "supplier": "[MOCK] Crescent Traders",
+        "total": "3718.66"
+      },
+      "item_id": "inv-0007",
+      "language": "en",
+      "latency_ms": 27069.2,
+      "mean_confidence": 0.9968,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-05-16",
+        "invoice_number": "SYN-71936",
+        "supplier": "[MOCK] Crescent Traders",
+        "total": "3718.66"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-09-03",
+        "invoice_number": "SYN-15443",
+        "supplier": "[MOCK] Crescent Gas Supply",
+        "total": "8906.47"
+      },
+      "item_id": "inv-0008",
+      "language": "en",
+      "latency_ms": 25784.5,
+      "mean_confidence": 0.9964,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-09-03",
+        "invoice_number": "SYN-15443",
+        "supplier": "[MOCK] Crescent Gas Supply",
+        "total": "8906.47"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-06-04",
+        "invoice_number": "SYN-63012",
+        "supplier": "[MOCK] Saffron Water Board",
+        "total": "13401.51"
+      },
+      "item_id": "inv-0009",
+      "language": "en",
+      "latency_ms": 28972.8,
+      "mean_confidence": 0.9959,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-06-04",
+        "invoice_number": "SYN-63012",
+        "supplier": "[MOCK] Saffron Water Board",
+        "total": "13401.51"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-19",
+        "invoice_number": "SYN-63860",
+        "supplier": "[MOCK] Saffron Traders",
+        "total": "389683.40"
+      },
+      "item_id": "inv-0010",
+      "language": "en",
+      "latency_ms": 32308.3,
+      "mean_confidence": 0.9939,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-19",
+        "invoice_number": "SYN-63860",
+        "supplier": "[MOCK] Saffron Traders",
+        "total": "389683.40"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-07-28",
+        "invoice_number": "SYN-32292",
+        "supplier": "[MOCK] Juniper Landholdings",
+        "total": "69438.70"
+      },
+      "item_id": "inv-0011",
+      "language": "en",
+      "latency_ms": 24952.5,
+      "mean_confidence": 0.9933,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-07-28",
+        "invoice_number": "SYN-32292",
+        "supplier": "[MOCK] Juniper Landholdings",
+        "total": "69438.70"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-06-18",
+        "invoice_number": "SYN-80692",
+        "supplier": "[MOCK] Lark Cabs",
+        "total": "2311.44"
+      },
+      "item_id": "inv-0012",
+      "language": "en",
+      "latency_ms": 24879.6,
+      "mean_confidence": 0.9968,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-06-18",
+        "invoice_number": "SYN-80692",
+        "supplier": "[MOCK] Lark Cabs",
+        "total": "2311.44"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-06",
+        "invoice_number": "SYN-80566",
+        "supplier": "[MOCK] Lark Wholesale",
+        "total": "34163.67"
+      },
+      "item_id": "inv-0013",
+      "language": "en",
+      "latency_ms": 30174.9,
+      "mean_confidence": 0.997,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-06",
+        "invoice_number": "SYN-80566",
+        "supplier": "[MOCK] Lark Wholesale",
+        "total": "34163.67"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-06-12",
+        "invoice_number": "SYN-85992",
+        "supplier": "[MOCK] Juniper Supplies",
+        "total": "266286.70"
+      },
+      "item_id": "inv-0014",
+      "language": "en",
+      "latency_ms": 30161.1,
+      "mean_confidence": 0.9951,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-06-12",
+        "invoice_number": "SYN-85992",
+        "supplier": "[MOCK] Juniper Supplies",
+        "total": "266286.70"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-06-20",
+        "invoice_number": "SYN-80190",
+        "supplier": "[MOCK] Indus Supplies",
+        "total": "130113.47"
+      },
+      "item_id": "inv-0015",
+      "language": "en",
+      "latency_ms": 52853.0,
+      "mean_confidence": 0.9955,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-06-20",
+        "invoice_number": "SYN-80190",
+        "supplier": "[MOCK] Indus Supplies",
+        "total": "130113.47"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-01",
+        "invoice_number": "SYN-60079",
+        "supplier": "[MOCK] Meridian Water Board",
+        "total": "5539.00"
+      },
+      "item_id": "inv-0016",
+      "language": "en",
+      "latency_ms": 27276.7,
+      "mean_confidence": 0.9931,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-01",
+        "invoice_number": "SYN-60079",
+        "supplier": "[MOCK] Meridian Water Board",
+        "total": "5539.00"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-10-03",
+        "invoice_number": "SYN-20823",
+        "supplier": "[MOCK] Saffron Properties",
+        "total": "201488.38"
+      },
+      "item_id": "inv-0017",
+      "language": "en",
+      "latency_ms": 24940.4,
+      "mean_confidence": 0.9979,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-10-03",
+        "invoice_number": "SYN-20823",
+        "supplier": "[MOCK] Saffron Properties",
+        "total": "201488.38"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-01-05",
+        "invoice_number": "SYN-18320",
+        "supplier": "[MOCK] Lark Landholdings",
+        "total": "82441.15"
+      },
+      "item_id": "inv-0018",
+      "language": "en",
+      "latency_ms": 25395.4,
+      "mean_confidence": 0.9945,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-01-05",
+        "invoice_number": "SYN-18320",
+        "supplier": "[MOCK] Lark Landholdings",
+        "total": "82441.15"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-03-09",
+        "invoice_number": "SYN-38451",
+        "supplier": "[MOCK] Saffron Supplies",
+        "total": "183393.45"
+      },
+      "item_id": "inv-0019",
+      "language": "en",
+      "latency_ms": 24267.6,
+      "mean_confidence": 0.9901,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-03-09",
+        "invoice_number": "SYN-38451",
+        "supplier": "[MOCK] Saffron Supplies",
+        "total": "183393.45"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-05-23",
+        "invoice_number": "SYN-41274",
+        "supplier": "[MOCK] Granite Traders",
+        "total": "29995.35"
+      },
+      "item_id": "inv-0020",
+      "language": "en",
+      "latency_ms": 30780.6,
+      "mean_confidence": 0.9938,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-05-23",
+        "invoice_number": "SYN-41274",
+        "supplier": "[MOCK] Granite Traders",
+        "total": "29995.35"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-08-13",
+        "invoice_number": "SYN-19912",
+        "supplier": "[MOCK] Saffron Wholesale",
+        "total": "58358.58"
+      },
+      "item_id": "inv-0021",
+      "language": "en",
+      "latency_ms": 31294.6,
+      "mean_confidence": 0.9945,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-08-13",
+        "invoice_number": "SYN-19912",
+        "supplier": "[MOCK] Saffron Wholesale",
+        "total": "58358.58"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-09-18",
+        "invoice_number": "SYN-99369",
+        "supplier": "[MOCK] Harbour Gas Supply",
+        "total": "7765.38"
+      },
+      "item_id": "inv-0022",
+      "language": "en",
+      "latency_ms": 26392.4,
+      "mean_confidence": 0.9952,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-09-18",
+        "invoice_number": "SYN-99369",
+        "supplier": "[MOCK] Harbour Gas Supply",
+        "total": "7765.38"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-02-03",
+        "invoice_number": "SYN-73478",
+        "supplier": "[MOCK] Juniper Air",
+        "total": "6272.24"
+      },
+      "item_id": "inv-0023",
+      "language": "en",
+      "latency_ms": 24357.9,
+      "mean_confidence": 0.9976,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-02-03",
+        "invoice_number": "SYN-73478",
+        "supplier": "[MOCK] Juniper Air",
+        "total": "6272.24"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-04-01",
+        "invoice_number": "SYN-75888",
+        "supplier": "[MOCK] Crescent Cabs",
+        "total": "2863.92"
+      },
+      "item_id": "inv-0024",
+      "language": "en",
+      "latency_ms": 27699.0,
+      "mean_confidence": 0.9963,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-04-01",
+        "invoice_number": "SYN-75888",
+        "supplier": "[MOCK] Crescent Cabs",
+        "total": "2863.92"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-03-26",
+        "invoice_number": "SYN-73473",
+        "supplier": "[MOCK] Saffron Traders",
+        "total": "66473.68"
+      },
+      "item_id": "inv-0025",
+      "language": "en",
+      "latency_ms": 23985.9,
+      "mean_confidence": 0.996,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-03-26",
+        "invoice_number": "SYN-73473",
+        "supplier": "[MOCK] Saffron Traders",
+        "total": "66473.68"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-03-19",
+        "invoice_number": "SYN-22022",
+        "supplier": "[MOCK] Saffron Landholdings",
+        "total": "228686.73"
+      },
+      "item_id": "inv-0026",
+      "language": "en",
+      "latency_ms": 29885.1,
+      "mean_confidence": 0.9947,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-03-19",
+        "invoice_number": "SYN-22022",
+        "supplier": "[MOCK] Saffron Landholdings",
+        "total": "228686.73"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-10-24",
+        "invoice_number": "SYN-26608",
+        "supplier": "[MOCK] Indus Supplies",
+        "total": "277517.19"
+      },
+      "item_id": "inv-0027",
+      "language": "en",
+      "latency_ms": 31597.9,
+      "mean_confidence": 0.9963,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-10-24",
+        "invoice_number": "SYN-26608",
+        "supplier": "[MOCK] Indus Supplies",
+        "total": "277517.19"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-07-22",
+        "invoice_number": "SYN-36317",
+        "supplier": "[MOCK] Harbour Power Co",
+        "total": "13410.49"
+      },
+      "item_id": "inv-0028",
+      "language": "en",
+      "latency_ms": 26351.8,
+      "mean_confidence": 0.9938,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-07-22",
+        "invoice_number": "SYN-36317",
+        "supplier": "[MOCK] Harbour Power Co",
+        "total": "13410.49"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-09-29",
+        "invoice_number": "SYN-68237",
+        "supplier": "[MOCK] Meridian Water Board",
+        "total": "8079.02"
+      },
+      "item_id": "inv-0029",
+      "language": "en",
+      "latency_ms": 26228.6,
+      "mean_confidence": 0.9948,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-09-29",
+        "invoice_number": "SYN-68237",
+        "supplier": "[MOCK] Meridian Water Board",
+        "total": "8079.02"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-11",
+        "invoice_number": "SYN-17213",
+        "supplier": "[MOCK] Crescent Wholesale",
+        "total": "615671.89"
+      },
+      "item_id": "inv-0030",
+      "language": "en",
+      "latency_ms": 29208.6,
+      "mean_confidence": 0.9937,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-11",
+        "invoice_number": "SYN-17213",
+        "supplier": "[MOCK] Crescent Wholesale",
+        "total": "615671.89"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-02-26",
+        "invoice_number": "SYN-48550",
+        "supplier": "[MOCK] Meridian Properties",
+        "total": "226776.26"
+      },
+      "item_id": "inv-0031",
+      "language": "en",
+      "latency_ms": 27182.7,
+      "mean_confidence": 0.9977,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-02-26",
+        "invoice_number": "SYN-48550",
+        "supplier": "[MOCK] Meridian Properties",
+        "total": "226776.26"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-07-06",
+        "invoice_number": "SYN-58923",
+        "supplier": "[MOCK] Crescent Landholdings",
+        "total": "218478.69"
+      },
+      "item_id": "inv-0032",
+      "language": "en",
+      "latency_ms": 26315.7,
+      "mean_confidence": 0.998,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-07-06",
+        "invoice_number": "SYN-58923",
+        "supplier": "[MOCK] Crescent Landholdings",
+        "total": "218478.69"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-09-26",
+        "invoice_number": "SYN-43283",
+        "supplier": "[MOCK] Indus Estates",
+        "total": "64632.58"
+      },
+      "item_id": "inv-0033",
+      "language": "en",
+      "latency_ms": 23960.7,
+      "mean_confidence": 0.9919,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-09-26",
+        "invoice_number": "SYN-43283",
+        "supplier": "[MOCK] Indus Estates",
+        "total": "64632.58"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-09-18",
+        "invoice_number": "SYN-65759",
+        "supplier": "[MOCK] Juniper Wholesale",
+        "total": "436040.14"
+      },
+      "item_id": "inv-0034",
+      "language": "en",
+      "latency_ms": 59323.3,
+      "mean_confidence": 0.9953,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-09-18",
+        "invoice_number": "SYN-65759",
+        "supplier": "[MOCK] Juniper Wholesale",
+        "total": "436040.14"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-07-29",
+        "invoice_number": "SYN-76511",
+        "supplier": "[MOCK] Saffron Water Board",
+        "total": "19200.83"
+      },
+      "item_id": "inv-0035",
+      "language": "en",
+      "latency_ms": 28710.6,
+      "mean_confidence": 0.997,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-07-29",
+        "invoice_number": "SYN-76511",
+        "supplier": "[MOCK] Saffron Water Board",
+        "total": "19200.83"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-04-26",
+        "invoice_number": "SYN-37201",
+        "supplier": "[MOCK] Granite Gas Supply",
+        "total": "13832.91"
+      },
+      "item_id": "inv-0036",
+      "language": "en",
+      "latency_ms": 27149.6,
+      "mean_confidence": 0.9937,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-04-26",
+        "invoice_number": "SYN-37201",
+        "supplier": "[MOCK] Granite Gas Supply",
+        "total": "13832.91"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-03-08",
+        "invoice_number": "SYN-90995",
+        "supplier": "[MOCK] Granite Properties",
+        "total": "241315.48"
+      },
+      "item_id": "inv-0037",
+      "language": "en",
+      "latency_ms": 24861.8,
+      "mean_confidence": 0.9973,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-03-08",
+        "invoice_number": "SYN-90995",
+        "supplier": "[MOCK] Granite Properties",
+        "total": "241315.48"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-05-17",
+        "invoice_number": "SYN-77543",
+        "supplier": "[MOCK] Granite Supplies",
+        "total": "40576.86"
+      },
+      "item_id": "inv-0038",
+      "language": "en",
+      "latency_ms": 31251.2,
+      "mean_confidence": 0.9969,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-05-17",
+        "invoice_number": "SYN-77543",
+        "supplier": "[MOCK] Granite Supplies",
+        "total": "40576.86"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-02-26",
+        "invoice_number": "SYN-38923",
+        "supplier": "[MOCK] Lark Supplies",
+        "total": "85256.58"
+      },
+      "item_id": "inv-0039",
+      "language": "en",
+      "latency_ms": 31186.0,
+      "mean_confidence": 0.9934,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-02-26",
+        "invoice_number": "SYN-38923",
+        "supplier": "[MOCK] Lark Supplies",
+        "total": "85256.58"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-07",
+        "invoice_number": "SYN-85859",
+        "supplier": "[MOCK] Meridian Gas Supply",
+        "total": "12160.49"
+      },
+      "item_id": "inv-0040",
+      "language": "en",
+      "latency_ms": 27235.9,
+      "mean_confidence": 0.9907,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-07",
+        "invoice_number": "SYN-85859",
+        "supplier": "[MOCK] Meridian Gas Supply",
+        "total": "12160.49"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-07",
+        "invoice_number": "SYN-89994",
+        "supplier": "[MOCK] Saffron Estates",
+        "total": "37990.04"
+      },
+      "item_id": "inv-0041",
+      "language": "en",
+      "latency_ms": 25876.3,
+      "mean_confidence": 0.9952,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-07",
+        "invoice_number": "SYN-89994",
+        "supplier": "[MOCK] Saffron Estates",
+        "total": "37990.04"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-21",
+        "invoice_number": "SYN-84157",
+        "supplier": "[MOCK] Harbour Supplies",
+        "total": "1793.44"
+      },
+      "item_id": "inv-0042",
+      "language": "en",
+      "latency_ms": 24904.9,
+      "mean_confidence": 0.9974,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-21",
+        "invoice_number": "SYN-84157",
+        "supplier": "[MOCK] Harbour Supplies",
+        "total": "1793.44"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-06-01",
+        "invoice_number": "SYN-78705",
+        "supplier": "[MOCK] Harbour Supplies",
+        "total": "69237.17"
+      },
+      "item_id": "inv-0043",
+      "language": "en",
+      "latency_ms": 30273.7,
+      "mean_confidence": 0.991,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-06-01",
+        "invoice_number": "SYN-78705",
+        "supplier": "[MOCK] Harbour Supplies",
+        "total": "69237.17"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-04-10",
+        "invoice_number": "SYN-50810",
+        "supplier": "[MOCK] Meridian Properties",
+        "total": "242630.93"
+      },
+      "item_id": "inv-0044",
+      "language": "en",
+      "latency_ms": 30859.7,
+      "mean_confidence": 0.9953,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-04-10",
+        "invoice_number": "SYN-50810",
+        "supplier": "[MOCK] Meridian Properties",
+        "total": "242630.93"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-01-12",
+        "invoice_number": "SYN-94392",
+        "supplier": "[MOCK] Meridian Supplies",
+        "total": "132013.76"
+      },
+      "item_id": "inv-0045",
+      "language": "en",
+      "latency_ms": 42230.9,
+      "mean_confidence": 0.996,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-01-12",
+        "invoice_number": "SYN-94392",
+        "supplier": "[MOCK] Meridian Supplies",
+        "total": "132013.76"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-03-13",
+        "invoice_number": "SYN-14404",
+        "supplier": "[MOCK] Lark Wholesale",
+        "total": "38369.52"
+      },
+      "item_id": "inv-0046",
+      "language": "en",
+      "latency_ms": 132747.0,
+      "mean_confidence": 0.9947,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-03-13",
+        "invoice_number": "SYN-14404",
+        "supplier": "[MOCK] Lark Wholesale",
+        "total": "38369.52"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-01-04",
+        "invoice_number": "SYN-95514",
+        "supplier": "[MOCK] Granite Travels",
+        "total": "3551.56"
+      },
+      "item_id": "inv-0047",
+      "language": "en",
+      "latency_ms": 139417.6,
+      "mean_confidence": 0.9968,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-01-04",
+        "invoice_number": "SYN-95514",
+        "supplier": "[MOCK] Granite Travels",
+        "total": "3551.56"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-04-27",
+        "invoice_number": "SYN-31678",
+        "supplier": "[MOCK] Granite Supplies",
+        "total": "473991.39"
+      },
+      "item_id": "inv-0048",
+      "language": "en",
+      "latency_ms": 135301.3,
+      "mean_confidence": 0.9951,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-04-27",
+        "invoice_number": "SYN-31678",
+        "supplier": "[MOCK] Granite Supplies",
+        "total": "473991.39"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-03-15",
+        "invoice_number": "SYN-57911",
+        "supplier": "[MOCK] Saffron Properties",
+        "total": "164887.10"
+      },
+      "item_id": "inv-0049",
+      "language": "en",
+      "latency_ms": 72864.1,
+      "mean_confidence": 0.9968,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-03-15",
+        "invoice_number": "SYN-57911",
+        "supplier": "[MOCK] Saffron Properties",
+        "total": "164887.10"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-06-25",
+        "invoice_number": "SYN-55450",
+        "supplier": "[MOCK] Crescent Travels",
+        "total": "5244.95"
+      },
+      "item_id": "inv-0050",
+      "language": "en",
+      "latency_ms": 59157.4,
+      "mean_confidence": 0.9933,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-06-25",
+        "invoice_number": "SYN-55450",
+        "supplier": "[MOCK] Crescent Travels",
+        "total": "5244.95"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-09-04",
+        "invoice_number": "SYN-81796",
+        "supplier": "[MOCK] Saffron Traders",
+        "total": "252349.77"
+      },
+      "item_id": "inv-0051",
+      "language": "en",
+      "latency_ms": 44845.3,
+      "mean_confidence": 0.9931,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-09-04",
+        "invoice_number": "SYN-81796",
+        "supplier": "[MOCK] Saffron Traders",
+        "total": "252349.77"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-08-25",
+        "invoice_number": "SYN-17071",
+        "supplier": "[MOCK] Indus Estates",
+        "total": "157775.43"
+      },
+      "item_id": "inv-0052",
+      "language": "en",
+      "latency_ms": 35476.1,
+      "mean_confidence": 0.9954,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-08-25",
+        "invoice_number": "SYN-17071",
+        "supplier": "[MOCK] Indus Estates",
+        "total": "157775.43"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-07-30",
+        "invoice_number": "SYN-65293",
+        "supplier": "[MOCK] Lark Traders",
+        "total": "27587.70"
+      },
+      "item_id": "inv-0053",
+      "language": "en",
+      "latency_ms": 38085.1,
+      "mean_confidence": 0.9955,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-07-30",
+        "invoice_number": "SYN-65293",
+        "supplier": "[MOCK] Lark Traders",
+        "total": "27587.70"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-03-20",
+        "invoice_number": "SYN-99456",
+        "supplier": "[MOCK] Saffron Estates",
+        "total": "155462.67"
+      },
+      "item_id": "inv-0054",
+      "language": "en",
+      "latency_ms": 40426.9,
+      "mean_confidence": 0.9922,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-03-20",
+        "invoice_number": "SYN-99456",
+        "supplier": "[MOCK] Saffron Estates",
+        "total": "155462.67"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-09-24",
+        "invoice_number": "SYN-56155",
+        "supplier": "[MOCK] Crescent Properties",
+        "total": "95329.43"
+      },
+      "item_id": "inv-0055",
+      "language": "en",
+      "latency_ms": 45707.5,
+      "mean_confidence": 0.9939,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-09-24",
+        "invoice_number": "SYN-56155",
+        "supplier": "[MOCK] Crescent Properties",
+        "total": "95329.43"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-10-09",
+        "invoice_number": "SYN-50696",
+        "supplier": "[MOCK] Crescent Traders",
+        "total": "55040.91"
+      },
+      "item_id": "inv-0056",
+      "language": "en",
+      "latency_ms": 41657.2,
+      "mean_confidence": 0.9966,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-10-09",
+        "invoice_number": "SYN-50696",
+        "supplier": "[MOCK] Crescent Traders",
+        "total": "55040.91"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-08-07",
+        "invoice_number": "SYN-95083",
+        "supplier": "[MOCK] Granite Traders",
+        "total": "109862.28"
+      },
+      "item_id": "inv-0057",
+      "language": "en",
+      "latency_ms": 34604.8,
+      "mean_confidence": 0.9929,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-08-07",
+        "invoice_number": "SYN-95083",
+        "supplier": "[MOCK] Granite Traders",
+        "total": "109862.28"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-10-03",
+        "invoice_number": "SYN-92506",
+        "supplier": "[MOCK] Juniper Air",
+        "total": "4243.08"
+      },
+      "item_id": "inv-0058",
+      "language": "en",
+      "latency_ms": 33637.5,
+      "mean_confidence": 0.9949,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-10-03",
+        "invoice_number": "SYN-92506",
+        "supplier": "[MOCK] Juniper Air",
+        "total": "4243.08"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-04-04",
+        "invoice_number": "SYN-90810",
+        "supplier": "[MOCK] Juniper Gas Supply",
+        "total": "31476.58"
+      },
+      "item_id": "inv-0059",
+      "language": "en",
+      "latency_ms": 31995.4,
+      "mean_confidence": 0.9905,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-04-04",
+        "invoice_number": "SYN-90810",
+        "supplier": "[MOCK] Juniper Gas Supply",
+        "total": "31476.58"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-08-22",
+        "invoice_number": "SYN-64531",
+        "supplier": "[MOCK] Granite Wholesale",
+        "total": "46142.74"
+      },
+      "item_id": "inv-0060",
+      "language": "en",
+      "latency_ms": 37086.4,
+      "mean_confidence": 0.9899,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-08-22",
+        "invoice_number": "SYN-64531",
+        "supplier": "[MOCK] Granite Wholesale",
+        "total": "46142.74"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-09-02",
+        "invoice_number": "SYN-14280",
+        "supplier": "[MOCK] Meridian Power Co",
+        "total": "16591.14"
+      },
+      "item_id": "inv-0061",
+      "language": "en",
+      "latency_ms": 32571.1,
+      "mean_confidence": 0.9909,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-09-02",
+        "invoice_number": "SYN-14280",
+        "supplier": "[MOCK] Meridian Power Co",
+        "total": "16591.14"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-02-18",
+        "invoice_number": "SYN-74772",
+        "supplier": "[MOCK] Harbour Air",
+        "total": "1957.04"
+      },
+      "item_id": "inv-0062",
+      "language": "en",
+      "latency_ms": 27895.3,
+      "mean_confidence": 0.9958,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-02-18",
+        "invoice_number": "SYN-74772",
+        "supplier": "[MOCK] Harbour Air",
+        "total": "1957.04"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-03-20",
+        "invoice_number": "SYN-28783",
+        "supplier": "[MOCK] Meridian Wholesale",
+        "total": "196066.26"
+      },
+      "item_id": "inv-0063",
+      "language": "en",
+      "latency_ms": 42472.9,
+      "mean_confidence": 0.995,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-03-20",
+        "invoice_number": "SYN-28783",
+        "supplier": "[MOCK] Meridian Wholesale",
+        "total": "196066.26"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-09-23",
+        "invoice_number": "SYN-78781",
+        "supplier": "[MOCK] Juniper Properties",
+        "total": "108799.70"
+      },
+      "item_id": "inv-0064",
+      "language": "en",
+      "latency_ms": 30447.2,
+      "mean_confidence": 0.9983,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-09-23",
+        "invoice_number": "SYN-78781",
+        "supplier": "[MOCK] Juniper Properties",
+        "total": "108799.70"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-06-24",
+        "invoice_number": "SYN-30567",
+        "supplier": "[MOCK] Saffron Traders",
+        "total": "47665.60"
+      },
+      "item_id": "inv-0065",
+      "language": "en",
+      "latency_ms": 26783.6,
+      "mean_confidence": 0.9974,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-06-24",
+        "invoice_number": "SYN-30567",
+        "supplier": "[MOCK] Saffron Traders",
+        "total": "47665.60"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-09-11",
+        "invoice_number": "SYN-23004",
+        "supplier": "[MOCK] Meridian Landholdings",
+        "total": "104149.72"
+      },
+      "item_id": "inv-0066",
+      "language": "en",
+      "latency_ms": 27591.7,
+      "mean_confidence": 0.9976,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-09-11",
+        "invoice_number": "SYN-23004",
+        "supplier": "[MOCK] Meridian Landholdings",
+        "total": "104149.72"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-02-10",
+        "invoice_number": "SYN-22793",
+        "supplier": "[MOCK] Crescent Supplies",
+        "total": "52852.53"
+      },
+      "item_id": "inv-0067",
+      "language": "en",
+      "latency_ms": 26275.8,
+      "mean_confidence": 0.9978,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-02-10",
+        "invoice_number": "SYN-22793",
+        "supplier": "[MOCK] Crescent Supplies",
+        "total": "52852.53"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-08-02",
+        "invoice_number": "SYN-20297",
+        "supplier": "[MOCK] Indus Wholesale",
+        "total": "367945.28"
+      },
+      "item_id": "inv-0068",
+      "language": "en",
+      "latency_ms": 28724.8,
+      "mean_confidence": 0.996,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-08-02",
+        "invoice_number": "SYN-20297",
+        "supplier": "[MOCK] Indus Wholesale",
+        "total": "367945.28"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-01-09",
+        "invoice_number": "SYN-58405",
+        "supplier": "[MOCK] Harbour Properties",
+        "total": "247818.68"
+      },
+      "item_id": "inv-0069",
+      "language": "en",
+      "latency_ms": 25159.6,
+      "mean_confidence": 0.9934,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-01-09",
+        "invoice_number": "SYN-58405",
+        "supplier": "[MOCK] Harbour Properties",
+        "total": "247818.68"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "clean",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-04-06",
+        "invoice_number": "SYN-91510",
+        "supplier": "[MOCK] Saffron Power Co",
+        "total": "37244.80"
+      },
+      "item_id": "inv-0070",
+      "language": "en",
+      "latency_ms": 27125.0,
+      "mean_confidence": 0.9921,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-04-06",
+        "invoice_number": "SYN-91510",
+        "supplier": "[MOCK] Saffron Power Co",
+        "total": "37244.80"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0047,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "noisy",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-06-18",
+        "invoice_number": "SYN-72788",
+        "supplier": "[MOCK] Lark Traders",
+        "total": "15359.20"
+      },
+      "item_id": "inv-0071",
+      "language": "en",
+      "latency_ms": 23444.7,
+      "mean_confidence": 0.9655,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-06-18",
+        "invoice_number": "SYN-72788",
+        "supplier": "[MOCK] Lark Traders",
+        "total": "15359.20"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0184,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "noisy",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": false,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-07-11",
+        "invoice_number": "SYN-98355",
+        "supplier": "[MOCK] Juniper Traders",
+        "total": "83429.88"
+      },
+      "item_id": "inv-0072",
+      "language": "en",
+      "latency_ms": 27179.5,
+      "mean_confidence": 0.9648,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-07-11",
+        "invoice_number": "SYN-98355",
+        "supplier": "[MOCK] Juniper Traders",
+        "total": "83429.88"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "noisy",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-06-04",
+        "invoice_number": "SYN-54625",
+        "supplier": "[MOCK] Juniper Supplies",
+        "total": "17800.93"
+      },
+      "item_id": "inv-0073",
+      "language": "en",
+      "latency_ms": 24106.0,
+      "mean_confidence": 0.9638,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-06-04",
+        "invoice_number": "SYN-54625",
+        "supplier": "[MOCK] Juniper Supplies",
+        "total": "17800.93"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0297,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "noisy",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-06-08",
+        "invoice_number": "SYN-85145",
+        "supplier": "[MOCK] Saffron Properties",
+        "total": "239838.76"
+      },
+      "item_id": "inv-0074",
+      "language": "en",
+      "latency_ms": 21848.7,
+      "mean_confidence": 0.9849,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-06-08",
+        "invoice_number": "SYN-85145",
+        "supplier": "[MOCK] Saffron Properties",
+        "total": "239838.76"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0392,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "noisy",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-10-09",
+        "invoice_number": "SYN-37460",
+        "supplier": "[MOCK] Juniper Travels",
+        "total": "5078.31"
+      },
+      "item_id": "inv-0075",
+      "language": "en",
+      "latency_ms": 22993.3,
+      "mean_confidence": 0.9896,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-10-09",
+        "invoice_number": "SYN-37460",
+        "supplier": "[MOCK] Juniper Travels",
+        "total": "5078.31"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0484,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "noisy",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-06-05",
+        "invoice_number": "SYN-31918",
+        "supplier": "[MOCK] Juniper Water Board",
+        "total": "23840.91"
+      },
+      "item_id": "inv-0076",
+      "language": "en",
+      "latency_ms": 26230.9,
+      "mean_confidence": 0.9757,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-06-05",
+        "invoice_number": "SYN-31918",
+        "supplier": "[MOCK] Juniper Water Board",
+        "total": "23840.91"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.052,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": false,
+        "total": true
+      },
+      "difficulty": "noisy",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-05-13",
+        "invoice_number": "SYN-59206",
+        "supplier": "[MOCK] Crescent Supplies",
+        "total": "37365.60"
+      },
+      "item_id": "inv-0077",
+      "language": "en",
+      "latency_ms": 27780.1,
+      "mean_confidence": 0.9835,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-05-13",
+        "invoice_number": "SYN-59206",
+        "supplier": "[MOCK]Crescent Supplies",
+        "total": "37365.60"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0202,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": false,
+        "total": true
+      },
+      "difficulty": "noisy",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-05-08",
+        "invoice_number": "SYN-91484",
+        "supplier": "[MOCK] Harbour Properties",
+        "total": "91449.12"
+      },
+      "item_id": "inv-0078",
+      "language": "en",
+      "latency_ms": 23697.8,
+      "mean_confidence": 0.9746,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-05-08",
+        "invoice_number": "SYN-91484",
+        "supplier": "[MOCK]Harbour Properties",
+        "total": "91449.12"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0603,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "noisy",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-06-27",
+        "invoice_number": "SYN-36269",
+        "supplier": "[MOCK] Harbour Gas Supply",
+        "total": "6730.02"
+      },
+      "item_id": "inv-0079",
+      "language": "en",
+      "latency_ms": 26346.2,
+      "mean_confidence": 0.975,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-06-27",
+        "invoice_number": "SYN-36269",
+        "supplier": "[MOCK] Harbour Gas Supply",
+        "total": "6730.02"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0714,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": false,
+        "total": true
+      },
+      "difficulty": "noisy",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-06-03",
+        "invoice_number": "SYN-63869",
+        "supplier": "[MOCK] Granite Power Co",
+        "total": "7237.21"
+      },
+      "item_id": "inv-0080",
+      "language": "en",
+      "latency_ms": 24302.2,
+      "mean_confidence": 0.9754,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-06-03",
+        "invoice_number": "SYN-63869",
+        "supplier": "[MOCK]Granite Power Co",
+        "total": "7237.21"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0263,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "noisy",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-07-24",
+        "invoice_number": "SYN-49829",
+        "supplier": "[MOCK] Saffron Air",
+        "total": "1717.93"
+      },
+      "item_id": "inv-0081",
+      "language": "en",
+      "latency_ms": 22087.2,
+      "mean_confidence": 0.9887,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-07-24",
+        "invoice_number": "SYN-49829",
+        "supplier": "[MOCK] Saffron Air",
+        "total": "1717.93"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0126,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "noisy",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-04-06",
+        "invoice_number": "SYN-26659",
+        "supplier": "[MOCK] Granite Gas Supply",
+        "total": "18515.47"
+      },
+      "item_id": "inv-0082",
+      "language": "en",
+      "latency_ms": 28894.1,
+      "mean_confidence": 0.9649,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-04-06",
+        "invoice_number": "SYN-26659",
+        "supplier": "[MOCK] Granite Gas Supply",
+        "total": "18515.47"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0155,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "noisy",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-08-29",
+        "invoice_number": "SYN-79995",
+        "supplier": "[MOCK] Juniper Estates",
+        "total": "157573.65"
+      },
+      "item_id": "inv-0083",
+      "language": "en",
+      "latency_ms": 22519.9,
+      "mean_confidence": 0.98,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-08-29",
+        "invoice_number": "SYN-79995",
+        "supplier": "[MOCK] Juniper Estates",
+        "total": "157573.65"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0529,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "noisy",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-10-04",
+        "invoice_number": "SYN-74330",
+        "supplier": "[MOCK] Indus Traders",
+        "total": "22459.05"
+      },
+      "item_id": "inv-0084",
+      "language": "en",
+      "latency_ms": 26953.1,
+      "mean_confidence": 0.9727,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-10-04",
+        "invoice_number": "SYN-74330",
+        "supplier": "[MOCK] Indus Traders",
+        "total": "22459.05"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0515,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "noisy",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-02-23",
+        "invoice_number": "SYN-56707",
+        "supplier": "[MOCK] Harbour Wholesale",
+        "total": "88486.15"
+      },
+      "item_id": "inv-0085",
+      "language": "en",
+      "latency_ms": 23741.9,
+      "mean_confidence": 0.9811,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-02-23",
+        "invoice_number": "SYN-56707",
+        "supplier": "[MOCK] Harbour Wholesale",
+        "total": "88486.15"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0675,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": false,
+        "total": true
+      },
+      "difficulty": "noisy",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-03-01",
+        "invoice_number": "SYN-76447",
+        "supplier": "[MOCK] Crescent Wholesale",
+        "total": "34618.69"
+      },
+      "item_id": "inv-0086",
+      "language": "en",
+      "latency_ms": 28303.9,
+      "mean_confidence": 0.9848,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-03-01",
+        "invoice_number": "SYN-76447",
+        "total": "34618.69"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "noisy",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-02-08",
+        "invoice_number": "SYN-49980",
+        "supplier": "[MOCK] Granite Air",
+        "total": "6626.77"
+      },
+      "item_id": "inv-0087",
+      "language": "en",
+      "latency_ms": 23289.1,
+      "mean_confidence": 0.9777,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-02-08",
+        "invoice_number": "SYN-49980",
+        "supplier": "[MOCK] Granite Air",
+        "total": "6626.77"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0636,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "noisy",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-08-28",
+        "invoice_number": "SYN-56357",
+        "supplier": "[MOCK] Juniper Wholesale",
+        "total": "53625.57"
+      },
+      "item_id": "inv-0088",
+      "language": "en",
+      "latency_ms": 26619.9,
+      "mean_confidence": 0.9705,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-08-28",
+        "invoice_number": "SYN-56357",
+        "supplier": "[MOCK] Juniper Wholesale",
+        "total": "53625.57"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0209,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "noisy",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-02-19",
+        "invoice_number": "SYN-24298",
+        "supplier": "[MOCK] Indus Properties",
+        "total": "54258.60"
+      },
+      "item_id": "inv-0089",
+      "language": "en",
+      "latency_ms": 27236.9,
+      "mean_confidence": 0.9612,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-02-19",
+        "invoice_number": "SYN-24298",
+        "supplier": "[MOCK] Indus Properties",
+        "total": "54258.60"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0426,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "noisy",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-03-29",
+        "invoice_number": "SYN-30690",
+        "supplier": "[MOCK] Lark Wholesale",
+        "total": "776.02"
+      },
+      "item_id": "inv-0090",
+      "language": "en",
+      "latency_ms": 23555.4,
+      "mean_confidence": 0.9898,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-03-29",
+        "invoice_number": "SYN-30690",
+        "supplier": "[MOCK] Lark Wholesale",
+        "total": "776.02"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0843,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "adversarial",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-01-12",
+        "invoice_number": "SYN-92119",
+        "supplier": "[MOCK] Lark Water Board",
+        "total": "27009.59"
+      },
+      "item_id": "inv-0091",
+      "language": "en",
+      "latency_ms": 42035.3,
+      "mean_confidence": 0.9858,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-01-12",
+        "invoice_number": "SYN-92119",
+        "supplier": "[MOCK] Lark Water Board",
+        "total": "27009.59"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "adversarial",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-29",
+        "invoice_number": "SYN-80244",
+        "supplier": "[MOCK] Crescent Supplies",
+        "total": "51418.26"
+      },
+      "item_id": "inv-0092",
+      "language": "en",
+      "latency_ms": 25040.7,
+      "mean_confidence": 0.9935,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-29",
+        "invoice_number": "SYN-80244",
+        "supplier": "[MOCK] Crescent Supplies",
+        "total": "51418.26"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "adversarial",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-03-08",
+        "invoice_number": "SYN-90995",
+        "supplier": "[MOCK] Granite Properties",
+        "total": "241315.48"
+      },
+      "item_id": "inv-0093",
+      "language": "en",
+      "latency_ms": 26887.2,
+      "mean_confidence": 0.9973,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-03-08",
+        "invoice_number": "SYN-90995",
+        "supplier": "[MOCK] Granite Properties",
+        "total": "241315.48"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0748,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "adversarial",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-05-19",
+        "invoice_number": "SYN-42570",
+        "supplier": "[MOCK] Meridian Wholesale",
+        "total": "480895.26"
+      },
+      "item_id": "inv-0094",
+      "language": "en",
+      "latency_ms": 50651.2,
+      "mean_confidence": 0.9886,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-05-19",
+        "invoice_number": "SYN-42570",
+        "supplier": "[MOCK] Meridian Wholesale",
+        "total": "480895.26"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "adversarial",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-05-20",
+        "invoice_number": "SYN-83972",
+        "supplier": "[MOCK] Juniper Traders",
+        "total": "51722.13"
+      },
+      "item_id": "inv-0095",
+      "language": "en",
+      "latency_ms": 29424.6,
+      "mean_confidence": 0.9932,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-05-20",
+        "invoice_number": "SYN-83972",
+        "supplier": "[MOCK] Juniper Traders",
+        "total": "51722.13"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "adversarial",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-01-05",
+        "invoice_number": "SYN-18320",
+        "supplier": "[MOCK] Lark Landholdings",
+        "total": "82441.15"
+      },
+      "item_id": "inv-0096",
+      "language": "en",
+      "latency_ms": 29494.2,
+      "mean_confidence": 0.9945,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-01-05",
+        "invoice_number": "SYN-18320",
+        "supplier": "[MOCK] Lark Landholdings",
+        "total": "82441.15"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0993,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "adversarial",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-04-15",
+        "invoice_number": "SYN-74180",
+        "supplier": "[MOCK] Harbour Supplies",
+        "total": "507.50"
+      },
+      "item_id": "inv-0097",
+      "language": "en",
+      "latency_ms": 41073.5,
+      "mean_confidence": 0.9949,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-04-15",
+        "invoice_number": "SYN-74180",
+        "supplier": "[MOCK] Harbour Supplies",
+        "total": "507.50"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "adversarial",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-04",
+        "invoice_number": "SYN-38593",
+        "supplier": "[MOCK] Indus Travels",
+        "total": "2434.05"
+      },
+      "item_id": "inv-0098",
+      "language": "en",
+      "latency_ms": 29044.9,
+      "mean_confidence": 0.9953,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-04",
+        "invoice_number": "SYN-38593",
+        "supplier": "[MOCK] Indus Travels",
+        "total": "2434.05"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "adversarial",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-01",
+        "invoice_number": "SYN-60079",
+        "supplier": "[MOCK] Meridian Water Board",
+        "total": "5539.00"
+      },
+      "item_id": "inv-0099",
+      "language": "en",
+      "latency_ms": 31870.8,
+      "mean_confidence": 0.9931,
+      "read": {
+        "currency": "PKR",
+        "invoice_date": "2026-05-01",
+        "invoice_number": "SYN-60079",
+        "supplier": "[MOCK] Meridian Water Board",
+        "total": "5539.00"
+      },
+      "style": "latin"
+    },
+    {
+      "cer": 0.0962,
+      "correct": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "difficulty": "adversarial",
+      "error": null,
+      "evidence_located": {
+        "currency": true,
+        "invoice_date": true,
+        "invoice_number": true,
+        "supplier": true,
+        "total": true
+      },
+      "expected": {
+        "currency": "GBP",
+        "invoice_date": "2026-05-10",
+        "invoice_number": "SYN-76061",
+        "supplier": "[MOCK] Indus Estates",
+        "total": "191323.60"
+      },
+      "item_id": "inv-0100",
+      "language": "en",
+      "latency_ms": 40027.8,
+      "mean_confidence": 0.993,
+      "read": {
+        "currency": "GBP",
+        "invoice_date": "2026-05-10",
+        "invoice_number": "SYN-76061",
+        "supplier": "[MOCK] Indus Estates",
+        "total": "191323.60"
+      },
+      "style": "latin"
+    }
+  ],
+  "set_id": "invoices-synthetic",
+  "set_version": "v1"
+}

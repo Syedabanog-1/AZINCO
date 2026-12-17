@@ -25,10 +25,24 @@ from azinco_worker.goldens.model import Item
 from azinco_worker.ocr.easyocr_engine import EasyOcrEngine
 from azinco_worker.ocr.engines import MockEngine, OcrEngine, OcrError, TesseractEngine
 from azinco_worker.ocr.google_docai import DocAiConfig, GoogleDocumentAiEngine
-from azinco_worker.ocr.paddle_engine import PaddleOcrEngine
+from azinco_worker.ocr.paddle_engine import DEFAULT_DET_MODEL, PaddleOcrEngine
 from azinco_worker.ocr.pages import MANIFEST, PageStore, write_pages
 from azinco_worker.ocr.render import render_item
-from azinco_worker.ocr.trial import RENDER_VERSION, run_trial
+from azinco_worker.ocr.trial import RENDER_VERSION, ItemResult, run_trial
+
+
+def _print_progress(done: int, total: int, res: ItemResult) -> None:
+    """One line per page on stderr, so a long CPU run never looks frozen."""
+    status = (
+        "error: " + res.error
+        if res.error
+        else f"{sum(res.correct.values())}/{len(res.correct)} fields"
+    )
+    print(
+        f"[{done}/{total}] {res.item_id} {res.latency_ms / 1000:.1f} s {status}",
+        file=sys.stderr,
+        flush=True,
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -61,6 +75,11 @@ def main(argv: list[str] | None = None) -> int:
         help="EasyOCR: engines for Latin script and numbers, in order, e.g. tesseract,easyocr",
     )
     t.add_argument("--out", type=Path, required=True)
+    t.add_argument(
+        "--paddle-det",
+        default=DEFAULT_DET_MODEL,
+        help="PaddleOCR text detector, e.g. PP-OCRv5_server_det ('' = PaddleOCR default)",
+    )
     t.add_argument(
         "--pages",
         type=Path,
@@ -112,7 +131,10 @@ def main(argv: list[str] | None = None) -> int:
             def engine_for(item: Item) -> OcrEngine:
                 return easy
         elif args.engine == "paddleocr":
-            paddle = PaddleOcrEngine(language=args.ocr_langs.split(",")[0].strip())
+            paddle = PaddleOcrEngine(
+                language=args.ocr_langs.split(",")[0].strip(),
+                det_model=args.paddle_det or None,
+            )
 
             def engine_for(item: Item) -> OcrEngine:
                 return paddle
@@ -138,6 +160,7 @@ def main(argv: list[str] | None = None) -> int:
             args.limit,
             known_suppliers=known,
             page_for=PageStore(args.pages, golden, RENDER_VERSION).page if args.pages else None,
+            progress=_print_progress,
         )
         args.out.write_text(report.to_json(not args.summary_only) + "\n", encoding="utf-8")
         print(f"OCR-TRIAL {report.engine_id} ({report.engine_version}) items={report.items}")

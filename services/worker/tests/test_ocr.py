@@ -371,7 +371,15 @@ def test_pre_rendered_pages_are_hash_checked(tmp_path: Path) -> None:
     assert store.page(item) == render_item(item)
     with pytest.raises(OcrError, match="render_version"):
         PageStore(tmp_path, small, "render-other")
-    (tmp_path / f"{item.item_id}.png").write_bytes(b"changed")
+    assert store.check_all() == []
+    # Re-compressing a page keeps its pixels, so it still passes.
+    path = tmp_path / f"{item.item_id}.png"
+    with Image.open(path) as img:
+        img.save(path, format="PNG", compress_level=9)
+    assert store.page(item) != b"" and store.check_all() == []
+    blank = Image.new("L", (PAGE_W, PAGE_H), 255)
+    blank.save(path, format="PNG")
+    assert store.check_all() == [item.item_id]
     with pytest.raises(OcrError, match="hash mismatch"):
         store.page(item)
     with pytest.raises(OcrError, match="no page"):

@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Status | **Decided by Founder 2026-11-30 (DEC-09):** Google Cloud Document AI primary, Azure AI Document Intelligence fallback — production use conditional on the golden-set trial below |
-| Date | 2026-11-18 (updated 2026-12-01) |
+| Date | 2026-11-18 (updated 2026-12-03) |
 | Base Standard | §7.3 (Document Ingestion Agent: OCR + vision), §13 (extraction accuracy) |
 | Founder brief | `docs/governance/signoff-pack/04-Owner-Decision-Brief.pdf` (Part B.1) |
 
@@ -166,6 +166,27 @@ and `...-x2-latin-vendor-master.json` (derived from the same run; vendor master
   (Google Document AI, DEC-09; PaddleOCR trial pending) or staff entry (BS §8.5).
 * In Release 1 every item goes to the Reviewer of Record anyway (BS §8.8), so these misses are
   caught; they cost review time, not correctness.
+
+## PaddleOCR trial 2026-12-03 — developer machine (Windows, CPU), PaddleOCR 3.7.0
+
+Run with `setup\run-ocr-urdu-trial.ps1` on the pre-rendered pages (`goldens/pages`, pixel-hash
+checked). Text detector `PP-OCRv5_mobile_det`.
+
+| Set | Recogniser | Field accuracy | Per field | Mean latency |
+|---|---|---|---|---|
+| English (100) | `PP-OCRv6_medium_rec` | **0.992** (clean 1.0, noisy 0.96, adversarial 1.0) | number, date, currency, total 1.0; supplier 0.96 | 33.8 s / page |
+| Urdu (60) | `PP-OCRv6_medium_rec` — **not the Urdu model** | not a valid Urdu measurement | number, date, currency 1.0; total 0.983; supplier 0.0 | 23.4 s / page |
+
+Report: `goldens/baselines/invoices-synthetic-v1.ocr-paddleocr-en.json`.
+
+**Urdu run invalid.** Naming the detector makes PaddleOCR ignore `lang`, so the Latin recogniser ran
+on Urdu pages. The fix (`REC_MODELS` in `paddle_engine.py`: Urdu → `arabic_PP-OCRv5_mobile_rec`)
+did not reach the machine before this run; the Urdu trial is repeated once it is in place. The run
+does show that PaddleOCR reads invoice numbers, dates, currency codes and totals on Urdu pages
+almost perfectly; the open question is Urdu supplier names.
+
+EasyOCR on the same machine took about 5 minutes per Urdu page (2x pipeline, CPU) — too slow to
+complete there; its results above were measured in the cloud trial environment.
 
 ## Decision (DEC-09) — Founder, 2026-11-30
 

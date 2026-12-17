@@ -46,7 +46,23 @@ def results_to_detections(results: Any) -> list[Detection]:
     return detections
 
 
-def _load_predictor(language: str) -> tuple[Predict, str]:
+# The mobile detector is the default: on CPU it is several times faster and lighter than the
+# server detector (PaddleOCR model table), and the trial pages are clean A4 renders.
+DEFAULT_DET_MODEL = "PP-OCRv5_mobile_det"
+
+# Choosing a model by name makes PaddleOCR ignore `lang` ("`lang` and `ocr_version` will be
+# ignored when model names ... are not None") and fall back to its default Latin/Chinese
+# recogniser, which cannot read Urdu. So the recogniser is always named explicitly. These are the
+# models PaddleOCR 3.7 itself picks for these languages (seen in its download log).
+REC_MODELS = {
+    "ur": "arabic_PP-OCRv5_mobile_rec",
+    "ar": "arabic_PP-OCRv5_mobile_rec",
+    "fa": "arabic_PP-OCRv5_mobile_rec",
+    "en": "PP-OCRv6_medium_rec",
+}
+
+
+def _load_predictor(language: str, det_model: str | None) -> tuple[Predict, str]:
     try:
         import numpy as np
         import paddleocr
@@ -58,6 +74,7 @@ def _load_predictor(language: str) -> tuple[Predict, str]:
             use_doc_orientation_classify=False,
             use_doc_unwarping=False,
             use_textline_orientation=False,
+            **_model_names(language, det_model),
         )
     except Exception as exc:  # e.g. model hosts unreachable on first run
         raise OcrError(f"could not load PaddleOCR models: {str(exc)[:200]}") from exc
@@ -66,6 +83,19 @@ def _load_predictor(language: str) -> tuple[Predict, str]:
         return results_to_detections(ocr.predict(np.asarray(image)))
 
     return predict, f"paddleocr {getattr(paddleocr, '__version__', 'unknown')}"
+
+
+def _model_names(language: str, det_model: str | None) -> dict[str, str]:
+    """Model-name arguments for PaddleOCR: none (PaddleOCR picks by `lang`) or both."""
+    if not det_model:
+        return {}
+    rec = REC_MODELS.get(language)
+    if rec is None:
+        raise OcrError(
+            f"no recognition model known for {language!r}; use det_model=None "
+            "(let PaddleOCR choose) or add the language to REC_MODELS"
+        )
+    return {"text_detection_model_name": det_model, "text_recognition_model_name": rec}
 
 
 class PaddleOcrEngine:
@@ -78,12 +108,14 @@ class PaddleOcrEngine:
         language: str = "ur",
         predict: Predict | None = None,
         version: str | None = None,
+        det_model: str | None = DEFAULT_DET_MODEL,
     ):
         if not language or not language.replace("_", "").isalnum():
             raise OcrError(f"invalid PaddleOCR language {language!r}")
         self._lang = language
+        self._det = det_model
         if predict is None:
-            predict, detected = _load_predictor(language)
+            predict, detected = _load_predictor(language, det_model)
             version = version or detected
         self._predict = predict
         self.version = version or "unknown"
@@ -104,7 +136,7 @@ class PaddleOcrEngine:
             raise OcrError(f"paddleocr failed: {type(exc).__name__}") from exc
         text, words = detections_to_text(detections, page.width, page.height)
         return OcrResult(
-            engine_id=f"{self.engine_id}:{self._lang}",
+            engine_id=f"{self.engine_id}:{self._lang}" + (f":det={self._det}" if self._det else ""),
             engine_version=self.version,
             text=text,
             words=words,

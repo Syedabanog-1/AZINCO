@@ -73,7 +73,7 @@ def test_engine_builds_lines_that_the_reader_understands() -> None:
 
     result = PaddleOcrEngine("ur", predict=predict, version="fake-3").recognize(_png())
     assert seen == [(1000, 1000)]
-    assert result.engine_id == "paddleocr:ur"
+    assert result.engine_id == "paddleocr:ur:det=PP-OCRv5_mobile_det"
     assert result.engine_version == "fake-3"
     fields = read_fields(result.text)
     assert (fields["invoice_number"], fields["total"], fields["currency"]) == (
@@ -97,3 +97,20 @@ def test_errors_are_reported_not_swallowed() -> None:
         engine.recognize(b"not an image")
     with pytest.raises(OcrError, match="language"):
         PaddleOcrEngine("ur; rm -rf /", predict=boom)
+
+
+def test_paddleocr_default_detector_can_be_chosen() -> None:
+    engine = PaddleOcrEngine("ur", predict=lambda _img: [], version="fake", det_model=None)
+    assert engine.recognize(_png()).engine_id == "paddleocr:ur"
+
+
+def test_named_detector_always_comes_with_the_language_recogniser() -> None:
+    from azinco_worker.ocr.paddle_engine import _model_names
+
+    assert _model_names("ur", "PP-OCRv5_mobile_det") == {
+        "text_detection_model_name": "PP-OCRv5_mobile_det",
+        "text_recognition_model_name": "arabic_PP-OCRv5_mobile_rec",
+    }
+    assert _model_names("ur", None) == {}
+    with pytest.raises(OcrError, match="no recognition model"):
+        _model_names("xx", "PP-OCRv5_mobile_det")
