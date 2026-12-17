@@ -106,32 +106,79 @@ def upgrade() -> None:
         schema=S,
     )
 
+    # 3. tenant_coa_selections
+    op.create_table(
+        "tenant_coa_selections",
+        sa.Column(
+            "tenant_id",
+            pg.UUID(as_uuid=True),
+            sa.ForeignKey(f"{S}.tenants.id", ondelete="CASCADE"),
+            primary_key=True,
+        ),
+        sa.Column("template_id", sa.Text(), nullable=False, server_default="azinco-master-coa"),
+        sa.Column("template_version", sa.Text(), nullable=False, server_default="v1"),
+        sa.Column("selected_codes", pg.JSONB(), nullable=False),
+        sa.Column("created_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()),
+        sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()),
+        schema=S,
+    )
+
+    # 4. client_coa_mappings
+    op.create_table(
+        "client_coa_mappings",
+        sa.Column(
+            "id",
+            pg.UUID(as_uuid=True),
+            primary_key=True,
+            server_default=sa.text("gen_random_uuid()"),
+        ),
+        sa.Column(
+            "tenant_id",
+            pg.UUID(as_uuid=True),
+            sa.ForeignKey(f"{S}.tenants.id", ondelete="CASCADE"),
+            nullable=False,
+            index=True,
+        ),
+        sa.Column("client_gl_code", sa.Text(), nullable=False),
+        sa.Column("client_account_name", sa.Text(), nullable=False),
+        sa.Column("master_gl_code", sa.Text(), nullable=False),
+        sa.Column("template_version", sa.Text(), nullable=False, server_default="v1"),
+        sa.Column(
+            "created_by",
+            pg.UUID(as_uuid=True),
+            sa.ForeignKey(f"{S}.users.id", ondelete="RESTRICT"),
+            nullable=False,
+        ),
+        sa.Column("created_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()),
+        sa.UniqueConstraint("tenant_id", "client_gl_code", name="uq_client_coa_mapping_code"),
+        schema=S,
+    )
+
     # Permissions
-    op.execute(f"GRANT SELECT, INSERT, UPDATE ON {S}.tenant_profiles TO azinco_app")
+    op.execute(f"GRANT SELECT, INSERT, UPDATE ON {S}.tenant_profiles, {S}.tenant_coa_selections TO azinco_app")
     op.execute(f"GRANT SELECT, INSERT ON {S}.agreements TO azinco_app")
-    op.execute(f"GRANT SELECT ON {S}.tenant_profiles, {S}.agreements TO azinco_worker, azinco_readonly, azinco_audit")
+    op.execute(f"GRANT SELECT, INSERT, UPDATE, DELETE ON {S}.client_coa_mappings TO azinco_app")
+    op.execute(
+        f"GRANT SELECT ON {S}.tenant_profiles, {S}.agreements, "
+        f"{S}.tenant_coa_selections, {S}.client_coa_mappings "
+        "TO azinco_worker, azinco_readonly, azinco_audit"
+    )
 
     # RLS Enable and Force
-    for tbl in ("tenant_profiles", "agreements"):
+    for tbl in ("tenant_profiles", "agreements", "tenant_coa_selections", "client_coa_mappings"):
         op.execute(f"ALTER TABLE {S}.{tbl} ENABLE ROW LEVEL SECURITY")
         op.execute(f"ALTER TABLE {S}.{tbl} FORCE ROW LEVEL SECURITY")
 
     # RLS Policies
-    op.execute(
-        f"CREATE POLICY tenant_profiles_isolation ON {S}.tenant_profiles FOR ALL "
-        f"USING (tenant_id = {S}.current_tenant_id()) "
-        f"WITH CHECK (tenant_id = {S}.current_tenant_id())"
-    )
-
-    op.execute(
-        f"CREATE POLICY agreements_isolation ON {S}.agreements FOR ALL "
-        f"USING (tenant_id = {S}.current_tenant_id()) "
-        f"WITH CHECK (tenant_id = {S}.current_tenant_id())"
-    )
+    for tbl in ("tenant_profiles", "agreements", "tenant_coa_selections", "client_coa_mappings"):
+        op.execute(
+            f"CREATE POLICY {tbl}_isolation ON {S}.{tbl} FOR ALL "
+            f"USING (tenant_id = {S}.current_tenant_id()) "
+            f"WITH CHECK (tenant_id = {S}.current_tenant_id())"
+        )
 
 
 def downgrade() -> None:
-    op.execute(f"DROP POLICY IF EXISTS agreements_isolation ON {S}.agreements")
-    op.execute(f"DROP POLICY IF EXISTS tenant_profiles_isolation ON {S}.tenant_profiles")
-    op.drop_table("agreements", schema=S)
-    op.drop_table("tenant_profiles", schema=S)
+    for tbl in ("client_coa_mappings", "tenant_coa_selections", "agreements", "tenant_profiles"):
+        op.execute(f"DROP POLICY IF EXISTS {tbl}_isolation ON {S}.{tbl}")
+        op.drop_table(tbl, schema=S)

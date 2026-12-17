@@ -20,6 +20,8 @@ COPY services/api/azinco_api ./azinco_api
 FROM base AS runtime
 # Cache mount: downloads survive between builds (helps on slow or unstable connections).
 RUN --mount=type=cache,target=/root/.cache/pip pip install /src/py-common /src/rule-engine .
+COPY rule-packs ./rule-packs
+ENV AZINCO_RULE_PACKS_DIR=/app/rule-packs
 USER azinco
 EXPOSE 8000
 HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=6 \

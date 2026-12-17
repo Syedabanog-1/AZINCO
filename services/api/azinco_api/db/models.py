@@ -24,7 +24,7 @@ from sqlalchemy import (
     func,
     text,
 )
-from sqlalchemy.dialects.postgresql import BYTEA, CITEXT, UUID
+from sqlalchemy.dialects.postgresql import BYTEA, CITEXT, JSONB, UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 SCHEMA = "app"
@@ -356,5 +356,40 @@ class Agreement(Base):
     document_hash: Mapped[str] = mapped_column(Text, nullable=False)
     status: Mapped[str] = mapped_column(Text, nullable=False, server_default="active")
     signed_at: Mapped[datetime] = _created_at()
+    created_at: Mapped[datetime] = _created_at()
+
+
+class TenantCoaSelection(Base):
+    """Master chart-of-accounts selection derived from the client's profile."""
+
+    __tablename__ = "tenant_coa_selections"
+
+    tenant_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("tenants.id", ondelete="CASCADE"), primary_key=True
+    )
+    template_id: Mapped[str] = mapped_column(Text, nullable=False, server_default="azinco-master-coa")
+    template_version: Mapped[str] = mapped_column(Text, nullable=False, server_default="v1")
+    selected_codes: Mapped[list[str]] = mapped_column(JSONB, nullable=False)
+    created_at: Mapped[datetime] = _created_at()
+    updated_at: Mapped[datetime] = _updated_at()
+
+
+class ClientCoaMapping(Base):
+    """Client legacy GL code -> AZINCO master GL code mapping uploaded during onboarding."""
+
+    __tablename__ = "client_coa_mappings"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "client_gl_code", name="uq_client_coa_mapping_code"),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    tenant_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    client_gl_code: Mapped[str] = mapped_column(Text, nullable=False)
+    client_account_name: Mapped[str] = mapped_column(Text, nullable=False)
+    master_gl_code: Mapped[str] = mapped_column(Text, nullable=False)
+    template_version: Mapped[str] = mapped_column(Text, nullable=False, server_default="v1")
+    created_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), nullable=False)
     created_at: Mapped[datetime] = _created_at()
 

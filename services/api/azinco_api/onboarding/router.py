@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from datetime import UTC, datetime
 from typing import Annotated, Any
 import uuid
@@ -20,6 +21,12 @@ from azinco_api.auth.deps import (
 from azinco_api.auth.rbac import TenantRole
 from azinco_api.auth.service import Principal
 from azinco_api.db.tenancy import tenant_session
+from azinco_api.onboarding.coa import (
+    CoaOnboardingError,
+    ledger_account_payloads,
+    load_coa_template,
+    parse_client_mapping_csv,
+)
 from azinco_api.onboarding.engagement import (
     REVIEWER_OF_RECORD,
     calculate_agreement_hash,
@@ -56,6 +63,18 @@ class SignAgreementRequest(BaseModel):
     signer_name: str = Field(min_length=2, max_length=100)
     signer_title: str = Field(min_length=2, max_length=100)
     confirm_legal_consent: bool
+
+
+class SelectCoaRequest(BaseModel):
+    tenant_id: uuid.UUID
+    template_version: str = Field(default="v1", pattern=r"^v[1-9][0-9]*$")
+    include_codes: list[str] = Field(default_factory=list, max_length=300)
+
+
+class ClientMappingUploadRequest(BaseModel):
+    tenant_id: uuid.UUID
+    template_version: str = Field(default="v1", pattern=r"^v[1-9][0-9]*$")
+    csv_content: str = Field(min_length=1, max_length=1_000_000)
 
 
 # ----------------------------------------------------------------------------- helpers
@@ -387,4 +406,209 @@ async def sign_engagement_agreement(
         "agreement_id": str(agreement_id),
         "document_hash": doc_hash,
         "message": "Engagement agreement executed successfully. Your organisation is active.",
+    }
+
+
+@router.post("/coa/select")
+async def select_coa_accounts(
+    payload: SelectCoaRequest,
+    principal: Annotated[Principal, Depends(require_principal)],
+    factory: Annotated[async_sessionmaker[AsyncSession], Depends(get_session_factory)],
+) -> dict[str, Any]:
+    """Selects master CoA accounts from the client's saved profile and persists the selection."""
+    _ensure_client_owner(principal, payload.tenant_id)
+
+    async with tenant_session(factory, payload.tenant_id, principal.user_id) as s:
+        t_row = (
+            await s.execute(
+                text("SELECT base_currency FROM app.tenants WHERE id = :tid"),
+                {"tid": payload.tenant_id},
+            )
+        ).mappings().first()
+        if not t_row:
+            raise HTTPException(404, "Tenant not found.")
+
+        p_row = (
+            await s.execute(
+                text(
+                    "SELECT business_type, entity_type, tax_id "
+                    "FROM app.tenant_profiles WHERE tenant_id = :tid"
+                ),
+                {"tid": payload.tenant_id},
+            )
+        ).mappings().first()
+        if not p_row:
+            raise ProblemHTTPException(
+                400,
+                "Complete the business profile before selecting chart-of-accounts.",
+                "profile_required",
+            )
+
+        try:
+            template = load_coa_template(payload.template_version)
+            selected = template.select_for_profile(
+                entity_type=str(p_row["entity_type"]),
+                business_type=str(p_row["business_type"]),
+                sales_tax_registered=bool(p_row["tax_id"]),
+                include=payload.include_codes,
+            )
+        except CoaOnboardingError as exc:
+            raise ProblemHTTPException(422, str(exc), "invalid_coa_selection") from exc
+
+        selected_codes = [a.code for a in selected]
+        await s.execute(
+            text(
+                """
+                INSERT INTO app.tenant_coa_selections (
+                    tenant_id, template_id, template_version, selected_codes
+                ) VALUES (
+                    :tid, :tpl_id, :tpl_ver, CAST(:codes AS jsonb)
+                )
+                ON CONFLICT (tenant_id) DO UPDATE SET
+                    template_id = EXCLUDED.template_id,
+                    template_version = EXCLUDED.template_version,
+                    selected_codes = EXCLUDED.selected_codes,
+                    updated_at = now()
+                """
+            ),
+            {
+                "tid": payload.tenant_id,
+                "tpl_id": template.template_id,
+                "tpl_ver": template.version,
+                "codes": json.dumps(selected_codes),
+            },
+        )
+        await record(
+            s,
+            "tenant.coa_selected",
+            actor_id=principal.user_id,
+            resource_type="tenant_coa_selection",
+            resource_id=payload.tenant_id,
+            data={
+                "template_id": template.template_id,
+                "template_version": template.version,
+                "account_count": len(selected),
+            },
+        )
+
+    return {
+        "success": True,
+        "template_id": template.template_id,
+        "template_version": template.version,
+        "account_count": len(selected),
+        "accounts": [
+            {
+                "code": a.code,
+                "name": a.name,
+                "ledger_class": a.ledger_class,
+                "normal_side": a.normal_side,
+                "core": a.core,
+                "is_suspense": a.is_suspense,
+            }
+            for a in selected
+        ],
+        "ledger_payloads": ledger_account_payloads(
+            selected, str(payload.tenant_id), str(t_row["base_currency"])
+        ),
+    }
+
+
+@router.post("/client-mapping")
+async def upload_client_mapping(
+    payload: ClientMappingUploadRequest,
+    principal: Annotated[Principal, Depends(require_principal)],
+    factory: Annotated[async_sessionmaker[AsyncSession], Depends(get_session_factory)],
+) -> dict[str, Any]:
+    """Validates and stores the client's legacy GL -> master GL mapping CSV."""
+    _ensure_client_owner(principal, payload.tenant_id)
+
+    try:
+        template = load_coa_template(payload.template_version)
+        entries = parse_client_mapping_csv(payload.csv_content, template)
+    except CoaOnboardingError as exc:
+        raise ProblemHTTPException(422, str(exc), "invalid_client_mapping") from exc
+
+    async with tenant_session(factory, payload.tenant_id, principal.user_id) as s:
+        await s.execute(
+            text("DELETE FROM app.client_coa_mappings WHERE tenant_id = :tid"),
+            {"tid": payload.tenant_id},
+        )
+        for entry in entries:
+            await s.execute(
+                text(
+                    """
+                    INSERT INTO app.client_coa_mappings (
+                        tenant_id, client_gl_code, client_account_name,
+                        master_gl_code, template_version, created_by
+                    ) VALUES (
+                        :tid, :ccode, :cname, :mcode, :tpl_ver, :uid
+                    )
+                    """
+                ),
+                {
+                    "tid": payload.tenant_id,
+                    "ccode": entry.client_gl_code,
+                    "cname": entry.client_account_name,
+                    "mcode": entry.master_gl_code,
+                    "tpl_ver": template.version,
+                    "uid": principal.user_id,
+                },
+            )
+        await record(
+            s,
+            "tenant.client_mapping_uploaded",
+            actor_id=principal.user_id,
+            resource_type="client_coa_mapping",
+            resource_id=payload.tenant_id,
+            data={"template_version": template.version, "mapping_count": len(entries)},
+        )
+
+    return {
+        "success": True,
+        "template_version": template.version,
+        "mapping_count": len(entries),
+        "mappings": [
+            {
+                "client_gl_code": e.client_gl_code,
+                "client_account_name": e.client_account_name,
+                "master_gl_code": e.master_gl_code,
+                "master_account_name": e.master_account_name,
+                "ledger_class": e.ledger_class,
+            }
+            for e in entries
+        ],
+    }
+
+
+@router.get("/client-mapping")
+async def get_client_mapping(
+    tenant_id: uuid.UUID,
+    principal: Annotated[Principal, Depends(require_principal)],
+    factory: Annotated[async_sessionmaker[AsyncSession], Depends(get_session_factory)],
+) -> dict[str, Any]:
+    """Returns the stored legacy-to-master GL mapping for the tenant."""
+    async with tenant_session(factory, tenant_id, principal.user_id) as s:
+        rows = (
+            await s.execute(
+                text(
+                    "SELECT client_gl_code, client_account_name, master_gl_code, template_version, created_at "
+                    "FROM app.client_coa_mappings WHERE tenant_id = :tid ORDER BY client_gl_code"
+                ),
+                {"tid": tenant_id},
+            )
+        ).mappings().all()
+
+    return {
+        "tenant_id": str(tenant_id),
+        "mapping_count": len(rows),
+        "mappings": [
+            {
+                "client_gl_code": r["client_gl_code"],
+                "client_account_name": r["client_account_name"],
+                "master_gl_code": r["master_gl_code"],
+                "template_version": r["template_version"],
+                "created_at": r["created_at"].isoformat(),
+            }
+            for r in rows
+        ],
     }

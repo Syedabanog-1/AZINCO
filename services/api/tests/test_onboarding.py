@@ -176,3 +176,38 @@ def test_onboarding_lifecycle_end_to_end(client: TestClient) -> None:
     assert final_data["stage"] == "completed"
     assert final_data["tenant"]["status"] == "active"
     assert final_data["agreement"]["signer_name"] == "Tariq Khan"
+
+    # 7. Select Chart of Accounts from client profile
+    coa_resp = client.post(
+        "/api/v1/onboarding/coa/select",
+        headers=_csrf(client),
+        json={"tenant_id": tenant_id, "template_version": "v1", "include_codes": []},
+    )
+    assert coa_resp.status_code == 200, coa_resp.text
+    coa_data = coa_resp.json()
+    assert coa_data["template_version"] == "v1"
+    assert coa_data["account_count"] > 0
+    first_master_code = coa_data["accounts"][0]["code"]
+
+    # 8. Upload Client Mapping CSV and retrieve it
+    csv_body = (
+        "Client GL code,Client account name,Master GL code\n"
+        f"OLD-101,Main Bank Account,{first_master_code}\n"
+    )
+    map_resp = client.post(
+        "/api/v1/onboarding/client-mapping",
+        headers=_csrf(client),
+        json={
+            "tenant_id": tenant_id,
+            "template_version": "v1",
+            "csv_content": csv_body,
+        },
+    )
+    assert map_resp.status_code == 200, map_resp.text
+    map_data = map_resp.json()
+    assert map_data["mapping_count"] == 1
+    assert map_data["mappings"][0]["master_gl_code"] == first_master_code
+
+    get_map = client.get(f"/api/v1/onboarding/client-mapping?tenant_id={tenant_id}")
+    assert get_map.status_code == 200
+    assert get_map.json()["mapping_count"] == 1
