@@ -1,13 +1,12 @@
-"""Engagement letter template generator (Blueprint Part 1 §1.2, Base Standard §9.1).
+"""Engagement letter generator (Base Standard §9.1, §3, §8.7; Phase 1 step 1.4).
 
-Enforces mandatory legal and regulatory clauses:
-1. Scope of professional services.
-2. Delivery mode (Mode B: Human Reviewer approves every item).
-3. Reviewer of Record disclosure: Aun Ali Zaidi, FCMA - CIMA (UK) (DEC-13).
-4. AI Disclosure & Consent ("AI prepares -> deterministic code calculates -> a qualified Reviewer of Record approves").
-5. Deliverables lock rule (outputs unlock upon balance settlement).
-6. Client responsibilities & source evidence requirements.
-7. Confidentiality, data protection, and dispute resolution.
+The letter states: the services and delivery mode (BS §3), the working principle and AI disclosure
+with the client's consent (BS §9.1), the Reviewer of Record, client duties, the advance and the
+release of deliverables on settlement (BS §4.3, §5.1), data protection and the audit trail, and
+governing law. Commercial terms (fees, refund, turnaround, revision allowance, liability,
+termination, data return and retention) come from the quote and the counsel-approved terms of the
+jurisdiction (GAP-LEG-01); this generator must not be used for a live client before those terms
+are added and approved.
 """
 
 from __future__ import annotations
@@ -15,13 +14,36 @@ from __future__ import annotations
 import hashlib
 from datetime import UTC, datetime
 
-
 REVIEWER_OF_RECORD = {
     "name": "Aun Ali Zaidi, FCMA",
     "qualification": "Fellow Chartered Management Accountant",
-    "body": "Chartered Institute of Management Accountants (CIMA UK)",
-    "status": "Verified",
+    "body": "Chartered Institute of Management Accountants (CIMA), United Kingdom",
 }
+
+DELIVERY_MODES = {
+    "mode_a": "Mode A - Prepare and File",
+    "mode_b": "Mode B - Prepare and Hand Over",
+    "mode_c": "Mode C - Partner-Reviewed",
+    "mode_d": "Mode D - Bookkeeping Only",
+}
+_MODE_TEXT = {
+    "mode_a": "AZINCO prepares the returns and files them with the authority on the Client's "
+    "behalf, where it is licensed and authorised to do so.",
+    "mode_b": "AZINCO prepares reviewed working papers and draft returns and hands them to the "
+    "Client. The Client, or the Client's adviser, files them with the authority.",
+    "mode_c": "AZINCO prepares the work and a licensed partner in the Client's country reviews and "
+    "signs the deliverables.",
+    "mode_d": "AZINCO maintains the books and prepares management reports. Tax returns are not "
+    "prepared or filed.",
+}
+_GOVERNING_LAW = {
+    "PK": "the laws of the Islamic Republic of Pakistan",
+    "GB": "the laws of England and Wales",
+}
+
+
+class EngagementLetterError(ValueError):
+    """The letter cannot be generated for these details."""
 
 
 def generate_engagement_letter(
@@ -31,67 +53,95 @@ def generate_engagement_letter(
     base_currency: str,
     business_type: str,
     entity_type: str,
-    delivery_mode: str = "Mode B (Human Review of Everything)",
+    delivery_mode: str = "mode_b",
+    funds_handling: str = "ledger",
 ) -> tuple[str, str]:
-    """Generates (title, text_content) of the binding engagement letter."""
-    governing_law = (
-        "the laws of England and Wales"
-        if home_jurisdiction == "GB"
-        else "the laws of the Islamic Republic of Pakistan"
+    """Return (title, markdown text) of the engagement letter."""
+    if delivery_mode not in DELIVERY_MODES:
+        raise EngagementLetterError(f"unknown delivery mode {delivery_mode!r}")
+    if delivery_mode == "mode_a":
+        raise EngagementLetterError("Mode A (Prepare and File) is not enabled in any jurisdiction")
+    law = _GOVERNING_LAW.get(home_jurisdiction)
+    if law is None:
+        raise EngagementLetterError(f"no approved governing-law clause for {home_jurisdiction!r}")
+    if funds_handling not in {"ledger", "segregated"}:
+        raise EngagementLetterError(f"unknown funds handling {funds_handling!r}")
+    advance = (
+        "The advance is recorded against the task; it is not held in a segregated client-money "
+        "account."
+        if funds_handling == "ledger"
+        else "The advance is held in a segregated client-funds account until the task is approved."
     )
-    title = f"Professional Services Engagement Letter - {tenant_name}"
+    ror = REVIEWER_OF_RECORD
+    entity = entity_type.replace("_", " ").title()
+    lines = [
+        "# AZINCO Engagement Letter",
+        "",
+        f"**Client:** {tenant_name}  ",
+        f"**Jurisdiction:** {home_jurisdiction}  ",
+        f"**Entity and business type:** {entity} ({business_type.title()})  ",
+        f"**Currency:** {base_currency}  ",
+        f"**Date:** {datetime.now(UTC).strftime('%Y-%m-%d')}  ",
+        f"**Delivery mode:** {DELIVERY_MODES[delivery_mode]}",
+        "",
+        "## 1. Services",
+        "AZINCO provides bookkeeping, reconciliation, financial statements and tax consultancy "
+        "in accordance with International Financial Reporting Standards (IFRS) and applicable "
+        "international and local tax laws, for the periods and services set out in each accepted "
+        "quote.",
+        "",
+        "## 2. Delivery mode",
+        _MODE_TEXT[delivery_mode],
+        "",
+        "## 3. How the work is prepared - AI disclosure and consent",
+        "AI prepares, deterministic code calculates, and a qualified Reviewer of Record approves "
+        "before the Client receives any deliverable.",
+        "",
+        "- AI models read documents, extract data and propose categorisations. They do not "
+        "approve or finalise any deliverable.",
+        "- All amounts, totals, balances, tax and currency conversions are calculated by tested "
+        "software, not by AI models.",
+        "- The Client consents to the processing of its documents by the AI providers approved "
+        "by AZINCO for this purpose.",
+        "",
+        "## 4. Reviewer of Record",
+        f"- **Reviewer of Record:** {ror['name']}",
+        f"- **Qualification:** {ror['qualification']}, {ror['body']}",
+        "- Every deliverable is reviewed and approved by a qualified reviewer before release. "
+        "High-value or high-risk work is also approved by a second qualified reviewer.",
+        "",
+        "## 5. Client responsibilities",
+        "The Client provides complete, accurate and unaltered records (invoices, receipts, bank "
+        "statements and other source documents) on time, answers queries promptly and gives "
+        "access to the documents the work requires. Every accounting entry is linked to its "
+        "source document.",
+        "",
+        "## 6. Fees, advance and release of deliverables",
+        "- Work is priced in a quote accepted by the Client.",
+        f"- Work starts after the agreed advance is received. {advance}",
+        "- Final deliverables are released for download when the balance of the task invoice "
+        "is paid.",
+        "",
+        "## 7. Confidentiality, data protection and records",
+        "- Each client's data is kept in its own isolated workspace and encrypted in transit "
+        "and at rest.",
+        "- Every action on the Client's records is written to an append-only audit trail.",
+        "- AZINCO keeps the Client's information confidential and uses it only to provide the "
+        "services.",
+        "",
+        "## 8. Governing law",
+        f"This letter is governed by {law}.",
+        "",
+        "---",
+        "By signing electronically, the authorised signatory confirms that they have read and "
+        "agree to the terms of this letter on behalf of the Client.",
+    ]
+    return f"Engagement Letter - {tenant_name}", "\n".join(lines)
 
-    content = f"""# AZINCO PROFESSIONAL SERVICES ENGAGEMENT AGREEMENT
 
-**Client Organisation:** {tenant_name}
-**Jurisdiction:** {home_jurisdiction}
-**Entity Classification:** {entity_type.replace('_', ' ').title()} ({business_type.title()})
-**Operating Currency:** {base_currency}
-**Effective Date:** {datetime.now(UTC).strftime('%Y-%m-%d')}
-**Delivery Mode:** {delivery_mode}
-
----
-
-## 1. SCOPE OF SERVICES
-AZINCO ("the Platform") shall provide autonomous bookkeeping, double-entry general ledger accounting, periodic financial reporting, bank reconciliations, and tax preparation services to the Client Organisation under the supervision of a licensed Reviewer of Record.
-
-## 2. GOVERNING PRINCIPLES & AI DISCLOSURE
-The Client expressly acknowledges and consents to the Platform's operational architecture:
-> **AI prepares -> deterministic code calculates -> a qualified Reviewer of Record approves -> the client receives deliverables.**
-
-- Artificial intelligence and machine learning models assist solely in document ingestion, data extraction, categorization proposals, and preliminary analysis.
-- **Authoritative figures, financial calculations, tax splits, and double-entry postings are calculated exclusively by audited, deterministic code.**
-- Artificial intelligence models never approve or finalize deliverables.
-
-## 3. PROFESSIONAL OVERSIGHT & REVIEWER OF RECORD
-In accordance with professional standards and owner directive DEC-13, all accounting outputs, trial balances, and sign-offs are supervised and approved by a qualified Reviewer of Record:
-- **Lead Reviewer:** {REVIEWER_OF_RECORD['name']}
-- **Professional Credential:** {REVIEWER_OF_RECORD['qualification']}, {REVIEWER_OF_RECORD['body']}
-- **Supervisory Standard:** Every financial deliverable undergoes four-eyes or primary professional review before release to the Client.
-
-## 4. DELIVERY MODE & CLIENT DUTIES
-- **Delivery Mode:** Operations are conducted under **Mode B (Full Human Verification)**. Automated unreviewed filings are strictly prohibited.
-- **Client Duties:** The Client agrees to provide authentic, unaltered source records (invoices, receipts, bank statements) in a timely manner. Every journal entry in the platform links to verifiable source evidence.
-
-## 5. FEES, ADVANCE PAYMENTS & DELIVERABLES LOCK
-- Services are billed according to agreed task quotes. Work commences upon payment of an agreed advance deposit.
-- **Deliverables Lock Rule:** In accordance with platform governance, certified deliverables (official general ledgers, trial balances, balance sheets, and tax packs) are generated and previewed securely, unlocking for final download upon complete settlement of task invoices.
-
-## 6. DATA PRIVACY, AUDIT TRAIL & CONFIDENTIALITY
-- All client financial records and tenant data are isolated at the database level with Row-Level Security (RLS) and encrypted at rest.
-- Every state mutation, document upload, reviewer approval, and system operation is written to an immutable, append-only, SHA-256 hash-chained audit log.
-- Platform telemetry adheres to strict confidential non-disclosure standards.
-
-## 7. GOVERNING LAW & DISPUTE RESOLUTION
-This Agreement shall be governed by and construed in accordance with {governing_law}. Any disputes arising under or in connection with this Agreement shall be settled amicably or referred to binding arbitration in the relevant jurisdiction.
-
----
-*By submitting the electronic signature below, the authorised signatory confirms that they have read, understood, and agreed to all terms, clauses, and disclosures contained herein.*
-"""
-    return title, content.strip()
-
-
-def calculate_agreement_hash(content: str, signer_name: str, signer_title: str, signed_at: str) -> str:
+def calculate_agreement_hash(
+    content: str, signer_name: str, signer_title: str, signed_at: str
+) -> str:
     """Computes a SHA-256 fingerprint for the signed engagement agreement."""
-    payload = f"{content}\n---SIGNER---\n{signer_name}|{signer_title}|{signed_at}".encode("utf-8")
+    payload = f"{content}\n---SIGNER---\n{signer_name}|{signer_title}|{signed_at}".encode()
     return hashlib.sha256(payload).hexdigest()

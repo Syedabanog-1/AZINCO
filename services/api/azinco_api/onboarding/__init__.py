@@ -1,4 +1,4 @@
-"""Client onboarding, KYC/profile capture, and engagement letter agreement flow (Phase 1 Step 1.1)."""
+"""Client onboarding: organisation, profile, engagement letter, chart of accounts (Phase 1)."""
 
 from azinco_api.onboarding.router import router
 

@@ -12,6 +12,7 @@ from datetime import datetime
 
 from sqlalchemy import (
     CHAR,
+    Boolean,
     CheckConstraint,
     DateTime,
     Enum,
@@ -304,7 +305,8 @@ class TenantProfile(Base):
             name="valid_business_type",
         ),
         CheckConstraint(
-            "entity_type IN ('sole_proprietorship', 'partnership', 'private_limited', 'llc', 'other')",
+            "entity_type IN "
+            "('sole_proprietorship', 'partnership', 'private_limited', 'llc', 'other')",
             name="valid_entity_type",
         ),
         CheckConstraint(
@@ -332,6 +334,9 @@ class TenantProfile(Base):
     fiscal_year_end_month: Mapped[int] = mapped_column(nullable=False, server_default=text("6"))
     inventory_method: Mapped[str] = mapped_column(Text, nullable=False, server_default="none")
     delivery_mode: Mapped[str] = mapped_column(Text, nullable=False, server_default="mode_b")
+    sales_tax_registered: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=text("false")
+    )
     created_at: Mapped[datetime] = _created_at()
     updated_at: Mapped[datetime] = _updated_at()
 
@@ -345,7 +350,9 @@ class Agreement(Base):
     tenant_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    agreement_type: Mapped[str] = mapped_column(Text, nullable=False, server_default="engagement_letter")
+    agreement_type: Mapped[str] = mapped_column(
+        Text, nullable=False, server_default="engagement_letter"
+    )
     version: Mapped[str] = mapped_column(Text, nullable=False, server_default="1.0")
     title: Mapped[str] = mapped_column(Text, nullable=False)
     content_html: Mapped[str] = mapped_column(Text, nullable=False)
@@ -367,7 +374,9 @@ class TenantCoaSelection(Base):
     tenant_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("tenants.id", ondelete="CASCADE"), primary_key=True
     )
-    template_id: Mapped[str] = mapped_column(Text, nullable=False, server_default="azinco-master-coa")
+    template_id: Mapped[str] = mapped_column(
+        Text, nullable=False, server_default="azinco-master-coa"
+    )
     template_version: Mapped[str] = mapped_column(Text, nullable=False, server_default="v1")
     selected_codes: Mapped[list[str]] = mapped_column(JSONB, nullable=False)
     created_at: Mapped[datetime] = _created_at()
@@ -392,4 +401,3 @@ class ClientCoaMapping(Base):
     template_version: Mapped[str] = mapped_column(Text, nullable=False, server_default="v1")
     created_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), nullable=False)
     created_at: Mapped[datetime] = _created_at()
-

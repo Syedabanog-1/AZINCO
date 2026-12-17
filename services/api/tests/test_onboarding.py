@@ -1,4 +1,4 @@
-"""Tests for client onboarding, business profile, and engagement letter e-signing (Phase 1 Step 1.1)."""
+"""Client onboarding, business profile and engagement-letter signing (Phase 1 steps 1.1, 1.4)."""
 
 from __future__ import annotations
 
@@ -119,6 +119,7 @@ def test_onboarding_lifecycle_end_to_end(client: TestClient) -> None:
             "industry_activities": "Freight and cargo freight forwarding",
             "fiscal_year_end_month": 6,
             "inventory_method": "none",
+            "sales_tax_registered": True,
         },
     )
     assert prof_resp.status_code == 200, prof_resp.text
@@ -133,11 +134,13 @@ def test_onboarding_lifecycle_end_to_end(client: TestClient) -> None:
 
     # Mandatory clause checks
     assert "Aun Ali Zaidi, FCMA" in markdown
-    assert "CIMA UK" in markdown
-    assert "Mode B (Full Human Verification)" in markdown
-    assert "AI prepares -> deterministic code calculates -> a qualified Reviewer of Record approves" in markdown
-    assert "Deliverables Lock Rule" in markdown
-    assert "NTN" not in markdown or "Khyber" in markdown
+    assert "Chartered Institute of Management Accountants (CIMA)" in markdown
+    assert "Mode B - Prepare and Hand Over" in markdown
+    assert "AI prepares, deterministic code calculates" in markdown
+    assert "not held in a segregated client-money account" in markdown  # funds_handling=ledger
+    assert "released for download when the balance" in markdown
+    for wrong in ("autonomous", "DEC-13", "owner directive", "licensed Reviewer", "Verified"):
+        assert wrong not in markdown
 
     # 4. Attempt signing without consent should fail
     bad_sign = client.post(
@@ -168,6 +171,17 @@ def test_onboarding_lifecycle_end_to_end(client: TestClient) -> None:
     assert sign_data["status"] == "active"
     assert "agreement_id" in sign_data
     assert len(sign_data["document_hash"]) == 64  # SHA-256
+    again = client.post(
+        "/api/v1/onboarding/sign-agreement",
+        headers=_csrf(client),
+        json={
+            "tenant_id": tenant_id,
+            "signer_name": "Tariq Khan",
+            "signer_title": "Managing Director",
+            "confirm_legal_consent": True,
+        },
+    )
+    assert again.status_code == 409  # signed once only
 
     # 6. Verify final status is "completed" and tenant is active
     final_st = client.get("/api/v1/onboarding/status")
@@ -186,8 +200,27 @@ def test_onboarding_lifecycle_end_to_end(client: TestClient) -> None:
     assert coa_resp.status_code == 200, coa_resp.text
     coa_data = coa_resp.json()
     assert coa_data["template_version"] == "v1"
-    assert coa_data["account_count"] > 0
-    first_master_code = coa_data["accounts"][0]["code"]
+    assert coa_data["account_count"] == 51  # v1: Core only, no profile rules
+    assert any("no profile rules" in n for n in coa_data["notes"])
+    coa_resp = client.post(
+        "/api/v1/onboarding/coa/select",
+        headers=_csrf(client),
+        json={"tenant_id": tenant_id, "template_version": "v1", "include_codes": ["31001"]},
+    )
+    assert coa_resp.json()["account_count"] == 52
+    draft = client.post(
+        "/api/v1/onboarding/coa/select",
+        headers=_csrf(client),
+        json={"tenant_id": tenant_id, "template_version": "v3"},
+    )
+    assert draft.status_code == 422 and "Reviewer of Record" in draft.text
+    memo = client.post(
+        "/api/v1/onboarding/coa/select",
+        headers=_csrf(client),
+        json={"tenant_id": tenant_id, "include_codes": ["91001"]},
+    )
+    assert memo.status_code == 422  # memorandum codes are not selectable
+    first_master_code = "11003"
 
     # 8. Upload Client Mapping CSV and retrieve it
     csv_body = (
@@ -197,11 +230,7 @@ def test_onboarding_lifecycle_end_to_end(client: TestClient) -> None:
     map_resp = client.post(
         "/api/v1/onboarding/client-mapping",
         headers=_csrf(client),
-        json={
-            "tenant_id": tenant_id,
-            "template_version": "v1",
-            "csv_content": csv_body,
-        },
+        json={"tenant_id": tenant_id, "csv_content": csv_body},
     )
     assert map_resp.status_code == 200, map_resp.text
     map_data = map_resp.json()
@@ -211,3 +240,57 @@ def test_onboarding_lifecycle_end_to_end(client: TestClient) -> None:
     get_map = client.get(f"/api/v1/onboarding/client-mapping?tenant_id={tenant_id}")
     assert get_map.status_code == 200
     assert get_map.json()["mapping_count"] == 1
+    not_selected = client.post(
+        "/api/v1/onboarding/client-mapping",
+        headers=_csrf(client),
+        json={
+            "tenant_id": tenant_id,
+            "csv_content": "Client GL code,Client account name,Master GL code\n9,Stock,12003\n",
+        },
+    )
+    assert not_selected.status_code == 422 and "12003" in not_selected.text
+    assert (
+        client.get(f"/api/v1/onboarding/client-mapping?tenant_id={tenant_id}").json()[
+            "mapping_count"
+        ]
+        == 1
+    )  # a refused upload changes nothing
+
+
+def test_other_users_cannot_read_or_change_a_tenant(client: TestClient) -> None:
+    """RLS trusts the tenant id it is given, so the API checks membership first (404, not 403)."""
+    owner = _email()
+    _register_and_login(client, owner)
+    tenant_id = client.post(
+        "/api/v1/onboarding/start",
+        headers=_csrf(client),
+        json={"name": "Private Co", "home_jurisdiction": "GB", "base_currency": "GBP"},
+    ).json()["tenant_id"]
+    client.post("/api/v1/auth/login", json={"email": owner, "password": PASSWORD, "code": None})
+    assert (
+        client.post(
+            "/api/v1/onboarding/profile",
+            headers=_csrf(client),
+            json={"tenant_id": tenant_id, "business_type": "shop", "entity_type": "llc"},
+        ).status_code
+        == 200
+    )
+
+    client.cookies.clear()
+    _register_and_login(client, _email())  # a different user
+    for path in (
+        f"/api/v1/onboarding/engagement-letter?tenant_id={tenant_id}",
+        f"/api/v1/onboarding/client-mapping?tenant_id={tenant_id}",
+    ):
+        assert client.get(path).status_code == 404, path
+    for path, body in (
+        ("/api/v1/onboarding/profile", {"business_type": "shop", "entity_type": "llc"}),
+        ("/api/v1/onboarding/coa/select", {}),
+        ("/api/v1/onboarding/client-mapping", {"csv_content": "x"}),
+        (
+            "/api/v1/onboarding/sign-agreement",
+            {"signer_name": "Eve", "signer_title": "Director", "confirm_legal_consent": True},
+        ),
+    ):
+        resp = client.post(path, headers=_csrf(client), json={"tenant_id": tenant_id, **body})
+        assert resp.status_code == 404, path

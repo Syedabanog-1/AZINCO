@@ -185,6 +185,48 @@ template refused; warnings; CSV readers; property test: any balanced input gives
 draft). `test_coa.py` adds v3 and the section rule. Ledger suite: 64 passed (16 PostgreSQL
 integration tests run in the CI `stack` job).
 
+## Onboarding selection and client mapping (Phase 1 step 1.7, 2026-12-18)
+
+**One loader.** The template loader and validator moved to `packages/py-common/azinco_common/coa.py`;
+`azinco_ledger.coa` re-exports it. The API (onboarding) and the Ledger Service therefore apply the
+same rules on every load (source hash, code ranges, classes, statement sections, onboarding rules,
+approval record).
+
+| Endpoint | Permission | Behaviour |
+|---|---|---|
+| `POST /api/v1/onboarding/coa/select` | `tenant:manage` | Core + profile-rule accounts + `include_codes` (5-digit, non-memorandum) from the stored profile; stored in `app.tenant_coa_selections`; audited |
+| `POST /api/v1/onboarding/client-mapping` | `tenant:manage` | Client mapping CSV checked against the template version **of the stored selection**; refused if a master code is unknown, memorandum, or not in the client's selection; every problem listed; replaces the previous mapping; audited |
+| `GET /api/v1/onboarding/client-mapping` | `tenant:read` | Stored mapping |
+
+| Profile value | Template rule key |
+|---|---|
+| Entity: private limited, LLC | `company` |
+| Entity: sole proprietorship / partnership | `sole_proprietor` / `partnership` |
+| Entity: other | none — equity accounts are chosen explicitly; the response says so |
+| Business: shop, factory, mall, corporate | same key |
+| Business: services, other | `other` |
+| Sales-tax registered | the profile's own `sales_tax_registered` flag (migration `0009`), not the income-tax number |
+
+A template without onboarding rules (v1) returns Core plus the included codes and a note to add
+equity and tax accounts. Draft templates (v2, v3) are refused until the Reviewer of Record approves
+them. Ledger accounts are created from the selection when the client's entity is set up, in the
+entity's functional currency (Step 1.1, open).
+
+**Onboarding API corrections made with this step.** Every onboarding endpoint now checks the
+caller's role in the tenant before database work and answers 404 to non-members (Row-Level Security
+filters by the tenant id it is given, so membership must be checked first; ADR-0003). Audit events
+carry the tenant id. The signer's IP address is stored as a SHA-256 hash. An engagement letter can
+be signed once. The letter states the delivery mode by its Base Standard name (BS §3, Mode B =
+Prepare and Hand Over), the funds-handling option (BS §5.3), and is generated only from a stored
+profile; Mode A and jurisdictions without an approved governing-law clause are refused. Fees,
+refund, turnaround, revision allowance, liability, termination and data-retention clauses
+(BS §9.1) are still to be added from counsel-approved terms (GAP-LEG-01) before any live client.
+
+Verification: `services/api/tests/test_onboarding_coa.py` (unit) and
+`services/api/tests/test_onboarding.py` (PostgreSQL 16: full onboarding flow, selection, mapping,
+draft and memorandum refusals, single signing, and a second user refused on every endpoint).
+API suite 178 passed; Ledger suite 80 passed with the PostgreSQL integration tests.
+
 ## Consequences
 
 * Accounts are created only through the Ledger Service (`POST /internal/ledger/accounts`), one
