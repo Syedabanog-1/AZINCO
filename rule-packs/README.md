@@ -20,3 +20,17 @@ effective dates, approved by the Reviewer of Record (GAP-TAX-01..05 in the bluep
 
 The check refuses any gated pack (`testing` and later) with a missing citation, owner, review date,
 an untested table or a failing test.
+
+## Chart of accounts templates (`rule-packs/coa/`)
+
+`coa/<template>/<version>/` holds a chart-of-accounts template (BS §6.2, ADR-0017): the workbook as
+provided (`source/`), `accounts.csv` exported from it by `coa/import_xlsx.py`, and `template.json`
+(provider, date, status, source SHA-256, ledger-class mapping, suspense codes). The Ledger Service
+validates a template on every load (`azinco_ledger.coa.load_template`) and refuses it on any error.
+A published version is never edited; changes come as a new workbook and a new version folder.
+
+A workbook returned with changes is first checked with
+`python rule-packs/coa/compare_workbook.py <version-dir> <received.xlsx>`: it lists every changed
+cell and any template rule the received file breaks. The new version is then built with
+`derive_version.py` from `changes.json` (new accounts, name changes, posting notes, profile rules)
+and exported with `import_xlsx.py`; the received file is kept unchanged under `<version>/received/`.

@@ -1,0 +1,38 @@
+{
+  "template_id": "azinco-master-coa",
+  "version": "v1",
+  "title": "AZINCO General Chart of Accounts",
+  "provided_by": "Aun Ali Zaidi, FCMA (Founder and Reviewer of Record)",
+  "provided_on": "2026-12-01",
+  "decision": "DEC-15",
+  "status": "provisional",
+  "status_note": "Jurisdiction-neutral master list. Reporting lines and audit leads are starting points; each client's selection and mapping is confirmed against its reporting framework by the Reviewer of Record (BS §6.1, §6.2).",
+  "source_file": "source/General_Chart_of_Accounts.xlsx",
+  "source_sha256": "aae670f72e1bb503edeeb3a38846f9957eb0df85c76271f9f547fb3db81fa17f",
+  "accounts_file": "accounts.csv",
+  "account_count": 283,
+  "code_ranges": {
+    "1": "Assets",
+    "2": "Liabilities; Clearing (temporary control)",
+    "3": "Equity",
+    "4": "Revenue",
+    "5": "Cost of revenue",
+    "6": "Operating expenses",
+    "7": "Other income and expenses",
+    "8": "Income tax",
+    "9": "Memorandum (off-ledger)"
+  },
+  "ledger_class": {
+    "Assets": "asset",
+    "Liabilities": "liability",
+    "Equity": "equity",
+    "Revenue": "revenue",
+    "Cost of revenue": "cogs",
+    "Operating expenses": "opex",
+    "Other income and expenses": "other",
+    "Income tax": "tax",
+    "Clearing": "clearing",
+    "Memorandum": null
+  },
+  "suspense_codes": ["22206"]
+}

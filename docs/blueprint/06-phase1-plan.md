@@ -64,7 +64,7 @@ Each step is one branch, one pull request, CI green, and the same per-step struc
 | **1.4** | Engagement and engagement letter | `engagements` (services, period, delivery mode, payment model, `funds_handling`), letter generated from template, client e-acceptance record (name, time, IP hash, document hash) | Delivery mode must be approved for the jurisdiction in `jurisdictions.allowed_modes` (from the legal review); Mode A rejected while `filing_enabled=false` | §3, §9.1, §9.3, §5.3 |
 | **1.5** | Tasks, checklist, quote and task state machine | `tasks`, `task_state_history`, transition table in code **and** DB trigger, completeness checklist, quote + acceptance, change requests | Property test: no illegal state transition persists; no processing state reachable before advance (or confirmed pay-on-completion) is recorded | §4.3, §9.2, §9.4 |
 | **1.6** | Billing and payments [SANDBOX] | Invoices (advance/balance), provider-agnostic payment adapter (ADR-0011): **Banking Channels** [MOCK until a domestic sandbox exists] + **Card via Stripe test mode**; signed, idempotent webhooks; FX capture; USD `amount_base`; daily settlement reconciliation job; Billing state machine moves the task to "In Escrow (Work Active)" (Option A wording) | Webhook replay and forged-signature tests; duplicate event processed once; no provider name in any client-facing string (test); FX stored on every payment | §5.1–5.3, §7.3(13) |
-| **1.7** | Chart of accounts and opening balances | CoA templates per jurisdiction and business type, `accounts`, opening trial-balance import as a draft journal → reviewer approval → post | Opening journal balances; cannot post without approval; templates marked **Provisional** until Reviewer-sourced content arrives (GAP-TAX-01/02) | §6.2, §6.9 |
+| **1.7** | Chart of accounts and opening balances | Master chart of accounts v1 (DEC-15, ADR-0017; loader, validator, `clearing` class — **done 2026-12-01**); v2/v3 with profile onboarding rules (**draft**, 2026-12-03 / 2026-12-18); opening trial-balance import as a draft journal (`opening_balances.py` — **done 2026-12-18**) → reviewer approval → post; per-client selection and client-chart mapping in the onboarding API (open) | Opening journal balances; cannot post without approval; template stays **Provisional** until the industry-extension gaps and Core list in ADR-0017 are confirmed; jurisdiction tax codes still GAP-TAX-01/02 | §6.2, §6.9 |
 | **1.8** | Orchestrator graph v1 + Document Ingestion Agent | LangGraph task graph (extends Step 0.10b), OCR engine from the ADR-0010 spike, extraction to `extractions` / `extraction_fields` with page and bounding box; document text treated as data (prompt-injection fencing via the Model Gateway) | Golden-set run on the synthetic invoice set; prompt-injection documents do not change agent behaviour; crash/resume test | §7.3(3), §8.3, §12 |
 | **1.9** | Validation and Dedup Agent | Totals and tax-line arithmetic checked **in code**, date/period checks, duplicate invoice detection across the tenant | Every failed check creates a review item; no LLM-produced number is trusted | §7.3(4), §8.1 |
 | **1.10** | Categorisation + draft journals | Tenant rules first, then model suggestion with confidence; draft journal created through the Ledger Service internal API with evidence links on every line | 100% of draft lines have `extraction_field_id` or approved manual evidence; agents cannot call `post` | §7.3(5), §7.3(6), §8.4 |
@@ -92,7 +92,9 @@ start in Phases 2–3 as planned; Intake & Onboarding is delivered here as deter
 | GAP-LEG-01 | Counsel (PK, UK) | Approved delivery modes per jurisdiction | 1.4 |
 | GAP-PAY-05 | Founder | Stripe **test-mode** account; domestic Banking Channels sandbox (if any) | 1.6 |
 | GAP-ACC-04 | — | **Decided 2026-11-30:** SBP rates, 17:00 PKT daily snapshot (ADR-0009) | — |
-| GAP-TAX-01/02 | Reviewer of Record | PK and UK chart-of-accounts templates and tax codes from official sources | 1.7, 1.10 |
+| DEC-15 | — | **Provided 2026-12-01:** master chart of accounts v1 (ADR-0017) | — |
+| ADR-0017 checks | Founder / Reviewer of Record | Industry-extension gaps (production overhead, service-charge income, common-area maintenance) and Core list without equity or tax accounts | 1.7 |
+| GAP-TAX-01/02 | Reviewer of Record | PK and UK tax codes and any jurisdiction-specific accounts from official sources | 1.7, 1.10 |
 | DEC-09 | — | **Decided 2026-11-30:** Google Document AI primary, Azure fallback; golden-set trial still required (ADR-0010) | 1.8 (trial) |
 | Model keys | Founder | LLM provider API key(s) in `.env` only — never in chat | 1.8–1.13 |
 | DEC-10 | — | **Decided 2026-11-30:** Google Cloud `europe-west2` London (ADR-0013); counsel review GAP-LEG-03 before real data | 1.16 |
@@ -114,5 +116,5 @@ software connectors (Phase 3), US/Canada/Australia rule packs, live payments.
 | 6.1 | Goal and exit gate | Done | Seven measurable gate items [BS §13, §15] |
 | 6.2 | Currency rules | Done | USD platform base, per-entity functional currency, FX source SBP (decided 2026-11-30) |
 | 6.3 | Build steps | Done | 16 steps, agent order per BS §8.8 |
-| 6.4 | Blocking inputs | Done | 8 items with owners |
+| 6.4 | Blocking inputs | Done | 10 items with owners (DEC-15 provided 2026-12-01) |
 | 6.5 | Exclusions | Done | Phase 2+ work listed |

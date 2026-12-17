@@ -426,3 +426,54 @@ def test_property_code_and_database_round_identically(amount: Decimal, rate: Dec
             await su.close()
 
     assert base_amount(amount, rate) == asyncio.run(db_round())
+
+
+# ------------------------------------------------------------------ chart-of-accounts template
+def test_master_template_accounts_are_created_and_clearing_posts(client: TestClient) -> None:
+    """Core accounts plus chosen clearing codes from the provided template (ADR-0017)."""
+    from pathlib import Path
+
+    from azinco_ledger.coa import account_payloads, load_template
+
+    master = Path(__file__).resolve().parents[3] / "rule-packs" / "coa" / "master" / "v1"
+    template = load_template(master)
+    w = asyncio.run(_make_world())
+    led = Ledger(client, w)
+    ids = {}
+    for body in account_payloads(template.select(include=["22205", "22206"]), str(w.entity)):
+        r = led.post("/accounts", body)
+        assert r.status_code == 201, r.text
+        ids[str(body["code"])] = r.json()["id"]
+    assert len(ids) == 53
+    r = led.post(
+        "/periods",
+        {"entity_id": str(w.entity), "start_date": "2026-01-01", "end_date": "2026-12-31"},
+    )
+    assert r.status_code == 201, r.text
+    # Card sale settled later: Dr payment-processor clearing, Cr sales of goods.
+    body = {
+        "entity_id": str(w.entity),
+        "journal_date": "2026-03-31",
+        "description": "Synthetic card sale",
+        "source": "agent",
+        "lines": [
+            {
+                "account_id": ids["22205"],
+                "debit": "2500.00",
+                "currency": "PKR",
+                "evidence_type": "system_calc",
+            },
+            {
+                "account_id": ids["41001"],
+                "credit": "2500.00",
+                "currency": "PKR",
+                "evidence_type": "system_calc",
+            },
+        ],
+    }
+    r = led.post("/drafts", body)
+    assert r.status_code == 201, r.text
+    draft = r.json()
+    r = led.post("/post", {"journal_id": draft["id"], "approval_id": approve(w, draft["id"])})
+    assert r.status_code == 200, r.text
+    assert r.json()["status"] == "posted"

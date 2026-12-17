@@ -1,0 +1,96 @@
+{
+  "from_version": "v2",
+  "to_version": "v3",
+  "prepared_by": "AZINCO engineering from the Founder's revised workbook (draft for the Reviewer of Record)",
+  "prepared_on": "2026-12-18",
+  "received_workbook": {
+    "file": "received/General_Chart_of_Accounts_3.xlsx",
+    "sha256": "9d34d5728456fe213b2c9a6677e95de4016260bdfd844f1c1dd44d58bab25324",
+    "provided_by": "Aun Ali Zaidi, FCMA (Founder; Reviewer of Record)",
+    "received_on": "2026-12-18",
+    "compared_with": "v2",
+    "edits": [
+      {
+        "code": "21601",
+        "field": "Account name",
+        "from": "Output indirect tax on sales",
+        "to": "Sales Tax",
+        "applied": "Sales Tax / VAT",
+        "reason": "Applied with 'VAT' added: the same account holds output sales tax for Pakistani clients and output VAT for UK clients (DEC-01 markets)."
+      },
+      {
+        "code": "21605",
+        "field": "Class",
+        "from": "Liabilities",
+        "to": "Assets",
+        "applied": false,
+        "reason": "Not applied. Income tax withheld from suppliers and other payees is held for payment to the tax authority, so it is a liability; the code (2xxxx), normal side (Cr) and statement section (Current liabilities) are unchanged in the received workbook, and the template rules refuse an Assets class in the 2xxxx range. Tax withheld from the client by others is already 12206 (Assets). To be confirmed by the Reviewer of Record at approval."
+      }
+    ]
+  },
+  "new_accounts": [],
+  "renames": [
+    {
+      "code": "21601",
+      "from": "Output indirect tax on sales",
+      "to": "Sales Tax / VAT",
+      "reason": "Founder revision 2026-12-18 (see received_workbook.edits)."
+    }
+  ],
+  "posting_notes": [],
+  "onboarding_rules": {
+    "explanation": "Accounts added automatically at onboarding from the client's profile, on top of the Core list. They answer the v1 finding that Core has no equity or tax accounts: the right accounts depend on the entity type and on sales-tax registration, so they are required by rule rather than made Core for everyone (Setup Guide step 6: tax treatment by registration, not by GL name).",
+    "entity_type": {
+      "company": [
+        "31001",
+        "31009",
+        "21606",
+        "81001"
+      ],
+      "sole_proprietor": [
+        "31005",
+        "31006"
+      ],
+      "partnership": [
+        "31007",
+        "31008"
+      ]
+    },
+    "sales_tax_registered": [
+      "12201",
+      "21601",
+      "21602"
+    ],
+    "business_type": {
+      "shop": [
+        "12001",
+        "51001",
+        "51201",
+        "22205"
+      ],
+      "factory": [
+        "12002",
+        "12003",
+        "12004",
+        "51002",
+        "51003",
+        "51010",
+        "51009",
+        "51205"
+      ],
+      "mall": [
+        "41006",
+        "41008",
+        "51011",
+        "21402"
+      ],
+      "corporate": [
+        "11611",
+        "21807",
+        "11613",
+        "21808"
+      ],
+      "other": []
+    }
+  }
+}
