@@ -79,8 +79,8 @@ class AccountIn(_Body):
     code: Annotated[str, Field(pattern=r"^[0-9A-Za-z][0-9A-Za-z.\-]{0,19}$")]
     name: Annotated[str, Field(min_length=1, max_length=200)]
     account_class: Literal[
-        "asset", "liability", "equity", "revenue", "cogs", "opex", "other", "tax"
-    ]
+        "asset", "liability", "equity", "revenue", "cogs", "opex", "other", "tax", "clearing"
+    ]  # `clearing`: temporary control accounts, reclassified before reporting (ADR-0017)
     is_suspense: bool = False
     currency: Annotated[str, Field(pattern=r"^[A-Z]{3}$")] | None = None
 
