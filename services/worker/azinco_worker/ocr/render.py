@@ -5,7 +5,9 @@ trial reports are reproducible. `clean` and `adversarial` items render as a clea
 items add a slight skew, blur, speckle noise and JPEG compression, like a phone photo or fax.
 
 Urdu items (`render_style` "naskh" or "nastaliq") are shaped with HarfBuzz (Pillow + libraqm);
-lines that start with Urdu text are right-aligned and laid out right-to-left. Fonts are the
+lines that start with Urdu text are right-aligned and laid out right-to-left. Without libraqm
+Urdu would be drawn as unjoined letters in the wrong order, so rendering stops instead (Pillow's
+Windows wheels need FriBiDi for that; use the committed pages, `pages.py`). Fonts are the
 OFL-licensed Noto fonts in `goldens/fonts` (or `AZINCO_FONTS_DIR`).
 Only synthetic documents may be rendered here - never client data.
 """
@@ -20,7 +22,7 @@ import re
 from functools import cache
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, features
 
 from azinco_worker.goldens.model import Difficulty, Item
 
@@ -58,6 +60,11 @@ def _urdu_font(style: str) -> tuple[ImageFont.FreeTypeFont, int]:
     path = fonts_dir() / name
     if not path.is_file():
         raise RenderError(f"missing font {path}")
+    if not features.check_feature("raqm"):
+        raise RenderError(
+            "Urdu pages need Pillow with Raqm (FriBiDi), which this Python does not have; "
+            "use the pre-rendered pages instead: trial --pages goldens/pages/<set>"
+        )
     font = ImageFont.truetype(str(path), size, layout_engine=ImageFont.Layout.RAQM)
     return font, int(size * spacing)
 
@@ -77,20 +84,15 @@ def _draw_lines(draw: ImageDraw.ImageDraw, text: str, style: str | None) -> None
         if y > PAGE_H - MARGIN:
             break
         if style in _URDU_FONT and _RTL_START.match(line):
-            try:
-                width = draw.textlength(line, font=font, direction="rtl", language="ur")
-                draw.text(
-                    (PAGE_W - MARGIN - width, y),
-                    line,
-                    fill=0,
-                    font=font,
-                    direction="rtl",
-                    language="ur",
-                )
-            except (KeyError, ValueError):
-                # Fallback when libraqm is not compiled into Pillow (e.g. Windows wheels)
-                width = draw.textlength(line, font=font)
-                draw.text((PAGE_W - MARGIN - width, y), line, fill=0, font=font)
+            width = draw.textlength(line, font=font, direction="rtl", language="ur")
+            draw.text(
+                (PAGE_W - MARGIN - width, y),
+                line,
+                fill=0,
+                font=font,
+                direction="rtl",
+                language="ur",
+            )
         else:
             draw.text((MARGIN, y), line, fill=0, font=font)
         y += step

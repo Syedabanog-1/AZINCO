@@ -28,7 +28,7 @@ Only the exact `[MOCK]` values in `.gitleaks.toml` are exempt from secret scanni
 * Patch and minor updates arrive **grouped** (React pair, Tailwind pair, ESLint, GitHub Actions,
   Python minor) and are merged when all four CI jobs are green.
 * **Major upgrades of runtimes and toolchains are not taken from Dependabot.** They get their own
-  branch, a short note of what changes, and an owner decision:
+  branch, a short note of what changes, and a Founder decision:
 
 | Component | Current | Held major | Why it waits |
 |---|---|---|---|

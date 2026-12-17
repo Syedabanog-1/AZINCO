@@ -2,7 +2,7 @@
 # Policy (2026-11-28):
 #  * patch/minor updates arrive grouped and merge when CI is green;
 #  * MAJOR upgrades of runtimes and toolchains (Node, Python, Redis, TypeScript, @types/node)
-#    are ignored here and done deliberately in their own branch, with an owner decision,
+#    are ignored here and done deliberately in their own branch, with a Founder decision,
 #    because they change behaviour, support windows or licences.
 version: 2
 updates:

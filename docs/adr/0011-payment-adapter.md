@@ -5,7 +5,7 @@
 | Status | Proposed (implemented in Phase 1 with [MOCK] and [SANDBOX] providers first) |
 | Date | 2026-11-18 |
 | Base Standard | §5.1 (advance/balance, FX recorded), §5.2 (gateways; idempotent, signature-verified webhooks; daily reconciliation), §5.3 (escrow wording, Options A/B), §4.3 (payment-gated states) |
-| Owner decision | DEC-14: international payments via **Stripe** only (PayPal removed); client label "Card", "processed by Stripe" |
+| Founder decision | DEC-14: international payments via **Stripe** only (PayPal removed); client label "Card", "processed by Stripe" |
 
 ## Decision (proposed)
 * One `PaymentProvider` interface: create payment intent, verify webhook signature, parse event,

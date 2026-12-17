@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document | AZINCO Blueprint, Part 6 |
-| Version | 0.1 (DRAFT — awaiting owner approval) |
+| Version | 0.1 (DRAFT — awaiting Founder approval) |
 | Date | 2026-11-28 |
 | Sources | Base Standard (BS) §3, §4.3, §5.1–5.3, §6, §7.3, §7.4, §8.4, §8.7, §8.8, §9, §12, §13, §15; Project Instructions (PI) §3, §5, §7, §12; Blueprint Parts 3 and 5 |
 | Scope | Phase 1 MVP: Pakistan + United Kingdom (DEC-01); human review of **every** item (BS §8.8) |
@@ -44,7 +44,7 @@ register → onboard (profile, KYC, acceptance) → engagement letter → task +
 | Platform base currency | **USD** | `AZINCO_BASE_CURRENCY` | [PI] DEC-12 |
 | Reporting currencies | USD (base), PKR | `AZINCO_REPORTING_CURRENCIES` | [PI] DEC-12 |
 | FX at payment | Rate, source and timestamp stored on every payment; `amount_base` in USD computed by code | `payments.fx_rate / fx_source / fx_at / amount_base` | [Source BS §5.1] |
-| FX rate source | **Open — GAP-ACC-04** (Reviewer + Admin to choose) | `accounting_policies.fx_rate_source` | [Source BS §6.10] |
+| FX rate source | **State Bank of Pakistan** M2M `READY` rates for all pairs; cross rates in code; one snapshot per day at 17:00 PKT (GAP-ACC-04, Founder 2026-11-30, ADR-0009) | `fx_rates` table; `accounting_policies.fx_rate_source = 'SBP-M2M'` | [Source BS §6.10] |
 
 Journals always balance in the entity's functional currency; USD figures are a reporting view and
 are never typed in by an agent or a user [Source BS §8.1].
@@ -84,18 +84,18 @@ start in Phases 2–3 as planned; Intake & Onboarding is delivered here as deter
 
 ---
 
-## 6.4 Owner and Reviewer inputs needed (blocking items)
+## 6.4 Founder and Reviewer inputs needed (blocking items)
 
 | ID | Needed from | What | Blocks step |
 |---|---|---|---|
-| Gate | Owner, reviewers, counsel | Phase 0 sign-off rows 6, 7, 9 | All of Phase 1 |
+| Gate | Founder, reviewers, counsel | Phase 0 sign-off rows 6, 7, 9 | All of Phase 1 |
 | GAP-LEG-01 | Counsel (PK, UK) | Approved delivery modes per jurisdiction | 1.4 |
-| GAP-PAY-05 | Owner | Stripe **test-mode** account; domestic Banking Channels sandbox (if any) | 1.6 |
-| GAP-ACC-04 | Reviewer + Admin | FX rate source (and time of day) for USD/PKR/GBP | 1.6, 1.15 |
+| GAP-PAY-05 | Founder | Stripe **test-mode** account; domestic Banking Channels sandbox (if any) | 1.6 |
+| GAP-ACC-04 | — | **Decided 2026-11-30:** SBP rates, 17:00 PKT daily snapshot (ADR-0009) | — |
 | GAP-TAX-01/02 | Reviewer of Record | PK and UK chart-of-accounts templates and tax codes from official sources | 1.7, 1.10 |
-| DEC-09 | Owner (after spike) | OCR engine choice (ADR-0010) | 1.8 |
-| Model keys | Owner | LLM provider API key(s) in `.env` only — never in chat | 1.8–1.13 |
-| DEC-10 | Owner | Hosting provider and region (ADR-0013) — needed before staging, not before local build | 1.16 |
+| DEC-09 | — | **Decided 2026-11-30:** Google Document AI primary, Azure fallback; golden-set trial still required (ADR-0010) | 1.8 (trial) |
+| Model keys | Founder | LLM provider API key(s) in `.env` only — never in chat | 1.8–1.13 |
+| DEC-10 | — | **Decided 2026-11-30:** Google Cloud `europe-west2` London (ADR-0013); counsel review GAP-LEG-03 before real data | 1.16 |
 
 ---
 
@@ -112,7 +112,7 @@ software connectors (Phase 3), US/Canada/Australia rule packs, live payments.
 | # | Item | Status | Notes |
 |---|---|---|---|
 | 6.1 | Goal and exit gate | Done | Seven measurable gate items [BS §13, §15] |
-| 6.2 | Currency rules | Done | USD platform base, per-entity functional currency, FX source open |
+| 6.2 | Currency rules | Done | USD platform base, per-entity functional currency, FX source SBP (decided 2026-11-30) |
 | 6.3 | Build steps | Done | 16 steps, agent order per BS §8.8 |
 | 6.4 | Blocking inputs | Done | 8 items with owners |
 | 6.5 | Exclusions | Done | Phase 2+ work listed |

@@ -4,10 +4,10 @@
 | Field | Value |
 |---|---|
 | Document | AZINCO Blueprint, Part 2 of 5 |
-| Version | 0.1 (DRAFT — awaiting owner approval) |
+| Version | 0.1 (DRAFT — awaiting Founder approval) |
 | Date | 2026-11-17 |
 | Sources | Base Standard (BS) §7, §8, §11, §12; AZINCO Project Instructions (PI) §3, §5, §6, §9, §11; Part 1 requirement IDs |
-| Owner decisions applied | DEC-12: platform base currency = **PKR** |
+| Founder decisions applied | DEC-12: platform base currency = **PKR** |
 | Labels | **[Source]** Base Standard · **[PI]** Project Instructions · **[Recommended]** AZINCO design choice (to be confirmed by ADR) |
 
 > Not production-ready. This is a target architecture. Payment providers, OCR/model vendors and hosting are **[SANDBOX]/[MOCK]** until ADRs are approved and Phase exit gates pass.
@@ -799,7 +799,7 @@ sequenceDiagram
 | ADR-003 | Tenant isolation | Shared DB, shared schema, `tenant_id` + RLS via `SET LOCAL`; non-owner app role; isolation test suite in CI | Proposed |
 | ADR-004 | Model Gateway | In-process module (Phase 1) with provider adapters + registry; extract later | Proposed |
 | ADR-005 | Queue | Redis Streams with consumer groups + DLQ; Temporal reconsidered if long-running durability needs grow | Proposed |
-| ADR-006 | Authentication | FastAPI-native auth (Argon2id, TOTP MFA, server sessions in DB, httpOnly cookies) vs managed IdP — **owner input requested (DEC-11)** | Proposed |
+| ADR-006 | Authentication | FastAPI-native auth (Argon2id, TOTP MFA, server sessions in DB, httpOnly cookies) vs managed IdP — **Founder input requested (DEC-11)** | Proposed |
 | ADR-007 | Encryption & keys | Envelope encryption, per-tenant DEK, KMS/Vault master key | Proposed |
 | ADR-008 | Rule-pack format | YAML decision tables in governed folder + DB registry with content hash | Proposed |
 | ADR-009 | Money & FX | `Decimal` everywhere, `NUMERIC(20,4)`, base currency **PKR**, per-currency rounding policy | Proposed (DEC-12 resolved) |

@@ -19,6 +19,12 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Google Document AI OCR engine (ADR-0010): Application Default Credentials.
+gcp = ["google-auth[requests]>=2.35,<3"]
+# Free self-hosted OCR engine (ADR-0010 trial). Pulls PyTorch; CPU is enough for the trial.
+easyocr = ["easyocr>=1.7.2,<2"]
+# Free self-hosted OCR engine (ADR-0010 trial), CPU build.
+paddle = ["paddlepaddle>=3.3.1,<4", "paddleocr>=3.7,<4"]
 dev = ["pytest>=8.3", "hypothesis>=6.120", "mypy>=1.13", "types-PyYAML>=6.0", "ruff>=0.8"]
 
 [tool.hatch.build.targets.wheel]
@@ -54,3 +60,8 @@ files = ["azinco_worker", "tests"]
 [[tool.mypy.overrides]]
 module = ["langgraph.*", "langchain_core.*"]
 follow_untyped_imports = true
+
+[[tool.mypy.overrides]]
+# Optional `gcp` / `easyocr` / `paddle` extras; imported lazily by their OCR engines.
+module = ["google.*", "easyocr", "easyocr.*", "paddleocr", "paddleocr.*", "numpy", "numpy.*"]
+ignore_missing_imports = true

@@ -4,7 +4,7 @@
 | Field | Value |
 |---|---|
 | Document | AZINCO Blueprint, Part 3 of 5 |
-| Version | 0.1 (DRAFT — awaiting owner approval) |
+| Version | 0.1 (DRAFT — awaiting Founder approval) |
 | Date | 2026-11-17 |
 | Sources | Base Standard (BS) §4.3, §5, §6.4, §7.4, §8.4, §12; Project Instructions (PI) §3, §5, §13; Parts 1–2 |
 | Detail level | Summary. Full column lists, indexes and migrations are produced per build step (Alembic) |

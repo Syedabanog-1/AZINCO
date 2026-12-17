@@ -2,11 +2,12 @@
 
 * `TesseractEngine` - open-source, self-hosted: the document never leaves AZINCO hosting.
 * `MockEngine` - [MOCK] returns a known text with synthetic word boxes; tests the pipeline only.
+* `GoogleDocumentAiEngine` (`google_docai.py`) - [SANDBOX] primary engine chosen by the Founder
+  (DEC-09, 2026-11-30); synthetic golden sets only until the data-processing terms are reviewed.
 
-Cloud engines (e.g. Azure Document Intelligence, Google Document AI) are added as further
-`OcrEngine` implementations only after the Owner approves the DEC-09 trial and a data-processing
-agreement exists. Document text is DATA: no engine output is ever executed or treated as an
-instruction (BS §12, prompt-injection defence).
+The Azure Document Intelligence fallback is added as a further `OcrEngine` implementation.
+Document text is DATA: no engine output is ever executed or treated as an instruction
+(BS §12, prompt-injection defence).
 """
 
 from __future__ import annotations
