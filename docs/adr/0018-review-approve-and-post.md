@@ -93,6 +93,26 @@ wrote is never changed (column-level grants); queries and revisions are under te
 The web proxy allowlist does not yet expose the question routes; they are added with the client
 dashboard UI.
 
+## Reviewer dashboard UI, first cut (2026-12-18)
+
+Next.js pages in `apps/web/app/(review)/review/`, built on the shared UI kit:
+
+| Route | Shows |
+|---|---|
+| `/review` | The reviewer's client workspaces; MFA and licence warnings |
+| `/review/{tenant}` | Queue by status (awaiting review, posted, discarded) with open-question badges; accounting periods and "open period" |
+| `/review/{tenant}/journals/{journal}` | Journal lines with evidence beside the source trial balance as received (warnings, totals, SHA-256); questions and escalations with resolve; approvals with licence, jurisdiction and item hash; decision panel: approve and post (with a "checked every line" confirmation), ask client, escalate, reject |
+| `/review/licences` | Own licences and "record a licence" |
+
+Amounts are shown from the API's exact decimal strings by string formatting only; the browser never
+converts money to a JavaScript number (`lib/review/format.ts`, unit-tested). The uploaded CSV is
+parsed for display only and rendered as escaped text. The same-origin proxy allow-list gains only the
+reviewer routes listed in `lib/api/proxy-allowlist.ts` (exact segments, lowercase UUIDs; tested);
+platform licence routes stay closed until the admin console. Edit, the officer screens and the
+client's question inbox are the next UI steps. Checked locally against the real API and Ledger
+Service with synthetic data: period refusal, period opened, approval posted as journal no. 1 with
+licence and hash, ask-client blocking approval.
+
 ## Verification
 
 `services/api/tests/test_review_actions.py` (edit: invalid edits listed and refused, revision

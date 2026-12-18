@@ -27,7 +27,10 @@ const GROUPS: NavGroup[] = [
   {
     label: "Review",
     visible: (me) => !!me?.memberships.some((m) => REVIEW_ROLES.has(m.role)),
-    items: [{ href: "/review", label: "Review queue", soon: true }],
+    items: [
+      { href: "/review", label: "Review queue" },
+      { href: "/review/licences", label: "My licences" },
+    ],
   },
   {
     label: "Platform",
@@ -86,7 +89,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               <h2 className="px-2 font-sans text-xs font-semibold tracking-normal text-ink-faint">{g.label}</h2>
               <ul className="mt-1.5 flex gap-1 lg:flex-col">
                 {g.items.map((item) => {
-                  const active = pathname === item.href;
+                  const active =
+                    pathname === item.href ||
+                    (item.href === "/review" &&
+                      pathname.startsWith("/review/") &&
+                      !pathname.startsWith("/review/licences"));
                   return (
                     <li key={item.href}>
                       <Link
