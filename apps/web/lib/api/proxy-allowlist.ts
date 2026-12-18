@@ -18,6 +18,10 @@ export const PROXY_ALLOWED: readonly RegExp[] = [
   // The client's inbox of reviewer questions (TENANT_READ to read, TENANT_MANAGE to answer).
   new RegExp(`^tenants\\/${UUID}\\/questions$`),
   new RegExp(`^tenants\\/${UUID}\\/questions\\/${UUID}\\/answer$`),
+  // Client documents (ADR-0019): upload permission to start/complete, read permission to list/link.
+  new RegExp(`^tenants\\/${UUID}\\/documents$`),
+  new RegExp(`^tenants\\/${UUID}\\/documents\\/${UUID}$`),
+  new RegExp(`^tenants\\/${UUID}\\/documents\\/${UUID}\\/(complete|download-link)$`),
   // Licence officers (platform:reviewer_licences_manage, step-up MFA).
   /^platform\/reviewer-licences$/,
   new RegExp(`^platform\\/reviewer-licences\\/${UUID}\\/(verify|revoke)$`),

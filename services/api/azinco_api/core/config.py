@@ -65,6 +65,32 @@ class Settings(BaseSettings):
     s3_access_key: SecretStr = Field(alias="S3_ACCESS_KEY")
     s3_secret_key: SecretStr = Field(alias="S3_SECRET_KEY")
     s3_bucket_documents: str = Field(default="azinco-documents", alias="S3_BUCKET_DOCUMENTS")
+    # The address a BROWSER uses to reach object storage. Signed upload and download links are
+    # signed for this host (the signature covers it). Unset = same as S3_ENDPOINT (tests inside
+    # Docker). Locally the API reaches storage at http://storage:9000, the browser at
+    # http://localhost:9000.
+    s3_public_endpoint: str | None = Field(default=None, alias="S3_PUBLIC_ENDPOINT")
+    # Server-side encryption for stored documents (FR-DOC-05, BS §12): "AES256" or "aws:kms".
+    # Unset locally: the [MOCK] MinIO has no key service. Required outside local and CI.
+    s3_sse: str | None = Field(default=None, alias="S3_SSE", pattern="^(AES256|aws:kms)$")
+    s3_sse_kms_key_id: str | None = Field(default=None, alias="S3_SSE_KMS_KEY_ID")
+
+    # ---- document upload and virus scan (Step 1.2, ADR-0019). Limits are [Recommended] defaults.
+    clamav_host: str = Field(default="clamav", alias="AZINCO_CLAMAV_HOST")
+    clamav_port: int = Field(default=3310, alias="AZINCO_CLAMAV_PORT", ge=1, le=65535)
+    clamav_timeout_seconds: float = Field(
+        default=60.0, alias="AZINCO_CLAMAV_TIMEOUT_SECONDS", gt=0, le=600
+    )
+    # ClamAV's own stream limit (StreamMaxLength) must be larger than this.
+    upload_max_bytes: int = Field(
+        default=20 * 1024 * 1024, alias="AZINCO_UPLOAD_MAX_BYTES", ge=1024, le=100 * 1024 * 1024
+    )
+    upload_url_ttl_seconds: int = Field(
+        default=300, alias="AZINCO_UPLOAD_URL_TTL_SECONDS", ge=30, le=3600
+    )
+    download_url_ttl_seconds: int = Field(
+        default=60, alias="AZINCO_DOWNLOAD_URL_TTL_SECONDS", ge=5, le=900
+    )
 
     # ---- authentication (Step 0.7, ADR-0006 option a)
     session_idle_minutes: int = Field(default=60, alias="AZINCO_SESSION_TTL_MINUTES", ge=5, le=720)
@@ -92,6 +118,12 @@ class Settings(BaseSettings):
     readiness_timeout_seconds: float = Field(
         default=5.0, alias="AZINCO_READINESS_TIMEOUT_SECONDS", gt=0, le=30
     )
+
+    @field_validator("s3_public_endpoint", "s3_sse", "s3_sse_kms_key_id", mode="before")
+    @classmethod
+    def _blank_is_unset(cls, value: object) -> object:
+        # Compose passes `${S3_SSE:-}` as an empty string when .env does not set it.
+        return None if isinstance(value, str) and not value.strip() else value
 
     @field_validator("log_level")
     @classmethod
@@ -136,6 +168,8 @@ class Settings(BaseSettings):
             raise ValueError(
                 f"AZINCO_MAIL_MODE=capture is a test-only [MOCK] mode, not for {self.env}"
             )
+        if self.s3_sse is None:
+            raise ValueError(f"S3_SSE (encryption at rest) is required in {self.env}")
         secrets = {
             "AZINCO_MFA_ENCRYPTION_KEY": self.mfa_encryption_key,
             "AZINCO_DB_APP_PASSWORD": self.db_app_password,

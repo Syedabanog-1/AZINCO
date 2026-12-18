@@ -21,6 +21,8 @@ Template: `0000-template.md`. Number ADRs sequentially; never edit an Accepted A
 | [0016](0016-ledger-service-internal-api.md) | Ledger Service: separate internal deployable, scoped service tokens | **Accepted** (Step 0.9b) |
 | [0014](0014-local-object-storage-image.md) | Local object storage image (Chainguard MinIO, swappable via `S3_IMAGE`) | **Accepted** (Step 0.2) |
 | [0017](0017-chart-of-accounts-template.md) | Chart-of-accounts template — AZINCO master chart, 5-digit codes, `clearing` class (DEC-15) | **Accepted** (2026-12-01); template `provisional` |
+| [0018](0018-review-approve-and-post.md) | Reviewer of Record review, approve-and-post, reject, periods, licences | **Accepted** (2026-12-18) |
+| [0019](0019-document-upload-and-scan.md) | Document upload, virus scan, storage and download (signed POST form, scan a server-only copy, fail-closed) | **Accepted** (Step 1.2, 2026-12-18) |
 
 Founder decisions log (Founder: **Aun Ali Zaidi, FCMA**; communicated by the Technical Lead, confirmed by the Founder through Pack 1):
 

@@ -13,12 +13,14 @@ from decimal import Decimal
 
 from sqlalchemy import (
     CHAR,
+    BigInteger,
     Boolean,
     CheckConstraint,
     Date,
     DateTime,
     Enum,
     ForeignKey,
+    ForeignKeyConstraint,
     Index,
     Integer,
     MetaData,
@@ -584,3 +586,62 @@ class JournalRevision(Base):
         ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
     )
     created_at: Mapped[datetime] = _created_at()
+
+
+class Document(Base):
+    """A client document: upload, virus scan, duplicate link (Step 1.2, migration 0013).
+
+    Keys are tenant-scoped (`t/{tenant_id}/...`, CHECK). A document in a final status (`clean`,
+    `quarantined`, `rejected`) never changes again (trigger). The app role cannot delete.
+    """
+
+    __tablename__ = "documents"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "id", name="uq_documents_tenant_id_id"),
+        ForeignKeyConstraint(
+            ["tenant_id", "duplicate_of"],
+            ["documents.tenant_id", "documents.id"],
+            name="fk_documents_duplicate_same_tenant",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint(
+            "purpose IN ('general', 'kyc', 'opening_balances', 'bookkeeping')", name="purpose"
+        ),
+        CheckConstraint(
+            "status IN ('pending_upload', 'scan_failed', 'clean', 'quarantined', 'rejected')",
+            name="status",
+        ),
+        CheckConstraint("upload_key = 't/' || tenant_id || '/incoming/' || id", name="upload_key"),
+        CheckConstraint(
+            "object_key = 't/' || tenant_id || '/documents/' || id", name="object_key_scoped"
+        ),
+        Index("ix_documents_tenant_created", "tenant_id", "created_at"),
+        Index("ix_documents_tenant_sha256", "tenant_id", "sha256"),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    tenant_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("tenants.id", ondelete="RESTRICT"), nullable=False
+    )
+    purpose: Mapped[str] = mapped_column(Text, nullable=False, server_default="general")
+    file_name: Mapped[str] = mapped_column(Text, nullable=False)
+    content_type: Mapped[str] = mapped_column(Text, nullable=False)
+    size_bytes: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    declared_sha256: Mapped[str] = mapped_column(CHAR(64), nullable=False)
+    sha256: Mapped[str | None] = mapped_column(CHAR(64))
+    upload_key: Mapped[str] = mapped_column(Text, nullable=False)
+    object_key: Mapped[str] = mapped_column(Text, nullable=False)
+    object_version: Mapped[str | None] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default="pending_upload")
+    reject_reason: Mapped[str | None] = mapped_column(Text)
+    scan_engine: Mapped[str | None] = mapped_column(Text)
+    scan_signature: Mapped[str | None] = mapped_column(Text)
+    scan_detail: Mapped[str | None] = mapped_column(Text)
+    scanned_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    duplicate_of: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    uploaded_by: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
+    )
+    created_at: Mapped[datetime] = _created_at()
+    upload_expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

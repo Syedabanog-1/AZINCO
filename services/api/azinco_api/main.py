@@ -20,6 +20,7 @@ from azinco_api.core.errors import register_exception_handlers
 from azinco_api.core.logging import configure_logging, get_logger
 from azinco_api.core.middleware import RequestContextMiddleware
 from azinco_api.db.session import create_engine, create_session_factory
+from azinco_api.documents.router import router as documents_router
 from azinco_api.health.checks import ReadinessCheck, close_checks, default_checks, warm_up
 from azinco_api.health.router import router as health_router
 from azinco_api.ledger.client import HttpLedgerClient, LedgerClient
@@ -81,6 +82,7 @@ def create_app(
     app.include_router(review_router)
     app.include_router(licences_router)
     app.include_router(client_questions_router)
+    app.include_router(documents_router)
 
     get_logger("azinco.api").info(
         "api.configured", environment=settings.env.value, docs=settings.docs_enabled

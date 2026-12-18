@@ -39,6 +39,7 @@ def make_settings(**overrides: object) -> Settings:
         "s3_secret_key": SecretStr("test-secret-key"),
         "readiness_timeout_seconds": 0.5,
         "mfa_encryption_key": SecretStr(TEST_FERNET_KEY),
+        "s3_sse": "AES256",
     }
     values.update(overrides)
     return Settings.model_validate(values)
