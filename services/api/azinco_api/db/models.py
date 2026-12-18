@@ -515,3 +515,72 @@ class ReviewerLicence(Base):
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     decision_note: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = _created_at()
+
+
+class ReviewQuery(Base):
+    """A reviewer's question to the client or an escalation about one journal (migration 0012).
+
+    While any query on a journal is open, the API refuses to approve it. Written text never changes.
+    """
+
+    __tablename__ = "review_queries"
+    __table_args__ = (
+        CheckConstraint("kind IN ('client_question', 'escalation')", name="kind_check"),
+        CheckConstraint("status IN ('open', 'answered', 'resolved')", name="status_check"),
+        CheckConstraint("length(btrim(message)) BETWEEN 3 AND 2000", name="message_check"),
+        CheckConstraint("response IS NULL OR length(btrim(response)) > 0", name="response_check"),
+        CheckConstraint(
+            "status = 'open' OR (response IS NOT NULL AND responded_by IS NOT NULL "
+            "AND responded_at IS NOT NULL)",
+            name="review_queries_response_recorded",
+        ),
+        CheckConstraint(
+            "kind <> 'escalation' OR responded_by IS NULL OR responded_by <> raised_by",
+            name="review_queries_escalation_other_person",
+        ),
+        Index("ix_review_queries_journal", "tenant_id", "journal_id"),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    tenant_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("tenants.id", ondelete="RESTRICT"), nullable=False
+    )
+    journal_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    kind: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default="open")
+    message: Mapped[str] = mapped_column(Text, nullable=False)
+    raised_by: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
+    )
+    raised_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    response: Mapped[str | None] = mapped_column(Text)
+    responded_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT")
+    )
+    responded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class JournalRevision(Base):
+    """A reviewer's edit of a draft: the new draft replaces the old one (migration 0012)."""
+
+    __tablename__ = "journal_revisions"
+    __table_args__ = (
+        CheckConstraint("length(btrim(reason)) BETWEEN 3 AND 500", name="reason_check"),
+        CheckConstraint("journal_id <> replaces_journal_id", name="journal_revisions_distinct"),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    tenant_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("tenants.id", ondelete="RESTRICT"), nullable=False
+    )
+    journal_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False, unique=True)
+    replaces_journal_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), nullable=False, unique=True
+    )
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    edited_by: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
+    )
+    created_at: Mapped[datetime] = _created_at()

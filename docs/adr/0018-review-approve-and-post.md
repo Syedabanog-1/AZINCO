@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Accepted (implemented 2026-12-18; Phase 1 Steps 1.7 and 1.11, licence check added the same day) |
+| Status | Accepted (implemented 2026-12-18; Phase 1 Steps 1.7 and 1.11: licence check, edit, ask client and escalate added the same day) |
 | Date | 2026-12-18 |
 | Base Standard | §7 (Reviewer of Record dashboard), §8.7 (sign-off by a qualified human; never an agent), §8.8 (first release: every item goes to the Reviewer), §6.4 (every entry links to its evidence) |
 | Related | ADR-0015 (ledger invariants in the database), ADR-0016 (Ledger Service), ADR-0017 (chart of accounts, opening balances) |
@@ -71,9 +71,36 @@ Clients (`client_owner`) can read their journals but cannot approve, reject or o
 double-submit CSRF check as the auth routes (`csrf_protect`); before this change only logout and
 MFA routes did. Tests prove a state change without the header is refused (`403 csrf_failed`).
 
+## Edit, ask client, escalate (migration 0012, 2026-12-18)
+
+[Source] BS §7.5 / HITL-03: approve, edit, reject, ask client, escalate. HITL-04: an edit before
+posting replaces the draft. FR-REV-06: every human correction is stored.
+
+| Endpoint | Permission | Behaviour |
+|---|---|---|
+| `POST /review/journals/{id}/edit` | `review:decide` | Corrected lines (`account_code`, `debit` or `credit` as exact decimal strings, `memo`, optional `from_line`). Checked in code (one side per line, known active account, existing `from_line`, debits = credits), every problem listed. A new draft is created with the same source and date; the old draft is discarded with the reason; `app.journal_revisions` links them; open queries and the opening-balance upload follow the new draft. A line taken from the old draft keeps its evidence; a new line is `manual_with_approval` and is covered by the approval that posts the journal. If the old draft cannot be discarded, the new one is withdrawn |
+| `POST /review/journals/{id}/ask-client` | `review:decide` | Question to the client (`app.review_queries`, kind `client_question`) |
+| `POST /review/journals/{id}/escalate` | `review:decide` | Escalation to another reviewer (kind `escalation`) |
+| `GET /review/queries?status=open` | `journal:read` | Queries by status |
+| `POST /review/queries/{id}/resolve` | `review:decide` | Close with a response. An escalation is resolved only by a different reviewer (API and database CHECK). A client's answer is kept and the reviewer's note added |
+| `GET /api/v1/tenants/{id}/questions` | `tenant:read` | The client sees only questions addressed to it, never escalations |
+| `POST /api/v1/tenants/{id}/questions/{q}/answer` | `tenant:manage` | Answered once; an answer approves nothing |
+
+Approve-and-post is refused (`409 open_queries`) while any question or escalation on the journal
+is `open`. An answered client question no longer blocks; the reviewer decides. The text a person
+wrote is never changed (column-level grants); queries and revisions are under tenant RLS.
+
+The web proxy allowlist does not yet expose the question routes; they are added with the client
+dashboard UI.
+
 ## Verification
 
-`services/api/tests/test_review_api.py` runs the real Ledger Service in-process against PostgreSQL
+`services/api/tests/test_review_actions.py` (edit: invalid edits listed and refused, revision
+created and linked, evidence kept or `manual_with_approval`, client view follows, old draft not
+editable, revision approved and posted, posted journal not editable; ask client and escalation block
+approval, follow an edit, client sees and answers only its question once, author cannot resolve own
+escalation, another reviewer can, answered question closed with both texts kept, approval passes
+the query gate). `services/api/tests/test_review_api.py` runs the real Ledger Service in-process against PostgreSQL
 16: queue and detail with evidence; approve refused without a period; period created; approved and
 posted (journal number 1) with the reviewer's name and role snapshotted; second approval refused;
 client re-upload refused once posted; reject discards with reason and allows a corrected upload;

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from collections.abc import Callable, Iterator, Sequence
+from typing import TYPE_CHECKING
 
 import pytest
 from fastapi import FastAPI
@@ -14,6 +15,9 @@ from pydantic import SecretStr
 from azinco_api.core.config import Environment, Settings
 from azinco_api.health.checks import ReadinessCheck
 from azinco_api.main import create_app
+
+if TYPE_CHECKING:
+    from tests.review_support import World
 
 # Read-only CI containers: no Hypothesis example database (same profile as packages/py-common).
 hypothesis_settings.register_profile("ci", database=None, deadline=None)
@@ -80,3 +84,11 @@ def app_factory(settings: Settings) -> AppFactory:
 def client(app_factory: AppFactory) -> Iterator[TestClient]:
     with TestClient(app_factory(), raise_server_exceptions=False) as c:
         yield c
+
+
+@pytest.fixture
+def world() -> Iterator[World]:
+    """Client, reviewer and licence officer browsers with the real Ledger Service in-process."""
+    from tests.review_support import make_world
+
+    yield from make_world()
