@@ -8,17 +8,21 @@ from __future__ import annotations
 
 import enum
 import uuid
-from datetime import datetime
+from datetime import date, datetime
+from decimal import Decimal
 
 from sqlalchemy import (
     CHAR,
     Boolean,
     CheckConstraint,
+    Date,
     DateTime,
     Enum,
     ForeignKey,
     Index,
+    Integer,
     MetaData,
+    Numeric,
     String,
     Text,
     UniqueConstraint,
@@ -401,6 +405,51 @@ class ClientCoaMapping(Base):
     client_account_name: Mapped[str] = mapped_column(Text, nullable=False)
     master_gl_code: Mapped[str] = mapped_column(Text, nullable=False)
     template_version: Mapped[str] = mapped_column(Text, nullable=False, server_default="v1")
+    created_by: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
+    )
+    created_at: Mapped[datetime] = _created_at()
+
+
+class OpeningBalanceUpload(Base):
+    """A client's opening trial balance as received, and the draft journal built from it.
+
+    Evidence for every opening journal line (`document_id`). Migration 0010: the app role may only
+    update `status` and `journal_id`, and may not delete.
+    """
+
+    __tablename__ = "opening_balance_uploads"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('pending', 'draft_created', 'superseded', 'ledger_failed')",
+            name="status_known",
+        ),
+        CheckConstraint("content_sha256 ~ '^[0-9a-f]{64}$'", name="sha256_hex"),
+        CheckConstraint("total_debit = total_credit", name="totals_balance"),
+        CheckConstraint("currency ~ '^[A-Z]{3}$'", name="currency_iso4217"),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    tenant_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("tenants.id", ondelete="RESTRICT"), nullable=False, index=True
+    )
+    entity_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("entities.id", ondelete="RESTRICT"), nullable=False
+    )
+    opening_date: Mapped[date] = mapped_column(Date, nullable=False)
+    file_name: Mapped[str] = mapped_column(Text, nullable=False)
+    content_sha256: Mapped[str] = mapped_column(CHAR(64), nullable=False)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    line_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    total_debit: Mapped[Decimal] = mapped_column(Numeric(20, 4), nullable=False)
+    total_credit: Mapped[Decimal] = mapped_column(Numeric(20, 4), nullable=False)
+    currency: Mapped[str] = mapped_column(CHAR(3), nullable=False)
+    template_version: Mapped[str] = mapped_column(Text, nullable=False)
+    warnings: Mapped[list[str]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'[]'::jsonb")
+    )
+    journal_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default="pending")
     created_by: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
     )

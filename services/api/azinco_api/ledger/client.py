@@ -46,6 +46,14 @@ class LedgerClient(Protocol):
         accounts: Sequence[dict[str, object]],
     ) -> AccountSyncResult: ...
 
+    async def create_draft(
+        self, *, tenant_id: uuid.UUID, actor_id: uuid.UUID, draft: dict[str, object]
+    ) -> dict[str, Any]: ...
+
+    async def discard_journal(
+        self, *, tenant_id: uuid.UUID, actor_id: uuid.UUID, journal_id: uuid.UUID, reason: str
+    ) -> dict[str, Any]: ...
+
 
 class HttpLedgerClient:
     """Calls `POST /internal/ledger/accounts/sync` with the API service token."""
@@ -68,6 +76,19 @@ class HttpLedgerClient:
             created=tuple(str(c) for c in data["created"]),
             existing=tuple(str(c) for c in data["existing"]),
         )
+
+    async def create_draft(
+        self, *, tenant_id: uuid.UUID, actor_id: uuid.UUID, draft: dict[str, object]
+    ) -> dict[str, Any]:
+        """`POST /internal/ledger/drafts`: a draft journal; it is never posted by this call."""
+        return await self._post("/internal/ledger/drafts", tenant_id, actor_id, dict(draft))
+
+    async def discard_journal(
+        self, *, tenant_id: uuid.UUID, actor_id: uuid.UUID, journal_id: uuid.UUID, reason: str
+    ) -> dict[str, Any]:
+        """`POST /internal/ledger/discard`: the draft becomes `discarded` (kept for audit)."""
+        body = {"journal_id": str(journal_id), "reason": reason}
+        return await self._post("/internal/ledger/discard", tenant_id, actor_id, body)
 
     async def _post(
         self, path: str, tenant_id: uuid.UUID, actor_id: uuid.UUID, body: dict[str, Any]

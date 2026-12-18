@@ -5,7 +5,7 @@ from __future__ import annotations
 import hmac
 import uuid
 from collections.abc import Awaitable, Callable
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import Depends, HTTPException, Request
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -23,9 +23,16 @@ SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 class ProblemHTTPException(HTTPException):
     """HTTPException carrying a machine-readable `code` for the client (RFC 9457 extension)."""
 
-    def __init__(self, status_code: int, detail: str, code: str) -> None:
+    def __init__(
+        self,
+        status_code: int,
+        detail: str,
+        code: str,
+        errors: list[dict[str, Any]] | None = None,
+    ) -> None:
         super().__init__(status_code=status_code, detail=detail)
         self.code = code
+        self.errors = errors  # optional per-item problems (RFC 9457 `errors` member)
 
 
 def get_settings_dep(request: Request) -> Settings:

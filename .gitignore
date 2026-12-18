@@ -71,3 +71,4 @@ logs/
 /db-version.txt
 /db-check.sql
 /db-check.txt
+/ledger-test-output.txt

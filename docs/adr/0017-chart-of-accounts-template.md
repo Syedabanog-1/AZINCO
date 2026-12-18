@@ -246,3 +246,24 @@ API suite 178 passed; Ledger suite 80 passed with the PostgreSQL integration tes
   a card sale drafted to `22205` and posted with reviewer approval.
 * Migration 0007 upgrade and downgrade run on PostgreSQL 16; downgrade refused while a clearing
   account exists. Full API and Ledger test suites pass.
+
+## Implementation note: opening balances (2026-12-18)
+
+* The trial-balance rules (`parse_trial_balance_csv`, `build_opening_plan`) live in
+  `azinco_common.opening_balances`, shared by the API and the Ledger Service, so both apply the
+  same checks. `azinco_ledger.opening_balances` is a thin wrapper that turns the plan into a
+  ledger `DraftIn`.
+* `POST /api/v1/onboarding/opening-balances` (CSV: Client GL code, Client account name, Debit,
+  Credit) maps each line through the stored client mapping to the entity's ledger accounts and
+  refuses the file, listing every problem in `errors`, when an amount is invalid, a line has both
+  sides, an account is unmapped or missing, or debits and credits differ. A difference is never
+  posted to suspense. Reviewer warnings are returned for profit-or-loss balances, clearing
+  balances and balances on the opposite side.
+* The upload is stored as received (text and SHA-256) in `app.opening_balance_uploads`
+  (migration 0010) and is the `document_id` of every opening journal line. The app role may change
+  only `status` and `journal_id` and may not delete rows.
+* The Ledger Service then creates a **draft** journal (`source = opening`). Posting needs the
+  Reviewer of Record's approval (BS §8.7). A newer upload discards the earlier draft; after an
+  opening journal is posted, uploads are refused and corrections go through reversal.
+* `GET /api/v1/onboarding/opening-balances` returns the latest upload, its checks, and the
+  journal's status and lines.

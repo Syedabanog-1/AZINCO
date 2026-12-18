@@ -16,8 +16,9 @@ from azinco_ledger.coa import (
     account_payloads,
     load_template,
 )
+from tests.paths import RULE_PACKS
 
-MASTER = Path(__file__).resolve().parents[3] / "rule-packs" / "coa" / "master" / "v1"
+MASTER = RULE_PACKS / "coa" / "master" / "v1"
 
 
 def test_master_template_loads_and_matches_the_source_workbook() -> None:

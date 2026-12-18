@@ -10,7 +10,7 @@ from __future__ import annotations
 import asyncio
 import os
 import uuid
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator
 from typing import Any
 
 import httpx
@@ -20,7 +20,6 @@ from pydantic import SecretStr
 
 from azinco_api.core.config import Settings
 from azinco_api.ledger.client import (
-    AccountSyncResult,
     HttpLedgerClient,
     LedgerClient,
     LedgerRejectedError,
@@ -29,39 +28,12 @@ from azinco_api.ledger.client import (
 from azinco_api.main import create_app
 from tests.conftest import TEST_FERNET_KEY
 from tests.db_helpers import DB_INTEGRATION
+from tests.ledger_fakes import FakeLedger
 from tests.test_onboarding import _csrf, _email, _register_and_login
 
 pytestmark = [pytest.mark.integration, DB_INTEGRATION]
 
 LEDGER_TOKEN = "test-api-token-" + "a" * 32  # [MOCK] test-only service token
-
-
-class FakeLedger:
-    """[MOCK] Ledger Service: remembers accounts per entity, like the real `accounts/sync`."""
-
-    def __init__(self) -> None:
-        self.books: dict[uuid.UUID, dict[str, str]] = {}
-        self.calls: list[tuple[uuid.UUID, uuid.UUID, uuid.UUID, int]] = []
-        self.fail_next: Exception | None = None
-
-    async def sync_accounts(
-        self,
-        *,
-        tenant_id: uuid.UUID,
-        actor_id: uuid.UUID,
-        entity_id: uuid.UUID,
-        accounts: Sequence[dict[str, object]],
-    ) -> AccountSyncResult:
-        self.calls.append((tenant_id, actor_id, entity_id, len(accounts)))
-        if self.fail_next is not None:
-            exc, self.fail_next = self.fail_next, None
-            raise exc
-        book = self.books.setdefault(entity_id, {})
-        existing = sorted(str(a["code"]) for a in accounts if a["code"] in book)
-        created = [str(a["code"]) for a in accounts if a["code"] not in book]
-        for a in accounts:
-            book.setdefault(str(a["code"]), str(a["account_class"]))
-        return AccountSyncResult(created=tuple(created), existing=tuple(existing))
 
 
 def _settings() -> Settings:

@@ -20,8 +20,9 @@ from azinco_ledger.opening_balances import (
     read_client_mapping,
     read_trial_balance,
 )
+from tests.paths import RULE_PACKS
 
-MASTER = Path(__file__).resolve().parents[3] / "rule-packs" / "coa" / "master"
+MASTER = RULE_PACKS / "coa" / "master"
 V1 = load_template(MASTER / "v1")
 ENTITY, DOC = uuid.uuid4(), uuid.uuid4()
 CODES = ("11003", "12001", "21001", "31001", "31009", "41001", "22206", "11001")

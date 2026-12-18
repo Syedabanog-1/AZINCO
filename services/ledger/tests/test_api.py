@@ -25,6 +25,7 @@ from pydantic import SecretStr
 from azinco_ledger.api import create_app
 from azinco_ledger.config import LedgerSettings
 from azinco_ledger.domain import base_amount
+from tests.paths import RULE_PACKS
 
 API_TOKEN = "test-api-token-" + "a" * 32  # [MOCK] test-only service tokens
 WORKER_TOKEN = "test-worker-token-" + "b" * 32
@@ -49,12 +50,13 @@ def _dsn(user: str, password: str) -> dict[str, Any]:
 
 
 async def _superuser() -> asyncpg.Connection:
-    return await asyncpg.connect(
+    conn: asyncpg.Connection = await asyncpg.connect(
         **_dsn(
             os.environ["POSTGRES_SUPERUSER"],
             os.environ.get("POSTGRES_SUPERUSER_PASSWORD", "unused"),
         )
     )
+    return conn
 
 
 @dataclass(frozen=True)
@@ -431,11 +433,10 @@ def test_property_code_and_database_round_identically(amount: Decimal, rate: Dec
 # ------------------------------------------------------------------ chart-of-accounts template
 def test_master_template_accounts_are_created_and_clearing_posts(client: TestClient) -> None:
     """Core accounts plus chosen clearing codes from the provided template (ADR-0017)."""
-    from pathlib import Path
 
     from azinco_ledger.coa import account_payloads, load_template
 
-    master = Path(__file__).resolve().parents[3] / "rule-packs" / "coa" / "master" / "v1"
+    master = RULE_PACKS / "coa" / "master" / "v1"
     template = load_template(master)
     w = asyncio.run(_make_world())
     led = Ledger(client, w)
@@ -481,11 +482,10 @@ def test_master_template_accounts_are_created_and_clearing_posts(client: TestCli
 
 def test_account_sync_is_atomic_idempotent_and_scoped(client: TestClient) -> None:
     """`/accounts/sync` creates a whole chart in one transaction (onboarding, ADR-0017)."""
-    from pathlib import Path
 
     from azinco_ledger.coa import account_payloads, load_template
 
-    master = Path(__file__).resolve().parents[3] / "rule-packs" / "coa" / "master" / "v1"
+    master = RULE_PACKS / "coa" / "master" / "v1"
     selected = load_template(master).select(include=["31001"])
     w = asyncio.run(_make_world())
     led = Ledger(client, w)

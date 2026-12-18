@@ -27,6 +27,9 @@ CMD ["uvicorn", "azinco_ledger.api:create_app", "--factory", "--host", "0.0.0.0"
 FROM base AS dev
 RUN --mount=type=cache,target=/root/.cache/pip pip install /src/py-common ".[dev]"
 COPY services/ledger/tests ./tests
+# Chart-of-accounts templates read by the CoA and opening-balance tests.
+COPY rule-packs ./rule-packs
+ENV AZINCO_RULE_PACKS_DIR=/app/rule-packs
 USER azinco
 ENV MYPY_CACHE_DIR=/tmp/.mypy_cache
 CMD ["sh", "-c", "pytest -p no:cacheprovider tests && mypy && ruff check --no-cache . && echo LEDGER-TESTS-OK"]
