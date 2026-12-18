@@ -71,6 +71,32 @@ class FakeLedger:
         journal["reason"] = reason
         return {"id": str(journal_id), "status": "discarded"}
 
+    async def post_journal(
+        self,
+        *,
+        tenant_id: uuid.UUID,
+        actor_id: uuid.UUID,
+        journal_id: uuid.UUID,
+        approval_id: uuid.UUID,
+    ) -> dict[str, Any]:
+        self._maybe_fail()
+        journal = self.journals[journal_id]
+        journal["status"] = "posted"
+        journal["approval_id"] = approval_id
+        return {"id": str(journal_id), "status": "posted", "journal_no": 1}
+
+    async def create_period(
+        self,
+        *,
+        tenant_id: uuid.UUID,
+        actor_id: uuid.UUID,
+        entity_id: uuid.UUID,
+        start_date: str,
+        end_date: str,
+    ) -> dict[str, Any]:
+        self._maybe_fail()
+        return {"id": str(uuid.uuid4())}
+
 
 async def _write_accounts(
     tenant_id: uuid.UUID,

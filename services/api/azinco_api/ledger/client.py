@@ -54,6 +54,25 @@ class LedgerClient(Protocol):
         self, *, tenant_id: uuid.UUID, actor_id: uuid.UUID, journal_id: uuid.UUID, reason: str
     ) -> dict[str, Any]: ...
 
+    async def post_journal(
+        self,
+        *,
+        tenant_id: uuid.UUID,
+        actor_id: uuid.UUID,
+        journal_id: uuid.UUID,
+        approval_id: uuid.UUID,
+    ) -> dict[str, Any]: ...
+
+    async def create_period(
+        self,
+        *,
+        tenant_id: uuid.UUID,
+        actor_id: uuid.UUID,
+        entity_id: uuid.UUID,
+        start_date: str,
+        end_date: str,
+    ) -> dict[str, Any]: ...
+
 
 class HttpLedgerClient:
     """Calls `POST /internal/ledger/accounts/sync` with the API service token."""
@@ -89,6 +108,31 @@ class HttpLedgerClient:
         """`POST /internal/ledger/discard`: the draft becomes `discarded` (kept for audit)."""
         body = {"journal_id": str(journal_id), "reason": reason}
         return await self._post("/internal/ledger/discard", tenant_id, actor_id, body)
+
+    async def post_journal(
+        self,
+        *,
+        tenant_id: uuid.UUID,
+        actor_id: uuid.UUID,
+        journal_id: uuid.UUID,
+        approval_id: uuid.UUID,
+    ) -> dict[str, Any]:
+        """`POST /internal/ledger/post`: posts a draft with a reviewer's unused approval."""
+        body = {"journal_id": str(journal_id), "approval_id": str(approval_id)}
+        return await self._post("/internal/ledger/post", tenant_id, actor_id, body)
+
+    async def create_period(
+        self,
+        *,
+        tenant_id: uuid.UUID,
+        actor_id: uuid.UUID,
+        entity_id: uuid.UUID,
+        start_date: str,
+        end_date: str,
+    ) -> dict[str, Any]:
+        """`POST /internal/ledger/periods`: an open accounting period (no overlaps)."""
+        body = {"entity_id": str(entity_id), "start_date": start_date, "end_date": end_date}
+        return await self._post("/internal/ledger/periods", tenant_id, actor_id, body)
 
     async def _post(
         self, path: str, tenant_id: uuid.UUID, actor_id: uuid.UUID, body: dict[str, Any]
