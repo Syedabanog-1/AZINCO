@@ -32,6 +32,9 @@ x-api-env: &api-env
   S3_SECRET_KEY: ${S3_SECRET_KEY}
   S3_BUCKET_DOCUMENTS: ${S3_BUCKET_DOCUMENTS:-azinco-documents}
   AZINCO_MFA_ENCRYPTION_KEY: ${AZINCO_MFA_ENCRYPTION_KEY}
+  # Ledger Service (internal network only); entity set-up creates the client's accounts there.
+  AZINCO_LEDGER_URL: http://ledger:8100
+  AZINCO_LEDGER_API_TOKEN: ${AZINCO_LEDGER_API_TOKEN}
   AZINCO_SESSION_TTL_MINUTES: ${AZINCO_SESSION_TTL_MINUTES:-60}
   AZINCO_SESSION_ABSOLUTE_HOURS: ${AZINCO_SESSION_ABSOLUTE_HOURS:-12}
   AZINCO_LOGIN_MAX_FAILURES: ${AZINCO_LOGIN_MAX_FAILURES:-5}
@@ -211,6 +214,8 @@ services:
     depends_on:
       <<: *api-depends
       mailpit:
+        condition: service_healthy
+      ledger:
         condition: service_healthy
     environment: *api-env
     ports:

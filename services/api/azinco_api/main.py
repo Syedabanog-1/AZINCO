@@ -22,6 +22,7 @@ from azinco_api.core.middleware import RequestContextMiddleware
 from azinco_api.db.session import create_engine, create_session_factory
 from azinco_api.health.checks import ReadinessCheck, close_checks, default_checks, warm_up
 from azinco_api.health.router import router as health_router
+from azinco_api.ledger.client import HttpLedgerClient, LedgerClient
 from azinco_api.onboarding.router import router as onboarding_router
 
 
@@ -29,6 +30,7 @@ def create_app(
     settings: Settings | None = None,
     readiness_checks: Sequence[ReadinessCheck] | None = None,
     engine: AsyncEngine | None = None,
+    ledger_client: LedgerClient | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level)
@@ -60,6 +62,7 @@ def create_app(
     app.state.settings = settings
     app.state.db_engine = db_engine
     app.state.session_factory = create_session_factory(db_engine)
+    app.state.ledger_client = ledger_client or HttpLedgerClient(settings)
     app.state.readiness_checks = (
         list(readiness_checks) if readiness_checks is not None else default_checks(settings)
     )

@@ -81,6 +81,14 @@ class Settings(BaseSettings):
     smtp_port: int = Field(default=1025, alias="SMTP_PORT")
     mail_from: str = Field(default="AZINCO <no-reply@azinco.local>", alias="AZINCO_MAIL_FROM")
 
+    # Ledger Service (internal, ADR-0016). The API token is needed only by routes that write to
+    # the ledger (entity set-up); without it those routes answer 503 and nothing else changes.
+    ledger_url: str = Field(default="http://ledger:8100", alias="AZINCO_LEDGER_URL")
+    ledger_api_token: SecretStr | None = Field(default=None, alias="AZINCO_LEDGER_API_TOKEN")
+    ledger_timeout_seconds: float = Field(
+        default=15.0, alias="AZINCO_LEDGER_TIMEOUT_SECONDS", gt=0, le=120
+    )
+
     readiness_timeout_seconds: float = Field(
         default=5.0, alias="AZINCO_READINESS_TIMEOUT_SECONDS", gt=0, le=30
     )
@@ -135,6 +143,8 @@ class Settings(BaseSettings):
             "S3_ACCESS_KEY": self.s3_access_key,
             "S3_SECRET_KEY": self.s3_secret_key,
         }
+        if self.ledger_api_token is not None:
+            secrets["AZINCO_LEDGER_API_TOKEN"] = self.ledger_api_token
         bad = [name for name, s in secrets.items() if _PLACEHOLDER_PREFIX in s.get_secret_value()]
         if bad:
             raise ValueError(f"placeholder secrets not allowed in {self.env}: {', '.join(bad)}")

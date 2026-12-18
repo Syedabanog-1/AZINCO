@@ -22,6 +22,11 @@ from azinco_api.auth.deps import (
 from azinco_api.auth.rbac import Permission, tenant_permissions
 from azinco_api.auth.service import Principal
 from azinco_api.db.tenancy import tenant_session
+from azinco_api.ledger.client import (
+    LedgerClient,
+    LedgerRejectedError,
+    LedgerUnavailableError,
+)
 from azinco_api.onboarding.coa import (
     CoaOnboardingError,
     load_master_template,
@@ -34,6 +39,7 @@ from azinco_api.onboarding.engagement import (
     calculate_agreement_hash,
     generate_engagement_letter,
 )
+from azinco_common.coa import CoaTemplateError
 
 router = APIRouter(prefix="/api/v1/onboarding", tags=["onboarding"])
 
@@ -76,6 +82,19 @@ class SelectCoaRequest(BaseModel):
     )
 
 
+class EntitySetupRequest(BaseModel):
+    """The client's legal entity. Omitted fields come from the organisation record."""
+
+    tenant_id: uuid.UUID
+    legal_name: str | None = Field(default=None, min_length=2, max_length=200)
+    jurisdiction: str | None = Field(default=None, pattern=r"^[A-Z]{2}$")
+    functional_currency: str | None = Field(default=None, pattern=r"^[A-Z]{3}$")
+
+
+class EntityAccountsRequest(BaseModel):
+    tenant_id: uuid.UUID
+
+
 class ClientMappingUploadRequest(BaseModel):
     tenant_id: uuid.UUID
     csv_content: str = Field(min_length=1, max_length=1_000_000)
@@ -89,6 +108,11 @@ def _require(principal: Principal, tenant_id: uuid.UUID, permission: Permission)
     """
     if permission not in tenant_permissions(principal.roles_in(tenant_id)):
         raise ProblemHTTPException(404, "Not found.", "not_found")
+
+
+def get_ledger_client(request: Request) -> LedgerClient:
+    client: LedgerClient = request.app.state.ledger_client
+    return client
 
 
 def _ip_hash(ip: str | None) -> str:
@@ -666,4 +690,254 @@ async def get_client_mapping(
             }
             for r in rows
         ],
+    }
+
+
+# ----------------------------------------------------------------------------- legal entity
+async def _selected_accounts(s: AsyncSession, tenant_id: uuid.UUID) -> list[dict[str, object]]:
+    """Ledger-account bodies for the tenant's stored chart selection (ADR-0017).
+
+    The stored codes are checked again against the template they came from, so a template that
+    has since failed validation or lost its approval is never applied to the books.
+    """
+    sel = (
+        (
+            await s.execute(
+                text(
+                    "SELECT template_version, selected_codes "
+                    "FROM app.tenant_coa_selections WHERE tenant_id = :tid"
+                ),
+                {"tid": tenant_id},
+            )
+        )
+        .mappings()
+        .first()
+    )
+    if sel is None:
+        raise ProblemHTTPException(
+            409, "Select the chart of accounts before setting up the entity.", "coa_required"
+        )
+    try:
+        template = load_master_template(str(sel["template_version"]))
+        accounts = template.select(core=False, include=[str(c) for c in sel["selected_codes"]])
+    except (CoaOnboardingError, CoaTemplateError) as exc:
+        raise ProblemHTTPException(422, str(exc), "invalid_coa_selection") from exc
+    # Accounts carry no currency of their own: they post in the entity's functional currency.
+    return [
+        {
+            "code": a.code,
+            "name": a.name,
+            "account_class": a.ledger_class,
+            "is_suspense": a.is_suspense,
+            "currency": None,
+        }
+        for a in accounts
+        if a.ledger_class is not None
+    ]
+
+
+async def _entity(s: AsyncSession, tenant_id: uuid.UUID) -> dict[str, Any] | None:
+    row = (
+        (
+            await s.execute(
+                text(
+                    "SELECT id, legal_name, jurisdiction, functional_currency, created_at "
+                    "FROM app.entities WHERE tenant_id = :tid ORDER BY created_at LIMIT 1"
+                ),
+                {"tid": tenant_id},
+            )
+        )
+        .mappings()
+        .first()
+    )
+    return dict(row) if row else None
+
+
+async def _sync_ledger_accounts(
+    ledger: LedgerClient,
+    principal: Principal,
+    tenant_id: uuid.UUID,
+    entity_id: uuid.UUID,
+    accounts: list[dict[str, object]],
+) -> dict[str, Any]:
+    try:
+        result = await ledger.sync_accounts(
+            tenant_id=tenant_id,
+            actor_id=principal.user_id,
+            entity_id=entity_id,
+            accounts=accounts,
+        )
+    except LedgerRejectedError as exc:
+        raise ProblemHTTPException(422, str(exc), exc.code) from exc
+    except LedgerUnavailableError as exc:
+        raise ProblemHTTPException(
+            503,
+            "The ledger service is not available, so the accounts were not created. The entity "
+            "is saved; retry with POST /api/v1/onboarding/entity/accounts.",
+            "ledger_unavailable",
+        ) from exc
+    return {
+        "created_count": len(result.created),
+        "existing_count": len(result.existing),
+        "created": list(result.created),
+    }
+
+
+def _entity_out(row: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "id": str(row["id"]),
+        "legal_name": row["legal_name"],
+        "jurisdiction": str(row["jurisdiction"]),
+        "functional_currency": str(row["functional_currency"]),
+        "created_at": row["created_at"].isoformat(),
+    }
+
+
+@router.post("/entity", status_code=201)
+async def set_up_entity(
+    payload: EntitySetupRequest,
+    principal: Annotated[Principal, Depends(require_principal)],
+    factory: Annotated[async_sessionmaker[AsyncSession], Depends(get_session_factory)],
+    ledger: Annotated[LedgerClient, Depends(get_ledger_client)],
+) -> dict[str, Any]:
+    """Create the client's legal entity and its ledger accounts from the chart selection.
+
+    Needs a signed engagement letter (BS §9.1) and a stored chart selection (Step 1.7). One entity
+    per organisation at onboarding. The entity is saved first; its accounts are then created by
+    the Ledger Service in one transaction (ADR-0016). If that step fails it can be repeated with
+    `POST /entity/accounts` without creating anything twice.
+    """
+    _require(principal, payload.tenant_id, Permission.TENANT_MANAGE)
+    async with tenant_session(factory, payload.tenant_id, principal.user_id) as s:
+        # Serialise set-up per organisation so two requests cannot create two entities.
+        await s.execute(
+            text("SELECT pg_advisory_xact_lock(hashtextextended(:k, 0))"),
+            {"k": f"entity-setup:{payload.tenant_id}"},
+        )
+        if await _entity(s, payload.tenant_id) is not None:
+            raise ProblemHTTPException(
+                409, "This organisation already has its entity.", "entity_exists"
+            )
+        tenant = (
+            (
+                await s.execute(
+                    text(
+                        "SELECT name, home_jurisdiction, base_currency "
+                        "FROM app.tenants WHERE id = :tid"
+                    ),
+                    {"tid": payload.tenant_id},
+                )
+            )
+            .mappings()
+            .first()
+        )
+        if tenant is None:
+            raise ProblemHTTPException(404, "Not found.", "not_found")
+        signed = (
+            await s.execute(
+                text("SELECT 1 FROM app.agreements WHERE tenant_id = :tid AND status = 'active'"),
+                {"tid": payload.tenant_id},
+            )
+        ).first()
+        if signed is None:
+            raise ProblemHTTPException(
+                409,
+                "Sign the engagement letter before setting up the entity.",
+                "agreement_required",
+            )
+        accounts = await _selected_accounts(s, payload.tenant_id)
+        legal_name = (payload.legal_name or str(tenant["name"])).strip()
+        jurisdiction = payload.jurisdiction or str(tenant["home_jurisdiction"])
+        currency = payload.functional_currency or str(tenant["base_currency"])
+        row = (
+            (
+                await s.execute(
+                    text(
+                        "INSERT INTO app.entities "
+                        "(tenant_id, legal_name, jurisdiction, functional_currency) "
+                        "VALUES (:tid, :name, :jur, :cur) "
+                        "RETURNING id, legal_name, jurisdiction, functional_currency, created_at"
+                    ),
+                    {
+                        "tid": payload.tenant_id,
+                        "name": legal_name,
+                        "jur": jurisdiction,
+                        "cur": currency,
+                    },
+                )
+            )
+            .mappings()
+            .one()
+        )
+        entity = dict(row)
+        await record(
+            s,
+            "entity.created",
+            actor_id=principal.user_id,
+            tenant_id=payload.tenant_id,
+            resource_type="entity",
+            resource_id=entity["id"],
+            details={
+                "jurisdiction": jurisdiction,
+                "functional_currency": currency,
+                "account_count": len(accounts),
+            },
+        )
+    # Committed: the Ledger Service (its own connection) can now see the entity.
+    sync = await _sync_ledger_accounts(ledger, principal, payload.tenant_id, entity["id"], accounts)
+    return {"entity": _entity_out(entity), "accounts": sync}
+
+
+@router.post("/entity/accounts")
+async def sync_entity_accounts(
+    payload: EntityAccountsRequest,
+    principal: Annotated[Principal, Depends(require_principal)],
+    factory: Annotated[async_sessionmaker[AsyncSession], Depends(get_session_factory)],
+    ledger: Annotated[LedgerClient, Depends(get_ledger_client)],
+) -> dict[str, Any]:
+    """Create any selected account the entity does not have yet (retry, or a wider selection).
+
+    Existing accounts are kept as they are; nothing is deleted or re-classed.
+    """
+    _require(principal, payload.tenant_id, Permission.TENANT_MANAGE)
+    async with tenant_session(factory, payload.tenant_id, principal.user_id) as s:
+        entity = await _entity(s, payload.tenant_id)
+        if entity is None:
+            raise ProblemHTTPException(
+                409, "Set up the entity first (POST /api/v1/onboarding/entity).", "entity_required"
+            )
+        accounts = await _selected_accounts(s, payload.tenant_id)
+    sync = await _sync_ledger_accounts(ledger, principal, payload.tenant_id, entity["id"], accounts)
+    return {"entity": _entity_out(entity), "accounts": sync}
+
+
+@router.get("/entity")
+async def get_entity(
+    tenant_id: uuid.UUID,
+    principal: Annotated[Principal, Depends(require_principal)],
+    factory: Annotated[async_sessionmaker[AsyncSession], Depends(get_session_factory)],
+) -> dict[str, Any]:
+    """The organisation's entity and its ledger accounts (read from the ledger, RLS-scoped)."""
+    _require(principal, tenant_id, Permission.TENANT_READ)
+    async with tenant_session(factory, tenant_id, principal.user_id) as s:
+        entity = await _entity(s, tenant_id)
+        if entity is None:
+            return {"entity": None, "account_count": 0, "accounts": []}
+        rows = (
+            (
+                await s.execute(
+                    text(
+                        "SELECT code, name, class::text AS account_class, is_suspense, active "
+                        "FROM ledger.accounts WHERE entity_id = :eid ORDER BY code"
+                    ),
+                    {"eid": entity["id"]},
+                )
+            )
+            .mappings()
+            .all()
+        )
+    return {
+        "entity": _entity_out(entity),
+        "account_count": len(rows),
+        "accounts": [dict(r) for r in rows],
     }

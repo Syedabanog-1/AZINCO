@@ -25,6 +25,7 @@ dependencies = [
   "cryptography>=43",
   "segno>=1.6",
   "email-validator>=2.2",
+  "httpx>=0.27,<1",
 ]
 
 [project.optional-dependencies]

@@ -88,6 +88,14 @@ def test_placeholder_secret_rejected_outside_local(env: Environment) -> None:
         make_settings(env=env, s3_secret_key=SecretStr("change-me-secret-key"))
 
 
+def test_placeholder_ledger_token_rejected_outside_local() -> None:
+    with pytest.raises(ValidationError, match="AZINCO_LEDGER_API_TOKEN"):
+        make_settings(
+            env=Environment.PROD, ledger_api_token=SecretStr("change-me-ledger-api-token")
+        )
+    assert make_settings(env=Environment.PROD, ledger_api_token=None).ledger_api_token is None
+
+
 def test_mfa_key_required_outside_local() -> None:
     with pytest.raises(ValidationError, match="AZINCO_MFA_ENCRYPTION_KEY"):
         make_settings(env=Environment.PROD, mfa_encryption_key=None)

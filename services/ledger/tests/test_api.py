@@ -477,3 +477,51 @@ def test_master_template_accounts_are_created_and_clearing_posts(client: TestCli
     r = led.post("/post", {"journal_id": draft["id"], "approval_id": approve(w, draft["id"])})
     assert r.status_code == 200, r.text
     assert r.json()["status"] == "posted"
+
+
+def test_account_sync_is_atomic_idempotent_and_scoped(client: TestClient) -> None:
+    """`/accounts/sync` creates a whole chart in one transaction (onboarding, ADR-0017)."""
+    from pathlib import Path
+
+    from azinco_ledger.coa import account_payloads, load_template
+
+    master = Path(__file__).resolve().parents[3] / "rule-packs" / "coa" / "master" / "v1"
+    selected = load_template(master).select(include=["31001"])
+    w = asyncio.run(_make_world())
+    led = Ledger(client, w)
+    specs = [
+        {k: v for k, v in body.items() if k != "entity_id"}
+        for body in account_payloads(selected, str(w.entity))
+    ]
+    first = led.post("/accounts/sync", {"entity_id": str(w.entity), "accounts": specs})
+    assert first.status_code == 200, first.text
+    assert len(first.json()["created"]) == len(specs) == 52
+    assert first.json()["existing"] == []
+
+    # Repeating it (a retry, or a wider selection later) creates only what is missing.
+    extra = {"code": "31009", "name": "Retained earnings", "account_class": "equity"}
+    again = led.post("/accounts/sync", {"entity_id": str(w.entity), "accounts": [*specs, extra]})
+    assert again.status_code == 200, again.text
+    assert again.json()["created"] == ["31009"] and len(again.json()["existing"]) == 52
+
+    # A code that exists with another class refuses the whole call: nothing is written.
+    clash: list[dict[str, object]] = [{"code": "31010", "name": "New", "account_class": "equity"}]
+    clash.append({**specs[0], "account_class": "revenue"})
+    r = led.post("/accounts/sync", {"entity_id": str(w.entity), "accounts": clash})
+    assert r.status_code == 422 and r.json()["code"] == "account_class_conflict"
+    after = led.post("/accounts/sync", {"entity_id": str(w.entity), "accounts": [clash[0]]})
+    assert after.json()["created"] == ["31010"]  # proves 31010 was not written before
+
+    dup = led.post("/accounts/sync", {"entity_id": str(w.entity), "accounts": [extra, extra]})
+    assert dup.status_code == 422 and dup.json()["code"] == "duplicate_account"
+
+    # Another tenant cannot see the entity; the worker token may not create accounts.
+    other = asyncio.run(_make_world())
+    r = Ledger(client, other).post(
+        "/accounts/sync", {"entity_id": str(w.entity), "accounts": specs}
+    )
+    assert r.status_code == 404
+    r = Ledger(client, w, worker=True).post(
+        "/accounts/sync", {"entity_id": str(w.entity), "accounts": specs}
+    )
+    assert r.status_code == 403

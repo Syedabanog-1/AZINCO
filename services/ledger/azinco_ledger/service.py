@@ -132,6 +132,81 @@ async def create_account(
         return account_id
 
 
+@dataclass(frozen=True, slots=True)
+class AccountSpec:
+    code: str
+    name: str
+    account_class: str
+    is_suspense: bool
+    currency: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class AccountSync:
+    created: tuple[str, ...]
+    existing: tuple[str, ...]
+
+
+async def sync_accounts(
+    pool: asyncpg.Pool, caller: Caller, *, entity_id: uuid.UUID, accounts: list[AccountSpec]
+) -> AccountSync:
+    """Create the entity's missing accounts in ONE transaction (all or nothing).
+
+    An account whose code already exists with the same class is left exactly as it is, so the call
+    can be repeated safely (retries, a later wider selection). An existing code with a different
+    class is a conflict: nothing is written. Accounts are never deleted or re-classed here.
+    """
+    codes = [a.code for a in accounts]
+    if len(set(codes)) != len(codes):
+        raise LedgerRuleError("duplicate_account", "an account code is listed twice")
+    async with tenant_tx(pool, caller) as conn:
+        if await conn.fetchval("SELECT 1 FROM app.entities WHERE id = $1", entity_id) is None:
+            raise NotFoundError("entity not found")  # RLS hides other tenants' entities too
+        rows = await conn.fetch(
+            "SELECT code, class::text AS class FROM ledger.accounts "
+            "WHERE entity_id = $1 AND code = ANY($2::text[])",
+            entity_id,
+            codes,
+        )
+        current = {r["code"]: r["class"] for r in rows}
+        clashes = sorted(
+            f"{a.code} is {current[a.code]}, not {a.account_class}"
+            for a in accounts
+            if a.code in current and current[a.code] != a.account_class
+        )
+        if clashes:
+            raise LedgerRuleError(
+                "account_class_conflict",
+                "existing accounts have a different class: " + "; ".join(clashes),
+            )
+        created: list[str] = []
+        for a in accounts:
+            if a.code in current:
+                continue
+            await conn.execute(
+                "INSERT INTO ledger.accounts (tenant_id, entity_id, code, name, class, "
+                "is_suspense, currency) VALUES ($1, $2, $3, $4, $5::ledger.account_class, $6, $7)",
+                caller.tenant_id,
+                entity_id,
+                a.code,
+                a.name,
+                a.account_class,
+                a.is_suspense,
+                a.currency,
+            )
+            created.append(a.code)
+        if created:
+            await _audit(
+                conn,
+                caller,
+                "ledger.accounts.synced",
+                "entity",
+                entity_id,
+                {"created": created, "already_present": len(current)},
+            )
+        return AccountSync(created=tuple(created), existing=tuple(sorted(current)))
+
+
 async def create_period(
     pool: asyncpg.Pool, caller: Caller, *, entity_id: uuid.UUID, start: date, end: date
 ) -> uuid.UUID:

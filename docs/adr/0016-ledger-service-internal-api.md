@@ -42,3 +42,14 @@ approval"). The service must be reachable by the API and, later, by the worker -
   approves; the worker gets only the worker token.
 * Token rotation: change `.env`, restart `ledger`, `api`, `worker`. mTLS or a service mesh replaces
   bearer tokens before production (tracked for the security review exit gate).
+
+## Implementation note: entity set-up (Phase 1 Step 1.7, 2026-12-18)
+* `POST /internal/ledger/accounts/sync` (API token only) creates an entity's chart of accounts in
+  **one transaction**. Codes that already exist with the same class are kept unchanged, so the call
+  is safe to repeat; a code that exists with a different class refuses the whole call
+  (`account_class_conflict`). Accounts are never deleted or re-classed by this endpoint.
+* The public API calls it from `POST /api/v1/onboarding/entity` (creates the legal entity, then its
+  accounts from the stored chart selection) and `POST /api/v1/onboarding/entity/accounts` (retry,
+  or a wider selection). The API sends the signed-in user as `X-Actor-Id`.
+* The API reads `AZINCO_LEDGER_URL` and `AZINCO_LEDGER_API_TOKEN`. Without the token, ledger writes
+  answer `503 ledger_unavailable` and nothing else is affected.
