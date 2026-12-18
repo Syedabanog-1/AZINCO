@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from azinco_api.audit.writer import record
 from azinco_api.auth.deps import (
     ProblemHTTPException,
+    csrf_protect,
     get_session_factory,
     require_principal,
 )
@@ -41,7 +42,9 @@ from azinco_api.onboarding.engagement import (
 )
 from azinco_common.coa import CoaTemplateError
 
-router = APIRouter(prefix="/api/v1/onboarding", tags=["onboarding"])
+router = APIRouter(
+    prefix="/api/v1/onboarding", tags=["onboarding"], dependencies=[Depends(csrf_protect)]
+)
 
 
 # ----------------------------------------------------------------------------- schemas

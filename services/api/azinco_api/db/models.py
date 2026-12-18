@@ -293,6 +293,10 @@ class Approval(Base):
     )
     approver_name: Mapped[str] = mapped_column(Text, nullable=False)
     licence_status: Mapped[str] = mapped_column(Text, nullable=False, server_default="not_recorded")
+    # Snapshots taken by the guard trigger (migration 0011), never supplied by the caller.
+    licence_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("reviewer_licences.id"))
+    jurisdiction: Mapped[str | None] = mapped_column(CHAR(2))
+    subject_hash: Mapped[str | None] = mapped_column(CHAR(64))
     comment: Mapped[str | None] = mapped_column(Text)
     decided_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.clock_timestamp()
@@ -453,4 +457,61 @@ class OpeningBalanceUpload(Base):
     created_by: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
     )
+    created_at: Mapped[datetime] = _created_at()
+
+
+class ReviewerLicence(Base):
+    """A reviewer's professional licence for one jurisdiction (migration 0011, BS §8.7).
+
+    Entered by the reviewer as `pending`; verified or revoked by a platform administrator or
+    compliance officer, never by the holder. Holder, body, number and jurisdiction never change.
+    """
+
+    __tablename__ = "reviewer_licences"
+    __table_args__ = (
+        CheckConstraint(
+            "length(btrim(professional_body)) BETWEEN 2 AND 120", name="professional_body_check"
+        ),
+        CheckConstraint(
+            "length(btrim(licence_number)) BETWEEN 1 AND 80", name="licence_number_check"
+        ),
+        CheckConstraint("jurisdiction ~ '^[A-Z]{2}$'", name="jurisdiction_check"),
+        CheckConstraint("length(btrim(holder_name)) > 0", name="holder_name_check"),
+        CheckConstraint("status IN ('pending', 'verified', 'revoked')", name="status_check"),
+        CheckConstraint(
+            "valid_until IS NULL OR valid_until >= valid_from", name="reviewer_licences_validity"
+        ),
+        CheckConstraint(
+            "verified_by IS NULL OR verified_by <> user_id",
+            name="reviewer_licences_not_self_verified",
+        ),
+        CheckConstraint(
+            "status = 'pending' OR (verified_by IS NOT NULL AND verified_at IS NOT NULL)",
+            name="reviewer_licences_decision_recorded",
+        ),
+        UniqueConstraint(
+            "user_id",
+            "professional_body",
+            "licence_number",
+            "jurisdiction",
+            name="uq_reviewer_licences_number",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT"), nullable=False, index=True
+    )
+    holder_name: Mapped[str] = mapped_column(Text, nullable=False)
+    professional_body: Mapped[str] = mapped_column(Text, nullable=False)
+    licence_number: Mapped[str] = mapped_column(Text, nullable=False)
+    jurisdiction: Mapped[str] = mapped_column(CHAR(2), nullable=False)
+    valid_from: Mapped[date] = mapped_column(Date, nullable=False)
+    valid_until: Mapped[date | None] = mapped_column(Date)
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default="pending")
+    verified_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT")
+    )
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    decision_note: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = _created_at()

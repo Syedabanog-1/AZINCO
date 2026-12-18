@@ -30,6 +30,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from azinco_api.audit.writer import record
 from azinco_api.auth.deps import (
     ProblemHTTPException,
+    csrf_protect,
     get_session_factory,
     require_tenant_permission,
 )
@@ -43,7 +44,11 @@ from azinco_api.ledger.client import (
 )
 from azinco_api.onboarding.router import get_ledger_client
 
-router = APIRouter(prefix="/api/v1/tenants/{tenant_id}/review", tags=["review"])
+router = APIRouter(
+    prefix="/api/v1/tenants/{tenant_id}/review",
+    tags=["review"],
+    dependencies=[Depends(csrf_protect)],
+)
 
 JournalReader = Annotated[Principal, Depends(require_tenant_permission(Permission.JOURNAL_READ))]
 Decider = Annotated[Principal, Depends(require_tenant_permission(Permission.REVIEW_ITEM_DECIDE))]
@@ -204,7 +209,8 @@ async def get_journal(
                 await s.execute(
                     text(
                         "SELECT id, approver_name, approver_role::text AS approver_role, "
-                        "licence_status, comment, decided_at FROM app.approvals "
+                        "licence_status, licence_id, jurisdiction, subject_hash, comment, "
+                        "decided_at FROM app.approvals "
                         "WHERE subject_type = 'journal_post' AND subject_id = :jid "
                         "ORDER BY decided_at"
                     ),
@@ -257,6 +263,9 @@ async def get_journal(
                 "approver_name": a["approver_name"],
                 "approver_role": a["approver_role"],
                 "licence_status": a["licence_status"],
+                "licence_id": str(a["licence_id"]) if a["licence_id"] else None,
+                "jurisdiction": str(a["jurisdiction"]) if a["jurisdiction"] else None,
+                "subject_hash": a["subject_hash"],
                 "comment": a["comment"],
                 "decided_at": a["decided_at"].isoformat(),
             }
@@ -303,22 +312,37 @@ async def approve_and_post(
                     "Create the period first.",
                     "period_required",
                 )
-            approval_id: uuid.UUID = (
-                await s.execute(
-                    text(
-                        "INSERT INTO app.approvals (tenant_id, subject_type, subject_id, "
-                        "approver_id, approver_role, approver_name, comment) VALUES "
-                        "(:tid, 'journal_post', :jid, :uid, 'reviewer', '-', :comment) "
-                        "RETURNING id"
-                    ),
-                    {
-                        "tid": tenant_id,
-                        "jid": journal_id,
-                        "uid": principal.user_id,
-                        "comment": payload.comment,
-                    },
+            # Role, name, licence, jurisdiction and item hash are filled in by the database
+            # trigger from the signed-in user and the journal itself, never from this request.
+            approval = (
+                (
+                    await s.execute(
+                        text(
+                            "INSERT INTO app.approvals (tenant_id, subject_type, subject_id, "
+                            "approver_id, approver_role, approver_name, comment) VALUES "
+                            "(:tid, 'journal_post', :jid, :uid, 'reviewer', '-', :comment) "
+                            "RETURNING id, licence_status, licence_id, jurisdiction, subject_hash"
+                        ),
+                        {
+                            "tid": tenant_id,
+                            "jid": journal_id,
+                            "uid": principal.user_id,
+                            "comment": payload.comment,
+                        },
+                    )
                 )
-            ).scalar_one()
+                .mappings()
+                .one()
+            )
+            if approval["licence_status"] != "verified":
+                # Raising here rolls the approval back: nothing is recorded or posted.
+                raise ProblemHTTPException(
+                    403,
+                    "Approving needs your verified, unexpired professional licence for "
+                    f"{approval['jurisdiction']} (yours is {approval['licence_status']}).",
+                    "licence_not_verified",
+                )
+            approval_id: uuid.UUID = approval["id"]
             await record(
                 s,
                 "review.journal_approved",
@@ -326,7 +350,13 @@ async def approve_and_post(
                 tenant_id=tenant_id,
                 resource_type="journal",
                 resource_id=journal_id,
-                details={"approval_id": str(approval_id), "source": head["source"]},
+                details={
+                    "approval_id": str(approval_id),
+                    "source": head["source"],
+                    "licence_id": str(approval["licence_id"]),
+                    "jurisdiction": approval["jurisdiction"],
+                    "subject_hash": approval["subject_hash"],
+                },
             )
     except DBAPIError as exc:
         if getattr(exc.orig, "sqlstate", None) == _INSUFFICIENT_PRIVILEGE:
@@ -351,6 +381,9 @@ async def approve_and_post(
         "journal_no": posted.get("journal_no"),
         "approval_id": str(approval_id),
         "approved_by": principal.display_name,
+        "licence_status": "verified",
+        "jurisdiction": approval["jurisdiction"],
+        "subject_hash": approval["subject_hash"],
     }
 
 

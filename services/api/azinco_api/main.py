@@ -25,6 +25,7 @@ from azinco_api.health.router import router as health_router
 from azinco_api.ledger.client import HttpLedgerClient, LedgerClient
 from azinco_api.onboarding.opening_balances import router as opening_balances_router
 from azinco_api.onboarding.router import router as onboarding_router
+from azinco_api.review.licences import router as licences_router
 from azinco_api.review.router import router as review_router
 
 
@@ -77,6 +78,7 @@ def create_app(
     app.include_router(onboarding_router)
     app.include_router(opening_balances_router)
     app.include_router(review_router)
+    app.include_router(licences_router)
 
     get_logger("azinco.api").info(
         "api.configured", environment=settings.env.value, docs=settings.docs_enabled

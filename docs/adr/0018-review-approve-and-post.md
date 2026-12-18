@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Accepted (implemented 2026-12-18, Phase 1 Step 1.7) |
+| Status | Accepted (implemented 2026-12-18; Phase 1 Steps 1.7 and 1.11, licence check added the same day) |
 | Date | 2026-12-18 |
 | Base Standard | §7 (Reviewer of Record dashboard), §8.7 (sign-off by a qualified human; never an agent), §8.8 (first release: every item goes to the Reviewer), §6.4 (every entry links to its evidence) |
 | Related | ADR-0015 (ledger invariants in the database), ADR-0016 (Ledger Service), ADR-0017 (chart of accounts, opening balances) |
@@ -34,13 +34,42 @@ Clients (`client_owner`) can read their journals but cannot approve, reject or o
 
 ## Gaps kept open
 
-* Reviewer licence status is recorded as `not_recorded` (the default) until reviewer licences are
-  captured in the platform (BS §8.7 asks for name, licence status and time).
-* Four-eyes approval for high-value or high-risk items (second reviewer) is not yet required by the
-  API; the `second_reviewer` role and the approval table already support it.
+* Four-eyes approval for high-value or high-risk items (second reviewer, BS §8.7) is not yet
+  required by the API; the `second_reviewer` role and the approval table already support it. The
+  trigger values (amount per currency, risk) are GAP-REV-01 and must come from the Founder / Reviewer
+  of Record; none are assumed.
 * The approve call has two steps (approval row, then posting). If the Ledger Service fails between
   them, an unused approval remains; it authorises only that journal and is consumed by the next
   successful approve.
+
+## Licence check at every approval (migration 0011, 2026-12-18)
+
+[Source] BS §8.7: each approval records the reviewer's name, licence status and time. Blueprint
+§2.12: the approver needs a valid licence for the engagement's jurisdiction at approval time.
+
+* `app.reviewer_licences`: the reviewer records a licence (professional body, number, jurisdiction,
+  validity); it starts `pending`. A platform administrator or compliance officer (new permission
+  `platform:reviewer_licences_manage`, step-up MFA) verifies or revokes it with a note, after
+  checking it with the professional body outside the platform. Nobody decides on their own licence
+  (API check and database CHECK). Holder, body, number and jurisdiction cannot be changed
+  (column-level grant). RLS: a reviewer sees only their own licences; officers see all.
+* The approval trigger now snapshots, from the database: the entity's `jurisdiction`, the
+  approver's verified, unexpired licence for it (`licence_id`, `licence_status`), and
+  `subject_hash` (SHA-256 of the journal header and every line, as approved).
+* Approve-and-post refuses (`403 licence_not_verified`) unless the snapshot is `verified`; the
+  approval is rolled back, so nothing is recorded or posted. A licence for another jurisdiction,
+  a pending one or a revoked one does not count.
+
+| Endpoint | Who | Behaviour |
+|---|---|---|
+| `POST /api/v1/me/reviewer-licences` | reviewer or second reviewer | Record a licence (`pending`) |
+| `GET /api/v1/me/reviewer-licences` | signed-in user | Own licences, with `usable_for_approval` |
+| `GET /api/v1/platform/reviewer-licences?status=pending` | officer | Register by status, with holder name |
+| `POST /api/v1/platform/reviewer-licences/{id}/verify` / `revoke` | officer | Decision with note; audited |
+
+**CSRF.** The onboarding, opening-balance, review and licence routers now apply the same
+double-submit CSRF check as the auth routes (`csrf_protect`); before this change only logout and
+MFA routes did. Tests prove a state change without the header is refused (`403 csrf_failed`).
 
 ## Verification
 
@@ -49,5 +78,9 @@ Clients (`client_owner`) can read their journals but cannot approve, reject or o
 posted (journal number 1) with the reviewer's name and role snapshotted; second approval refused;
 client re-upload refused once posted; reject discards with reason and allows a corrected upload;
 client cannot approve or open periods; reviewer without MFA refused; reviewer of another
-organisation refused. The API test image now installs the Ledger Service package so these tests also
+organisation refused; approval refused with no licence, with a licence for another jurisdiction,
+with a pending licence and after revocation; officer verifies once (second verify refused);
+approval records licence id, status `verified`, jurisdiction and a 64-character hash; client cannot
+record licences; reviewer cannot read the register; missing CSRF header refused. The API test
+image now installs the Ledger Service package so these tests also
 run in `api-test`.
