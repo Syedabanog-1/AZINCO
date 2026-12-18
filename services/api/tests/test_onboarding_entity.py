@@ -14,6 +14,7 @@ from collections.abc import Iterator
 from typing import Any
 
 import httpx
+import httpx2
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
@@ -99,8 +100,8 @@ def _onboarded(c: TestClient, *, sign: bool = True, select: bool = True) -> str:
     return tenant_id
 
 
-def _setup(c: TestClient, tenant_id: str, **extra: Any) -> httpx.Response:
-    resp: httpx.Response = c.post(
+def _setup(c: TestClient, tenant_id: str, **extra: Any) -> httpx2.Response:
+    resp: httpx2.Response = c.post(
         "/api/v1/onboarding/entity", headers=_csrf(c), json={"tenant_id": tenant_id, **extra}
     )
     return resp

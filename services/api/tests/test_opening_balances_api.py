@@ -13,7 +13,7 @@ from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-import httpx
+import httpx2
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
@@ -79,9 +79,9 @@ def _ready(c: TestClient, *, mapping: bool = True) -> str:
     return tenant_id
 
 
-def _upload(c: TestClient, tenant_id: str, csv: str = TB, **extra: Any) -> httpx.Response:
+def _upload(c: TestClient, tenant_id: str, csv: str = TB, **extra: Any) -> httpx2.Response:
     body = {"tenant_id": tenant_id, "opening_date": OPENING, "csv_content": csv, **extra}
-    resp: httpx.Response = c.post(
+    resp: httpx2.Response = c.post(
         "/api/v1/onboarding/opening-balances", headers=_csrf(c), json=body
     )
     return resp

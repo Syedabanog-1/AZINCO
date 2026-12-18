@@ -18,6 +18,7 @@ from typing import Any
 
 import asyncpg
 import httpx
+import httpx2
 import pytest
 from fastapi.testclient import TestClient
 
@@ -74,7 +75,7 @@ def _start(
     name: str = "invoice.pdf",
     content_type: str = PDF_CT,
     **overrides: Any,
-) -> httpx.Response:
+) -> httpx2.Response:
     body: dict[str, Any] = {
         "file_name": name,
         "content_type": content_type,
@@ -83,7 +84,7 @@ def _start(
         "purpose": "bookkeeping",
     }
     body.update(overrides)
-    resp: httpx.Response = c.post(_base(tenant_id), headers=_csrf(c), json=body)
+    resp: httpx2.Response = c.post(_base(tenant_id), headers=_csrf(c), json=body)
     return resp
 
 
@@ -94,8 +95,8 @@ def _send(upload: dict[str, Any], data: bytes, content_type: str) -> httpx.Respo
     )
 
 
-def _complete(c: TestClient, tenant_id: str, document_id: str) -> httpx.Response:
-    resp: httpx.Response = c.post(f"{_base(tenant_id)}/{document_id}/complete", headers=_csrf(c))
+def _complete(c: TestClient, tenant_id: str, document_id: str) -> httpx2.Response:
+    resp: httpx2.Response = c.post(f"{_base(tenant_id)}/{document_id}/complete", headers=_csrf(c))
     return resp
 
 
@@ -116,8 +117,8 @@ def _upload(
     return result
 
 
-def _link(c: TestClient, tenant_id: str, document_id: str) -> httpx.Response:
-    resp: httpx.Response = c.post(
+def _link(c: TestClient, tenant_id: str, document_id: str) -> httpx2.Response:
+    resp: httpx2.Response = c.post(
         f"{_base(tenant_id)}/{document_id}/download-link", headers=_csrf(c)
     )
     return resp
