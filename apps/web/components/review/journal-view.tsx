@@ -8,6 +8,7 @@ import { Badge, Button, PageHeader, Panel } from "@/components/ui";
 import { messageFor } from "@/lib/auth/client";
 import { type Evidence, type JournalDetail, type Query, reviewApi, SOURCE_LABEL } from "@/lib/review/api";
 import { formatDate, formatDateTime, parseCsv } from "@/lib/review/format";
+import { EditPanel } from "./edit-panel";
 import { Amount, BackLink, Loading, StatusBadge, TextArea } from "./parts";
 
 type Action = "approve" | "reject" | "ask" | "escalate";
@@ -48,6 +49,7 @@ export function JournalView({ tenantId, journalId }: { tenantId: string; journal
   const [data, setData] = useState<JournalDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
   const [version, setVersion] = useState(0);
   const load = useCallback(async () => setVersion((v) => v + 1), []);
 
@@ -87,6 +89,13 @@ export function JournalView({ tenantId, journalId }: { tenantId: string; journal
             </div>
           }
           description={`Dated ${formatDate(journal.journal_date)} · prepared ${formatDateTime(journal.created_at)}`}
+          actions={
+            journal.status === "draft" && !editing ? (
+              <Button variant="secondary" onClick={() => setEditing(true)}>
+                Edit lines
+              </Button>
+            ) : null
+          }
         />
       </div>
 
@@ -103,7 +112,7 @@ export function JournalView({ tenantId, journalId }: { tenantId: string; journal
       ) : null}
       {revision.replaces_journal_id ? (
         <Alert kind="info">
-          Revised by a reviewer: {revision.reason}.{" "}
+          Revised by a reviewer: {revision.reason?.replace(/[.\s]+$/, "")}.{" "}
           <Link className="font-medium underline" href={`/review/${tenantId}/journals/${revision.replaces_journal_id}`}>
             See the earlier draft
           </Link>
@@ -207,7 +216,11 @@ export function JournalView({ tenantId, journalId }: { tenantId: string; journal
         </Panel>
       ) : null}
 
-      {journal.status === "draft" ? (
+      {journal.status === "draft" && editing ? (
+        <EditPanel tenantId={tenantId} journalId={journalId} lines={lines} onCancel={() => setEditing(false)} />
+      ) : null}
+
+      {journal.status === "draft" && !editing ? (
         <DecisionPanel
           tenantId={tenantId}
           journalId={journalId}
@@ -247,7 +260,7 @@ function EvidencePanel({ evidence }: { evidence: Evidence }) {
             <thead className="sticky top-0 bg-surface">
               <tr className="border-b border-line text-left text-ink-faint">
                 {header.map((h, i) => (
-                  <th key={`${h}-${i}`} scope="col" className="px-5 py-2 font-medium whitespace-nowrap">
+                  <th key={`${h}-${i}`} scope="col" className="px-3 py-2 font-medium first:pl-5 last:pr-5">
                     {h}
                   </th>
                 ))}
@@ -258,7 +271,7 @@ function EvidencePanel({ evidence }: { evidence: Evidence }) {
             {body.map((r, i) => (
               <tr key={i} className="border-b border-line-soft">
                 {r.map((c, j) => (
-                  <td key={j} className="px-5 py-2 whitespace-nowrap">
+                  <td key={j} className="px-3 py-2 break-words first:pl-5 last:pr-5">
                     {c}
                   </td>
                 ))}

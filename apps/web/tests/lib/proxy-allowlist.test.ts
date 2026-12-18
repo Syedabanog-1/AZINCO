@@ -27,6 +27,12 @@ describe("API proxy allow-list", () => {
     "tenants/0f1e2d3c-4b5a-6978-8a9b-0c1d2e3f4a5b/review/journals/1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d/escalate",
     "tenants/0f1e2d3c-4b5a-6978-8a9b-0c1d2e3f4a5b/review/journals/1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d/edit",
     "tenants/0f1e2d3c-4b5a-6978-8a9b-0c1d2e3f4a5b/review/queries/1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d/resolve",
+    "tenants/0f1e2d3c-4b5a-6978-8a9b-0c1d2e3f4a5b/review/accounts",
+    "tenants/0f1e2d3c-4b5a-6978-8a9b-0c1d2e3f4a5b/questions",
+    "tenants/0f1e2d3c-4b5a-6978-8a9b-0c1d2e3f4a5b/questions/1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d/answer",
+    "platform/reviewer-licences",
+    "platform/reviewer-licences/1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d/verify",
+    "platform/reviewer-licences/1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d/revoke",
   ])("allows %s", (path) => expect(isProxyAllowed(path)).toBe(true));
 
   it.each([
@@ -40,7 +46,9 @@ describe("API proxy allow-list", () => {
     "tenants/0f1e2d3c-4b5a-6978-8a9b-0c1d2e3f4a5b/members",
     "me?x=1",
     "admin/kill-switch",
-    "platform/reviewer-licences",
+    "platform/reviewer-licences/1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+    "platform/reviewer-licences/1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d/delete",
+    "tenants/0f1e2d3c-4b5a-6978-8a9b-0c1d2e3f4a5b/questions/1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
     "tenants/0f1e2d3c-4b5a-6978-8a9b-0c1d2e3f4a5b/review",
     "tenants/0f1e2d3c-4b5a-6978-8a9b-0c1d2e3f4a5b/review/journals/not-a-uuid",
     "tenants/0f1e2d3c-4b5a-6978-8a9b-0c1d2e3f4a5b/review/journals/1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d/post",

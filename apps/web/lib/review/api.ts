@@ -103,6 +103,29 @@ export type Licence = {
   created_at: string;
 };
 
+export type Account = { entity_id: string; code: string; name: string; account_class: string; is_suspense: boolean };
+
+export type EditLine = {
+  account_code: string;
+  debit: string;
+  credit: string;
+  memo: string | null;
+  from_line: number | null;
+};
+
+export type OfficerLicence = Licence & { user_id: string; holder_name: string; verified_by: string | null };
+
+export type ClientQuestion = {
+  id: string;
+  about: string | null;
+  journal_date: string | null;
+  status: "open" | "answered" | "resolved";
+  question: string;
+  asked_at: string;
+  answer: string | null;
+  answered_at: string | null;
+};
+
 const base = (tenantId: string) => `tenants/${tenantId}/review`;
 
 export const reviewApi = {
@@ -131,6 +154,12 @@ export const reviewApi = {
   periods: (tenantId: string) => apiCall<{ periods: Period[] }>(`${base(tenantId)}/periods`),
   createPeriod: (tenantId: string, start_date: string, end_date: string) =>
     apiCall<Period>(`${base(tenantId)}/periods`, { method: "POST", body: { start_date, end_date } }),
+  accounts: (tenantId: string) => apiCall<{ accounts: Account[] }>(`${base(tenantId)}/accounts`),
+  edit: (tenantId: string, journalId: string, reason: string, lines: EditLine[]) =>
+    apiCall<{ journal_id: string; replaces_journal_id: string }>(`${base(tenantId)}/journals/${journalId}/edit`, {
+      method: "POST",
+      body: { reason, lines },
+    }),
   myLicences: () => apiCall<{ licences: Licence[] }>("me/reviewer-licences"),
   addLicence: (body: {
     professional_body: string;
@@ -139,6 +168,28 @@ export const reviewApi = {
     valid_from: string;
     valid_until: string | null;
   }) => apiCall<Licence>("me/reviewer-licences", { method: "POST", body }),
+};
+
+export const officerApi = {
+  list: (status: "pending" | "verified" | "revoked") =>
+    apiCall<{ status: string; licences: OfficerLicence[] }>(`platform/reviewer-licences?status=${status}`),
+  decide: (licenceId: string, decision: "verify" | "revoke", note: string) =>
+    apiCall<OfficerLicence>(`platform/reviewer-licences/${licenceId}/${decision}`, {
+      method: "POST",
+      body: { note },
+    }),
+};
+
+export const clientQuestionsApi = {
+  list: (tenantId: string, status: "open" | "answered" | "resolved") =>
+    apiCall<{ status: string; count: number; questions: ClientQuestion[] }>(
+      `tenants/${tenantId}/questions?status=${status}`,
+    ),
+  answer: (tenantId: string, questionId: string, answer: string) =>
+    apiCall<ClientQuestion>(`tenants/${tenantId}/questions/${questionId}/answer`, {
+      method: "POST",
+      body: { answer },
+    }),
 };
 
 export type { Result };

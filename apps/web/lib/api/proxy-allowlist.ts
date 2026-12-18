@@ -9,12 +9,18 @@ export const PROXY_ALLOWED: readonly RegExp[] = [
   new RegExp(`^tenants\\/${UUID}$`),
   /^onboarding\/(status|start|profile|engagement-letter|sign-agreement)$/,
   // Reviewer of Record workspace (ADR-0018). Access is enforced by the API (RBAC, MFA, RLS).
-  new RegExp(`^tenants\\/${UUID}\\/review\\/(journals|periods|queries)$`),
+  new RegExp(`^tenants\\/${UUID}\\/review\\/(journals|periods|queries|accounts)$`),
   new RegExp(`^tenants\\/${UUID}\\/review\\/journals\\/${UUID}$`),
   new RegExp(
     `^tenants\\/${UUID}\\/review\\/journals\\/${UUID}\\/(approve|reject|ask-client|escalate|edit)$`,
   ),
   new RegExp(`^tenants\\/${UUID}\\/review\\/queries\\/${UUID}\\/resolve$`),
+  // The client's inbox of reviewer questions (TENANT_READ to read, TENANT_MANAGE to answer).
+  new RegExp(`^tenants\\/${UUID}\\/questions$`),
+  new RegExp(`^tenants\\/${UUID}\\/questions\\/${UUID}\\/answer$`),
+  // Licence officers (platform:reviewer_licences_manage, step-up MFA).
+  /^platform\/reviewer-licences$/,
+  new RegExp(`^platform\\/reviewer-licences\\/${UUID}\\/(verify|revoke)$`),
 ];
 
 export function isProxyAllowed(path: string): boolean {

@@ -36,6 +36,11 @@ def test_reviewer_edits_a_draft_and_posts_the_revision(world: World) -> None:
     _reviewer(rev, tenant_id)
     base = _base(tenant_id)
 
+    accounts = rev.get(f"{base}/accounts").json()["accounts"]
+    codes = {a["code"]: a for a in accounts}
+    assert len(accounts) == 52 and codes["41001"]["account_class"] == "revenue"
+    assert owner.get(f"{base}/accounts").status_code == 200  # the client may read its chart
+
     # Checked in code; every problem listed; nothing changes.
     bad: list[dict[str, Any]] = [
         {"account_code": "11003", "debit": "100"},

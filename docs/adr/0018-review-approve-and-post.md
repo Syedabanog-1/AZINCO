@@ -107,11 +107,21 @@ Next.js pages in `apps/web/app/(review)/review/`, built on the shared UI kit:
 Amounts are shown from the API's exact decimal strings by string formatting only; the browser never
 converts money to a JavaScript number (`lib/review/format.ts`, unit-tested). The uploaded CSV is
 parsed for display only and rendered as escaped text. The same-origin proxy allow-list gains only the
-reviewer routes listed in `lib/api/proxy-allowlist.ts` (exact segments, lowercase UUIDs; tested);
-platform licence routes stay closed until the admin console. Edit, the officer screens and the
-client's question inbox are the next UI steps. Checked locally against the real API and Ledger
+routes listed in `lib/api/proxy-allowlist.ts` (exact segments, lowercase UUIDs; tested).
+
+Second cut (same day):
+
+| Route | Shows |
+|---|---|
+| Journal page, "Edit lines" | Lines pre-filled from the draft (evidence kept), account picker from `GET /review/accounts` (new, `journal:read`), add or remove lines, exact totals preview and difference, reason; saving opens the new draft. The preview uses BigInt counts of 0.0001 (`lib/review/decimal.ts`, unit-tested); the server checks again |
+| `/admin/licences` | Licence officers (`platform:reviewer_licences_manage`): pending, verified and revoked licences with holder, body, number, validity; verify or revoke with a note |
+| `/questions` | The client's inbox of reviewer questions; the owner answers once, staff read |
+
+Navigation shows these links by role for clarity only; access is enforced by the API. Checked locally against the real API and Ledger
 Service with synthetic data: period refusal, period opened, approval posted as journal no. 1 with
-licence and hash, ask-client blocking approval.
+licence and hash, ask-client blocking approval; client answered a question; officer verified a
+pending licence; reviewer edit refused while unbalanced (difference shown), then saved as a revision
+with the question carried over.
 
 ## Verification
 

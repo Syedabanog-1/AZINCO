@@ -962,3 +962,35 @@ async def edit_journal(
         "total_credit": _money(total_cr),
         "line_count": len(new_lines),
     }
+
+
+@router.get("/accounts")
+async def list_accounts(
+    tenant_id: uuid.UUID, principal: JournalReader, factory: Factory
+) -> dict[str, Any]:
+    """Active ledger accounts of the organisation's entities, for choosing lines when editing."""
+    async with tenant_session(factory, tenant_id, principal.user_id) as s:
+        rows = (
+            (
+                await s.execute(
+                    text(
+                        "SELECT a.entity_id, a.code, a.name, a.class::text AS account_class, "
+                        "a.is_suspense FROM ledger.accounts a WHERE a.active ORDER BY a.code"
+                    )
+                )
+            )
+            .mappings()
+            .all()
+        )
+    return {
+        "accounts": [
+            {
+                "entity_id": str(r["entity_id"]),
+                "code": r["code"],
+                "name": r["name"],
+                "account_class": r["account_class"],
+                "is_suspense": r["is_suspense"],
+            }
+            for r in rows
+        ]
+    }
