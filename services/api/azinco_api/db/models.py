@@ -356,7 +356,9 @@ class Agreement(Base):
     version: Mapped[str] = mapped_column(Text, nullable=False, server_default="1.0")
     title: Mapped[str] = mapped_column(Text, nullable=False)
     content_html: Mapped[str] = mapped_column(Text, nullable=False)
-    signer_user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), nullable=False)
+    signer_user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
+    )
     signer_name: Mapped[str] = mapped_column(Text, nullable=False)
     signer_title: Mapped[str] = mapped_column(Text, nullable=False)
     signer_ip: Mapped[str | None] = mapped_column(Text)
@@ -399,5 +401,7 @@ class ClientCoaMapping(Base):
     client_account_name: Mapped[str] = mapped_column(Text, nullable=False)
     master_gl_code: Mapped[str] = mapped_column(Text, nullable=False)
     template_version: Mapped[str] = mapped_column(Text, nullable=False, server_default="v1")
-    created_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), nullable=False)
+    created_by: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
+    )
     created_at: Mapped[datetime] = _created_at()
