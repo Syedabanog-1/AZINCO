@@ -922,3 +922,158 @@ class RiskAssessment(Base):
     confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     next_review_due: Mapped[date | None] = mapped_column(Date)
     superseded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class SanctionsListImport(Base):
+    """One imported official sanctions list file (Step 1.3d, migration 0017). Platform data."""
+
+    __tablename__ = "sanctions_list_imports"
+    __table_args__ = (
+        Index(
+            "uq_sanctions_imports_one_active",
+            "source",
+            unique=True,
+            postgresql_where=text("status = 'active'"),
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    source: Mapped[str] = mapped_column(Text, nullable=False)
+    file_name: Mapped[str] = mapped_column(Text, nullable=False)
+    file_sha256: Mapped[str] = mapped_column(CHAR(64), nullable=False)
+    file_bytes: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    generated_on: Mapped[date] = mapped_column(Date, nullable=False)
+    entry_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    name_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    skipped_refs: Mapped[list[str]] = mapped_column(
+        ARRAY(Text), nullable=False, server_default=text("'{}'")
+    )
+    normaliser_version: Mapped[str] = mapped_column(Text, nullable=False)
+    pack_sha256: Mapped[str] = mapped_column(CHAR(64), nullable=False)
+    imported_by: Mapped[str] = mapped_column(Text, nullable=False)
+    imported_at: Mapped[datetime] = _created_at()
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default="active")
+    superseded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class SanctionsEntry(Base):
+    """One designated individual or entity of an active list import (migration 0017)."""
+
+    __tablename__ = "sanctions_entries"
+    __table_args__ = (
+        UniqueConstraint("import_id", "external_ref", name="uq_sanctions_entries_ref"),
+        Index("ix_sanctions_entries_import", "import_id"),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    import_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("sanctions_list_imports.id", ondelete="CASCADE"), nullable=False
+    )
+    source: Mapped[str] = mapped_column(Text, nullable=False)
+    external_ref: Mapped[str] = mapped_column(Text, nullable=False)
+    entry_type: Mapped[str] = mapped_column(Text, nullable=False)
+    primary_name: Mapped[str] = mapped_column(Text, nullable=False)
+    reference: Mapped[str | None] = mapped_column(Text)
+    regime: Mapped[str | None] = mapped_column(Text)
+    listed_on: Mapped[date | None] = mapped_column(Date)
+    dates_of_birth: Mapped[list[str]] = mapped_column(
+        ARRAY(Text), nullable=False, server_default=text("'{}'")
+    )
+    nationalities: Mapped[list[str]] = mapped_column(
+        ARRAY(Text), nullable=False, server_default=text("'{}'")
+    )
+
+
+class SanctionsName(Base):
+    """One name or alias of a listed entry, with its normalised words (migration 0017)."""
+
+    __tablename__ = "sanctions_names"
+    __table_args__ = (
+        Index("ix_sanctions_names_tokens", "tokens", postgresql_using="gin"),
+        Index("ix_sanctions_names_entry", "entry_id"),
+        Index("ix_sanctions_names_import", "import_id"),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    entry_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("sanctions_entries.id", ondelete="CASCADE"), nullable=False
+    )
+    import_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("sanctions_list_imports.id", ondelete="CASCADE"), nullable=False
+    )
+    name: Mapped[str] = mapped_column(Text, nullable=False)
+    tokens: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False)
+
+
+class SanctionsScreeningRun(Base):
+    """One sanctions screening of a client and its parties (migration 0017)."""
+
+    __tablename__ = "sanctions_screening_runs"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "id", name="uq_sanctions_runs_tenant_id_id"),
+        Index(
+            "uq_sanctions_runs_one_current",
+            "tenant_id",
+            unique=True,
+            postgresql_where=text("status = 'current'"),
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    tenant_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False
+    )
+    pack_id: Mapped[str] = mapped_column(Text, nullable=False)
+    pack_version: Mapped[str] = mapped_column(Text, nullable=False)
+    pack_sha256: Mapped[str] = mapped_column(CHAR(64), nullable=False)
+    imports: Mapped[list[object]] = mapped_column(JSONB, nullable=False)
+    subjects: Mapped[int] = mapped_column(Integer, nullable=False)
+    possible_matches: Mapped[int] = mapped_column(Integer, nullable=False)
+    list_age_warning: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    production_ready: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default="current")
+    screened_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT")
+    )
+    screened_at: Mapped[datetime] = _created_at()
+    superseded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class SanctionsScreeningResult(Base):
+    """One screened name and, for a possible match, the reviewer's decision (migration 0017)."""
+
+    __tablename__ = "sanctions_screening_results"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "run_id"],
+            ["sanctions_screening_runs.tenant_id", "sanctions_screening_runs.id"],
+            name="fk_sanctions_results_run",
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "party_id"],
+            ["kyc_parties.tenant_id", "kyc_parties.id"],
+            name="fk_sanctions_results_party",
+            ondelete="RESTRICT",
+        ),
+        Index("ix_sanctions_results_run", "run_id"),
+        Index("ix_sanctions_results_tenant", "tenant_id"),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    tenant_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    run_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    subject_kind: Mapped[str] = mapped_column(Text, nullable=False)
+    party_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    subject_name: Mapped[str] = mapped_column(Text, nullable=False)
+    subject_tokens: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False)
+    outcome: Mapped[str] = mapped_column(Text, nullable=False)
+    candidates: Mapped[list[object]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'[]'::jsonb")
+    )
+    status: Mapped[str] = mapped_column(Text, nullable=False)
+    decided_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT")
+    )
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    decision_note: Mapped[str | None] = mapped_column(Text)

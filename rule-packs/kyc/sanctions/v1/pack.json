@@ -1,0 +1,35 @@
+{
+  "pack_id": "azinco-sanctions-screening",
+  "version": "v1",
+  "status": "draft",
+  "prepared_on": "2026-12-20",
+  "policy_codes": ["SAN-01"],
+  "approvals_required": ["founder"],
+  "note": "Proposed sanctions screening settings. Not approved. The platform uses this pack for development and testing only until SAN-01 is active and names this pack's id, version and SHA-256.",
+  "sources": [
+    {
+      "code": "un_consolidated",
+      "title": "United Nations Security Council Consolidated List",
+      "format": "un_xml",
+      "url": "https://scsanctions.un.org/resources/xml/en/consolidated.xml"
+    },
+    {
+      "code": "uk_sanctions_list",
+      "title": "UK Sanctions List (FCDO)",
+      "format": "uk_csv",
+      "url": "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.csv"
+    }
+  ],
+  "gaps": [
+    "pk_nacta: the NACTA list of proscribed persons is published as web pages and PDF files, not as a machine-readable file; import method to be decided."
+  ],
+  "max_import_age_days": 2,
+  "match_threshold": "0.85",
+  "token_match_ratio": "0.88",
+  "min_tokens_for_partial_match": 2,
+  "max_candidates_reported": 5,
+  "ignore_tokens": [
+    "mr", "mrs", "ms", "miss", "dr", "the", "and",
+    "ltd", "limited", "pvt", "private", "llp", "plc", "inc", "co", "company", "corp", "corporation"
+  ]
+}

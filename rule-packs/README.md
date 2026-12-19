@@ -43,3 +43,12 @@ and the recency limits (BS §9.6; ADR-0021). The API validates the pack on load 
 error. A pack is used for real clients only when the ACTIVE version of policy KYC-02 names its id,
 version and SHA-256 (ADR-0020); until then checklists report `production_ready = false`. A published
 version is never edited: changes come as a new version folder.
+
+## Client risk and sanctions screening packs (`rule-packs/kyc/risk/`, `rule-packs/kyc/sanctions/`)
+
+`kyc/risk/<version>/pack.json` holds the client risk factors, points per answer, bands, review
+periods and mandatory escalations (ADR-0022); `kyc/sanctions/<version>/pack.json` holds the
+sanctions sources and the name-matching settings (ADR-0023). Both are used for real clients only
+when the matching policies (RISK-01 to RISK-03, SAN-01) are ACTIVE and name the pack's SHA-256.
+The sanctions list files themselves are never stored in the repository (`.data/` is ignored);
+they are imported with `docs/runbooks/sanctions-list-import.md`.

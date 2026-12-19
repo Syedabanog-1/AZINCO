@@ -32,6 +32,7 @@ from azinco_api.policy.registry import router as policy_router
 from azinco_api.review.client_questions import router as client_questions_router
 from azinco_api.review.licences import router as licences_router
 from azinco_api.review.router import router as review_router
+from azinco_api.sanctions.router import router as sanctions_router
 
 
 def create_app(
@@ -89,6 +90,7 @@ def create_app(
     app.include_router(documents_router)
     app.include_router(kyc_router)
     app.include_router(risk_router)
+    app.include_router(sanctions_router)
 
     get_logger("azinco.api").info(
         "api.configured", environment=settings.env.value, docs=settings.docs_enabled

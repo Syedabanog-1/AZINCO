@@ -1,10 +1,14 @@
 """Client risk assessment API (Phase 1 Step 1.3c, migration 0016, ADR-0022).
 
-* `GET  /api/v1/tenants/{tenant_id}/risk` (`tenant:read`): the confirmed and the prepared
-  assessment, the values the KYC checklist gives today, the factors and options of the pack,
-  and whether the pack rests on approved policy.
+* `GET  /api/v1/tenants/{tenant_id}/risk` (`kyc:verify` or `review:second_approve`, verified
+  MFA): the confirmed and the prepared assessment, the values the KYC checklist and the sanctions
+  screening give today, the factors and options of the pack, and whether the pack rests on
+  approved policy. Reviewers only: a risk rating can reveal a sanctions or PEP concern, and
+  showing it to the client could amount to tipping off.
 * `POST .../risk/assessments` (`kyc:verify`, verified MFA): a reviewer answers the factors and
-  raises any mandatory escalation by hand; the engine computes the score, bands and escalations.
+  raises any mandatory escalation by hand; the current sanctions screening (Step 1.3d) adds
+  `possible_sanctions_match` / `confirmed_sanctions_prohibition` itself and these cannot be
+  left out; the engine computes the score, bands and escalations.
   A newer prepared assessment replaces an older one.
 * `POST .../risk/assessments/{id}/confirm` (`kyc:verify` or `review:second_approve`, verified MFA):
   confirms it. A high final band needs a second reviewer who did not prepare it; an incomplete
@@ -47,6 +51,7 @@ from azinco_api.kyc.risk import (
     derive_from_checklist,
     load_risk_pack,
 )
+from azinco_api.sanctions.router import screening_flags
 
 router = APIRouter(
     prefix="/api/v1/tenants/{tenant_id}/risk",
@@ -55,7 +60,6 @@ router = APIRouter(
 )
 
 Factory = Annotated[async_sessionmaker[AsyncSession], Depends(get_session_factory)]
-Reader = Annotated[Principal, Depends(require_tenant_permission(Permission.TENANT_READ))]
 Assessor = Annotated[Principal, Depends(require_tenant_permission(Permission.KYC_VERIFY))]
 SignedIn = Annotated[Principal, Depends(require_mfa_satisfied)]
 
@@ -157,6 +161,7 @@ async def _derived(s: AsyncSession, tenant_id: uuid.UUID) -> dict[str, Any]:
         "values": values,
         "escalations": raised,
         "outstanding_required": outstanding,
+        "screening_flags": await screening_flags(s),
     }
 
 
@@ -229,13 +234,25 @@ async def _state(s: AsyncSession, pack: RiskPack, tenant_id: uuid.UUID) -> dict[
             "escalations": derived["escalations"],
             "outstanding_required": derived["outstanding_required"],
         },
+        "from_screening": {"escalations": derived["screening_flags"]},
         "pack": _pack_out(pack),
         "policy_basis": await risk_production_basis(s, pack),
     }
 
 
+def _require_reviewer(principal: Principal, tenant_id: uuid.UUID) -> None:
+    perms = tenant_permissions(principal.roles_in(tenant_id))
+    if Permission.KYC_VERIFY not in perms and Permission.SECOND_REVIEW_APPROVE not in perms:
+        raise ProblemHTTPException(404, "Not found.", "not_found")
+    if not principal.mfa_verified:
+        raise ProblemHTTPException(
+            403, "This action needs a verified MFA session.", "mfa_step_up_required"
+        )
+
+
 @router.get("")
-async def get_risk(tenant_id: uuid.UUID, principal: Reader, factory: Factory) -> dict[str, Any]:
+async def get_risk(tenant_id: uuid.UUID, principal: SignedIn, factory: Factory) -> dict[str, Any]:
+    _require_reviewer(principal, tenant_id)
     pack = _pack()
     async with tenant_session(factory, tenant_id, principal.user_id) as s:
         return await _state(s, pack, tenant_id)
@@ -250,11 +267,12 @@ async def prepare_assessment(
         async with tenant_session(factory, tenant_id, principal.user_id) as s:
             derived = await _derived(s, tenant_id)
             try:
+                flags = sorted(set(payload.flags) | set(derived["screening_flags"]))
                 result = assess(
                     pack,
                     payload.answers,
                     derived["values"],
-                    payload.flags,
+                    flags,
                     derived["escalations"],
                 )
             except RiskInputError as exc:
@@ -294,7 +312,7 @@ async def prepare_assessment(
                                 {k: v for k, v in payload.answers.items() if v is not None},
                                 sort_keys=True,
                             ),
-                            "flags": sorted(set(payload.flags)),
+                            "flags": flags,
                             "scores": json.dumps([asdict(f) for f in result.factors]),
                             "total": result.total,
                             "sb": result.score_band,
@@ -338,13 +356,7 @@ async def prepare_assessment(
 async def confirm_assessment(
     tenant_id: uuid.UUID, assessment_id: uuid.UUID, principal: SignedIn, factory: Factory
 ) -> dict[str, Any]:
-    perms = tenant_permissions(principal.roles_in(tenant_id))
-    if Permission.KYC_VERIFY not in perms and Permission.SECOND_REVIEW_APPROVE not in perms:
-        raise ProblemHTTPException(404, "Not found.", "not_found")
-    if not principal.mfa_verified:
-        raise ProblemHTTPException(
-            403, "This action needs a verified MFA session.", "mfa_step_up_required"
-        )
+    _require_reviewer(principal, tenant_id)
     try:
         async with tenant_session(factory, tenant_id, principal.user_id) as s:
             current = (

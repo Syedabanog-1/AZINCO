@@ -88,8 +88,11 @@ def test_missing_kyc_escalates_and_needs_a_second_reviewer(
     tenant_id, _ = _company(owner)
     _reviewer(rev, tenant_id)
 
-    state = owner.get(_risk(tenant_id)).json()
+    # The client never sees a risk rating (it can reveal a sanctions or PEP concern).
+    assert owner.get(_risk(tenant_id)).status_code == 404
+    state = rev.get(_risk(tenant_id)).json()
     assert state["confirmed"] is None and state["prepared"] is None
+    assert state["from_screening"] == {"escalations": []}
     assert state["from_checklist"]["values"] == {
         "ownership_complexity": "simple",
         "identity_verification": "incomplete",
@@ -124,7 +127,7 @@ def test_missing_kyc_escalates_and_needs_a_second_reviewer(
     today = datetime.now(UTC).date()
     due = date.fromisoformat(done["next_review_due"])
     assert (due.year * 12 + due.month) - (today.year * 12 + today.month) == 6
-    assert owner.get(_risk(tenant_id)).json()["confirmed"]["id"] == a["id"]
+    assert second.get(_risk(tenant_id)).json()["confirmed"]["id"] == a["id"]
 
 
 def test_complete_low_risk_is_confirmed_by_the_reviewer_and_goes_stale(
@@ -158,7 +161,7 @@ def test_complete_low_risk_is_confirmed_by_the_reviewer_and_goes_stale(
     b = _prepare(rev, tenant_id, answers={**LOW, "delivery_channel": "intermediary"}).json()
     _party(owner, tenant_id, full_name="New Director", roles=["director"])
     assert _generate(owner, tenant_id).status_code == 201
-    state = owner.get(_risk(tenant_id)).json()
+    state = rev.get(_risk(tenant_id)).json()
     assert state["prepared"]["stale"] is True and state["confirmed"]["stale"] is True
     r = _confirm(rev, tenant_id, b["id"])
     assert r.status_code == 409 and "replaced" in r.json()["detail"]
