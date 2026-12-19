@@ -242,7 +242,15 @@ def check_ledger(stack: Stack) -> list[Result]:
     ]
 
 
-APP_TABLES = 8  # tenants, users, memberships, platform_roles, sessions, tokens, entities, approvals
+# tenants, users, memberships, platform_roles, sessions, tokens, entities, approvals (0001-0005);
+# tenant_profiles, agreements, tenant_coa_selections, client_coa_mappings (0008);
+# opening_balance_uploads (0010); reviewer_licences (0011);
+# review_queries, journal_revisions (0012); documents (0013);
+# policies, policy_versions, policy_approvals (0014);
+# kyc_parties, kyc_checklists, kyc_checklist_items (0015); risk_assessments (0016);
+# sanctions_list_imports, sanctions_entries, sanctions_names, sanctions_screening_runs,
+# sanctions_screening_results (0017)
+APP_TABLES = 29
 LEDGER_TABLES = 5  # accounts, periods, journals, journal_lines, consumed_approvals
 
 

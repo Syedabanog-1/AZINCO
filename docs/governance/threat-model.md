@@ -37,7 +37,7 @@ tokens, DB passwords); tenant boundaries; model prompts/outputs; rule-pack conte
 | T2 | Silent tampering by a DB superuser | 2 | Hash chains on ledger and audit; `verify_chain()` run by `verify_stack` | tamper tests, `verify_stack` chain checks | M ⏳ external anchoring of chain heads |
 | T3 | Unbalanced or float-rounded books | 2,3 | Rules in code (Decimal) **and** DB (deferred constraint); floats rejected at API and rule packs | property tests (ledger, rules) | L |
 | T4 | Tampered rule pack changes tax | 2 | Packs in Git (reviewed PRs), activation gate, content hash in results, citations required | `test_engine.py`, CI rule-pack gate | M ⏳ DB registry + approvals (Phase 1) |
-| T5 | Malicious upload | 1,5 | ClamAV in stack (EICAR verified) | `verify_stack` | M ⏳ wired into upload flow (Phase 1) |
+| T5 | Malicious upload | 1,5 | Every upload streamed through ClamAV before anyone can open it, fail-closed; scan reads a server-only copy; allowlist + byte sniffing; exact-size signed form; quarantine is final (DB trigger) (ADR-0019) | `test_documents_api.py` (EICAR), `test_documents_unit.py`, `verify_stack` | L ⏳ scan moves to the worker (Step 1.8) |
 | R1 | User denies an action | all | Append-only, hash-chained audit in the same transaction (fail-closed); approvals snapshot name/role/time | `test_audit.py` | L (licence status `not_recorded` until GAP-REV-02) |
 | I1 | Tenant A reads tenant B | 2 | RLS ENABLE+FORCE on every tenant table; transaction-local context; composite FKs; 404 not 403 | isolation suite, `verify_stack` RLS counts | L |
 | I2 | Sensitive data sent to an LLM | 4,5 | Masking (emails, 9+ digit numbers) before the gateway; [MOCK] provider only in Phase 0 | `test_gateway.py` | M ⏳ provider DPAs (GAP-LEG-03) |
@@ -53,5 +53,4 @@ tokens, DB passwords); tenant boundaries; model prompts/outputs; rule-pack conte
 ## Follow-ups (tracked into Phase 1 backlog)
 
 mTLS between services · chain-head anchoring to WORM storage · per-tenant envelope encryption
-(ADR-0007) · edge rate limiting · DB rule-pack registry with approvals · upload scanning in the
-flow · provider DPAs before any real LLM call · digest-pinned CI dependencies.
+(ADR-0007) · edge rate limiting · DB rule-pack registry with approvals · provider DPAs before any real LLM call · digest-pinned CI dependencies.

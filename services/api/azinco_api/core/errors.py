@@ -65,10 +65,12 @@ async def http_exception_handler(request: Request, exc: Exception) -> JSONRespon
         detail = None
     headers = dict(exc.headers) if exc.headers else None
     code = getattr(exc, "code", None)
+    errors = getattr(exc, "errors", None)
     return problem_response(
         request,
         exc.status_code,
         detail,
+        errors=errors if isinstance(errors, list) else None,
         headers=headers,
         code=code if isinstance(code, str) else None,
     )

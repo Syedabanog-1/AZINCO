@@ -5,12 +5,17 @@ from __future__ import annotations
 import hmac
 import uuid
 from collections.abc import Awaitable, Callable
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import Depends, HTTPException, Request
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from azinco_api.auth.rbac import STEP_UP_PERMISSIONS, Permission, tenant_permissions
+from azinco_api.auth.rbac import (
+    STEP_UP_PERMISSIONS,
+    Permission,
+    platform_permissions,
+    tenant_permissions,
+)
 from azinco_api.auth.service import Principal, resolve_session
 from azinco_api.core.config import Settings
 
@@ -23,9 +28,16 @@ SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 class ProblemHTTPException(HTTPException):
     """HTTPException carrying a machine-readable `code` for the client (RFC 9457 extension)."""
 
-    def __init__(self, status_code: int, detail: str, code: str) -> None:
+    def __init__(
+        self,
+        status_code: int,
+        detail: str,
+        code: str,
+        errors: list[dict[str, Any]] | None = None,
+    ) -> None:
         super().__init__(status_code=status_code, detail=detail)
         self.code = code
+        self.errors = errors  # optional per-item problems (RFC 9457 `errors` member)
 
 
 def get_settings_dep(request: Request) -> Settings:
@@ -94,6 +106,28 @@ def require_tenant_permission(
         perms = tenant_permissions(principal.roles_in(tenant_id))
         if permission not in perms:
             # 404 rather than 403: do not confirm that another tenant exists.
+            raise ProblemHTTPException(404, "Not found.", "not_found")
+        if permission in STEP_UP_PERMISSIONS and not principal.mfa_verified:
+            raise ProblemHTTPException(
+                403, "This action needs a verified MFA session.", "mfa_step_up_required"
+            )
+        return principal
+
+    return _check
+
+
+def require_platform_permission(
+    permission: Permission,
+) -> Callable[..., Awaitable[Principal]]:
+    """Dependency factory: the principal must hold the platform-level `permission`.
+
+    404 for everyone else, so platform routes are not advertised; sensitive ones need step-up MFA.
+    """
+
+    async def _check(
+        principal: Annotated[Principal, Depends(require_mfa_satisfied)],
+    ) -> Principal:
+        if permission not in platform_permissions(principal.platform_roles):
             raise ProblemHTTPException(404, "Not found.", "not_found")
         if permission in STEP_UP_PERMISSIONS and not principal.mfa_verified:
             raise ProblemHTTPException(

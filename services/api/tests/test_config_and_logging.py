@@ -31,6 +31,7 @@ def test_settings_read_from_environment(monkeypatch: pytest.MonkeyPatch) -> None
     monkeypatch.setenv("S3_SECRET_KEY", "s" * 20)
     monkeypatch.setenv("AZINCO_LOG_LEVEL", "debug")
     monkeypatch.setenv("AZINCO_MFA_ENCRYPTION_KEY", "Y2VJd3l6cHJ0b3lJdlE5bmlHdmJ4S2hQUTN0d3VmM0E=")
+    monkeypatch.setenv("S3_SSE", "aws:kms")
     s = Settings()
     assert s.env is Environment.DEV
     assert s.log_level == "DEBUG"
@@ -88,9 +89,26 @@ def test_placeholder_secret_rejected_outside_local(env: Environment) -> None:
         make_settings(env=env, s3_secret_key=SecretStr("change-me-secret-key"))
 
 
+def test_placeholder_ledger_token_rejected_outside_local() -> None:
+    with pytest.raises(ValidationError, match="AZINCO_LEDGER_API_TOKEN"):
+        make_settings(
+            env=Environment.PROD, ledger_api_token=SecretStr("change-me-ledger-api-token")
+        )
+    assert make_settings(env=Environment.PROD, ledger_api_token=None).ledger_api_token is None
+
+
 def test_mfa_key_required_outside_local() -> None:
     with pytest.raises(ValidationError, match="AZINCO_MFA_ENCRYPTION_KEY"):
         make_settings(env=Environment.PROD, mfa_encryption_key=None)
+
+
+def test_encryption_at_rest_required_outside_local() -> None:
+    with pytest.raises(ValidationError, match="S3_SSE"):
+        make_settings(env=Environment.PROD, s3_sse=None)
+    with pytest.raises(ValidationError):
+        make_settings(s3_sse="none")
+    assert make_settings(env=Environment.LOCAL, s3_sse=None).s3_sse is None
+    assert make_settings(env=Environment.LOCAL, s3_sse="  ").s3_sse is None
 
 
 def test_capture_mail_mode_rejected_outside_local() -> None:

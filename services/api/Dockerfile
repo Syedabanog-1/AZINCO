@@ -20,6 +20,8 @@ COPY services/api/azinco_api ./azinco_api
 FROM base AS runtime
 # Cache mount: downloads survive between builds (helps on slow or unstable connections).
 RUN --mount=type=cache,target=/root/.cache/pip pip install /src/py-common /src/rule-engine .
+COPY rule-packs ./rule-packs
+ENV AZINCO_RULE_PACKS_DIR=/app/rule-packs
 USER azinco
 EXPOSE 8000
 HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=6 \
@@ -28,7 +30,11 @@ HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=6 \
 CMD ["uvicorn", "azinco_api.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--no-access-log", "--proxy-headers", "--forwarded-allow-ips", "127.0.0.1"]
 
 FROM base AS dev
-RUN --mount=type=cache,target=/root/.cache/pip pip install "/src/py-common[dev]" "/src/rule-engine[dev]" ".[dev]"
+# The Ledger Service package, so the end-to-end tests run the real ledger in-process against the
+# same PostgreSQL (test image only; the runtime API image never contains ledger code).
+COPY services/ledger/pyproject.toml services/ledger/README.md /src/ledger/
+COPY services/ledger/azinco_ledger /src/ledger/azinco_ledger
+RUN --mount=type=cache,target=/root/.cache/pip pip install "/src/py-common[dev]" "/src/rule-engine[dev]" "/src/ledger" ".[dev]"
 COPY services/api/tests ./tests
 COPY packages/py-common/tests ./common_tests
 # Rule engine tests (+ [MOCK] fixtures) and the governed rule-packs folder (empty until sourced).

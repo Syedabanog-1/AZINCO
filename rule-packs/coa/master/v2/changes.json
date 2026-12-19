@@ -1,0 +1,160 @@
+{
+  "from_version": "v1",
+  "to_version": "v2",
+  "prepared_by": "AZINCO engineering (draft for the Reviewer of Record)",
+  "prepared_on": "2026-12-03",
+  "new_accounts": [
+    {
+      "after": "41007",
+      "row": [
+        "41008",
+        "Service charge income",
+        "Revenue",
+        "Operating revenue",
+        "Profit or loss",
+        "Revenue",
+        "Cr",
+        "If applicable",
+        "S Revenue",
+        "Service charges billed to tenants or occupiers (mall / property)."
+      ],
+      "reason": "BS §6.2 mall / property extension lists service charges; v1 had no income account for them."
+    },
+    {
+      "after": "51009",
+      "row": [
+        "51010",
+        "Production overhead incurred",
+        "Cost of revenue",
+        "Direct costs",
+        "Profit or loss",
+        "Cost of revenue",
+        "Dr",
+        "If applicable",
+        "T Direct costs",
+        "Collects factory overhead before absorption; the absorbed amount is credited to 51009 and carried to inventory."
+      ],
+      "reason": "BS §6.2 factory extension lists production overhead; v1 had only the absorption account 51009 and no account to collect the overhead."
+    },
+    {
+      "after": "51010",
+      "row": [
+        "51011",
+        "Common-area maintenance costs",
+        "Cost of revenue",
+        "Direct costs",
+        "Profit or loss",
+        "Cost of revenue",
+        "Dr",
+        "If applicable",
+        "T Direct costs",
+        "Costs of shared areas recovered from tenants through service charges (mall / property)."
+      ],
+      "reason": "BS §6.2 mall / property extension lists common-area maintenance; in v1 it could only go to general repairs (61203)."
+    },
+    {
+      "after": "11612",
+      "row": [
+        "11613",
+        "Intercompany receivables - current",
+        "Assets",
+        "Other receivables and advances",
+        "Current assets",
+        "Trade and other receivables",
+        "Dr",
+        "If applicable",
+        "C Receivables",
+        "Balances with entities of the same group; eliminated on consolidation. Other related parties use 11611."
+      ],
+      "reason": "BS §6.2 corporate extension lists inter-company balances and consolidation; they must be kept apart from other related parties so they can be eliminated."
+    },
+    {
+      "after": "21807",
+      "row": [
+        "21808",
+        "Intercompany payables - current",
+        "Liabilities",
+        "Short-term borrowings and financing",
+        "Current liabilities",
+        "Current borrowings and financing",
+        "Cr",
+        "If applicable",
+        "N Borrowings",
+        "Balances with entities of the same group; eliminated on consolidation. Other related parties use 21807."
+      ],
+      "reason": "Same as 11613, for amounts owed to group entities."
+    }
+  ],
+  "posting_notes": [
+    {
+      "code": "12002",
+      "note": "Includes raw materials of manufacturers.",
+      "reason": "Confirms where factory raw materials go (BS §6.2 factory extension)."
+    },
+    {
+      "code": "51201",
+      "note": "Includes stock shrinkage found at stock counts.",
+      "reason": "Confirms where retail stock shrinkage goes (BS §6.2 retail extension)."
+    },
+    {
+      "code": "21402",
+      "note": "Includes tenant security deposits (mall / property).",
+      "reason": "Confirms where tenant deposits go (BS §6.2 mall / property extension)."
+    }
+  ],
+  "onboarding_rules": {
+    "explanation": "Accounts added automatically at onboarding from the client's profile, on top of the Core list. They answer the v1 finding that Core has no equity or tax accounts: the right accounts depend on the entity type and on sales-tax registration, so they are required by rule rather than made Core for everyone (Setup Guide step 6: tax treatment by registration, not by GL name).",
+    "entity_type": {
+      "company": [
+        "31001",
+        "31009",
+        "21606",
+        "81001"
+      ],
+      "sole_proprietor": [
+        "31005",
+        "31006"
+      ],
+      "partnership": [
+        "31007",
+        "31008"
+      ]
+    },
+    "sales_tax_registered": [
+      "12201",
+      "21601",
+      "21602"
+    ],
+    "business_type": {
+      "shop": [
+        "12001",
+        "51001",
+        "51201",
+        "22205"
+      ],
+      "factory": [
+        "12002",
+        "12003",
+        "12004",
+        "51002",
+        "51003",
+        "51010",
+        "51009",
+        "51205"
+      ],
+      "mall": [
+        "41006",
+        "41008",
+        "51011",
+        "21402"
+      ],
+      "corporate": [
+        "11611",
+        "21807",
+        "11613",
+        "21808"
+      ],
+      "other": []
+    }
+  }
+}

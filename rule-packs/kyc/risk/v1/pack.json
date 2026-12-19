@@ -1,0 +1,98 @@
+{
+  "pack_id": "azinco-client-risk",
+  "version": "v1",
+  "status": "draft",
+  "prepared_on": "2026-12-19",
+  "policy_codes": ["RISK-01", "RISK-02", "RISK-03"],
+  "approvals_required": ["founder"],
+  "note": "Proposed client risk scoring. Not approved. The platform uses this pack for development and testing only until RISK-01, RISK-02 and RISK-03 are active with the same weights, bands, review periods and escalations.",
+  "factors": [
+    {
+      "code": "jurisdiction",
+      "title": "Jurisdiction",
+      "weight": 20,
+      "options": [
+        {"code": "standard", "title": "No connection to a higher-risk country", "points": 0},
+        {"code": "increased_monitoring", "title": "Connection to a country under FATF increased monitoring", "points": 10},
+        {"code": "high_risk", "title": "Connection to a country subject to an FATF call for action, or a comprehensively sanctioned country", "points": 20}
+      ]
+    },
+    {
+      "code": "business_nature",
+      "title": "Nature of the business",
+      "weight": 20,
+      "options": [
+        {"code": "standard", "title": "Ordinary trading, manufacturing or services", "points": 0},
+        {"code": "cash_intensive", "title": "Cash-intensive business", "points": 10},
+        {"code": "higher_risk_sector", "title": "Higher-risk sector (for example real estate dealing, precious metals and stones, money service businesses)", "points": 20}
+      ]
+    },
+    {
+      "code": "ownership_complexity",
+      "title": "Ownership and control structure",
+      "weight": 15,
+      "derived": true,
+      "options": [
+        {"code": "simple", "title": "Owned and controlled directly by identified individuals", "points": 0},
+        {"code": "layered", "title": "One or more owners are companies or other legal persons", "points": 8},
+        {"code": "complex", "title": "Beneficial ownership unresolved or the structure is opaque", "points": 15}
+      ]
+    },
+    {
+      "code": "identity_verification",
+      "title": "Identity verification",
+      "weight": 15,
+      "derived": true,
+      "options": [
+        {"code": "verified", "title": "All required identity documents verified", "points": 0},
+        {"code": "verified_remote", "title": "Verified, with all parties onboarded remotely", "points": 5},
+        {"code": "incomplete", "title": "Required identity documents outstanding", "points": 15}
+      ]
+    },
+    {
+      "code": "transactions_source_of_funds",
+      "title": "Transactions and source of funds",
+      "weight": 15,
+      "options": [
+        {"code": "explained", "title": "Expected activity and source of funds explained and consistent", "points": 0},
+        {"code": "partly_explained", "title": "Partly explained, or unusual volumes for the business", "points": 8},
+        {"code": "unexplained", "title": "Source of funds not explained", "points": 15}
+      ]
+    },
+    {
+      "code": "pep_adverse_media",
+      "title": "Politically exposed persons and adverse media",
+      "weight": 10,
+      "options": [
+        {"code": "none", "title": "No PEP connection and no relevant adverse media", "points": 0},
+        {"code": "minor_adverse_media", "title": "Minor or historic adverse media", "points": 5},
+        {"code": "pep_or_material_media", "title": "PEP, close associate or family member, or material adverse media", "points": 10}
+      ]
+    },
+    {
+      "code": "delivery_channel",
+      "title": "Delivery channel",
+      "weight": 5,
+      "options": [
+        {"code": "direct", "title": "Client deals with AZINCO directly", "points": 0},
+        {"code": "intermediary", "title": "Introduced or represented by an intermediary", "points": 5}
+      ]
+    }
+  ],
+  "missing_information_scores_zero": false,
+  "bands": {"low": [0, 29], "medium": [30, 59], "high": [60, 100]},
+  "periodic_review_months": {"low": 24, "medium": 12, "high": 6},
+  "high_risk_needs_second_reviewer": true,
+  "escalation_sets_band": "high",
+  "escalations": [
+    {"code": "possible_sanctions_match", "title": "Possible sanctions match", "source": "input"},
+    {"code": "confirmed_sanctions_prohibition", "title": "Confirmed sanctions prohibition", "source": "input", "prohibits": true},
+    {"code": "suspected_identity_fraud", "title": "Suspected identity fraud", "source": "input"},
+    {"code": "unresolved_beneficial_ownership", "title": "Unresolved beneficial ownership", "source": "checklist"},
+    {"code": "foreign_pep", "title": "Foreign politically exposed person", "source": "input"},
+    {"code": "domestic_or_io_pep", "title": "Domestic or international-organisation politically exposed person", "source": "input"},
+    {"code": "prohibited_activity", "title": "Prohibited activity", "source": "input", "prohibits": true},
+    {"code": "suspicious_source_of_funds", "title": "Suspicious source of funds", "source": "input"},
+    {"code": "missing_mandatory_kyc", "title": "Mandatory KYC documents missing", "source": "checklist"}
+  ]
+}

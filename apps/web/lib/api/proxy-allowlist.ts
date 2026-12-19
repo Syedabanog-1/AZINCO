@@ -1,8 +1,30 @@
 // Paths the browser may reach on the API through the same-origin proxy (/api/v1/...).
+// Each pattern is anchored and names exact segments; identifiers must be lowercase UUIDs.
+const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+
 export const PROXY_ALLOWED: readonly RegExp[] = [
   /^auth\/(register|verify-email|login|logout|mfa\/setup|mfa\/confirm)$/,
   /^me$/,
-  /^tenants\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
+  /^me\/reviewer-licences$/,
+  new RegExp(`^tenants\\/${UUID}$`),
+  /^onboarding\/(status|start|profile|engagement-letter|sign-agreement)$/,
+  // Reviewer of Record workspace (ADR-0018). Access is enforced by the API (RBAC, MFA, RLS).
+  new RegExp(`^tenants\\/${UUID}\\/review\\/(journals|periods|queries|accounts)$`),
+  new RegExp(`^tenants\\/${UUID}\\/review\\/journals\\/${UUID}$`),
+  new RegExp(
+    `^tenants\\/${UUID}\\/review\\/journals\\/${UUID}\\/(approve|reject|ask-client|escalate|edit)$`,
+  ),
+  new RegExp(`^tenants\\/${UUID}\\/review\\/queries\\/${UUID}\\/resolve$`),
+  // The client's inbox of reviewer questions (TENANT_READ to read, TENANT_MANAGE to answer).
+  new RegExp(`^tenants\\/${UUID}\\/questions$`),
+  new RegExp(`^tenants\\/${UUID}\\/questions\\/${UUID}\\/answer$`),
+  // Client documents (ADR-0019): upload permission to start/complete, read permission to list/link.
+  new RegExp(`^tenants\\/${UUID}\\/documents$`),
+  new RegExp(`^tenants\\/${UUID}\\/documents\\/${UUID}$`),
+  new RegExp(`^tenants\\/${UUID}\\/documents\\/${UUID}\\/(complete|download-link)$`),
+  // Licence officers (platform:reviewer_licences_manage, step-up MFA).
+  /^platform\/reviewer-licences$/,
+  new RegExp(`^platform\\/reviewer-licences\\/${UUID}\\/(verify|revoke)$`),
 ];
 
 export function isProxyAllowed(path: string): boolean {

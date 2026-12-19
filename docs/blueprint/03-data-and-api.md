@@ -118,8 +118,8 @@ State transitions are enforced by a **transition table in code + a DB trigger** 
 ### Chart of accounts & ledger (schema `ledger` for journals)
 | Table | Key columns | Label |
 |---|---|---|
-| `coa_templates` | id, jurisdiction, business_type, version, accounts jsonb | [Source] BS §6.2 |
-| `accounts` | id, tenant_id, entity_id, code, name, class (`asset/liability/equity/revenue/cogs/opex/other/tax`), parent_id, is_suspense, currency, active | [Source] BS §6.2, §6.4(5) |
+| `coa_templates` | id, jurisdiction, business_type, version, accounts jsonb — **deferred:** master template v1 is versioned in `rule-packs/coa/master/v1` and validated in code until per-jurisdiction templates exist (ADR-0017) | [Source] BS §6.2 |
+| `accounts` | id, tenant_id, entity_id, code, name, class (`asset/liability/equity/revenue/cogs/opex/other/tax/clearing`; `clearing` added by migration 0007, ADR-0017), parent_id, is_suspense, currency, active | [Source] BS §6.2, §6.4(5) |
 | `accounting_periods` | id, tenant_id, entity_id, start, end, status (`open/locked/reopened/migrated`), locked_by, locked_at | [Source] BS §6.5, §6.9 |
 | `journals` | id, tenant_id, entity_id, period_id, journal_no (per entity seq), date, description, status (`draft/posted/reversed`), source (`agent/manual/opening/reversal`), reverses_id, approval_id, auto_rule_id, task_id, created_by_actor, content_hash, prev_hash, row_hash, posted_at | [Source] BS §8.4 |
 | `journal_lines` | id, journal_id, tenant_id, line_no, account_id, debit, credit, currency, fx_rate, base_debit, base_credit (PKR), tax_code, document_id, extraction_field_id, rule_version_id, evidence_type (`extraction/manual_with_approval/opening/system_calc`), memo | [Source] BS §6.4(1) |

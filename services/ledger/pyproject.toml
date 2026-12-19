@@ -26,6 +26,7 @@ dev = [
   "mypy>=1.13",
   "asyncpg-stubs>=0.30",
   "ruff>=0.8",
+  "openpyxl>=3.1",  # compare_workbook.py, exercised by tests/test_coa.py
 ]
 
 [tool.hatch.build.targets.wheel]

@@ -1,0 +1,101 @@
+{
+  "template_id": "azinco-master-coa",
+  "version": "v2",
+  "title": "AZINCO General Chart of Accounts",
+  "provided_by": "Derived from v1 (Aun Ali Zaidi, FCMA) by AZINCO engineering; see changes.json",
+  "provided_on": "2026-12-03",
+  "decision": "DEC-15 (v2 proposal)",
+  "status": "draft",
+  "status_note": "Draft. Not usable for client onboarding until the Reviewer of Record approves it (BS §8.7). v1 stays in use meanwhile.",
+  "source_file": "source/General_Chart_of_Accounts.xlsx",
+  "source_sha256": "fab9f3030e185bdab9e5556522098acc7b1851962b18eea40d07fc98176955a8",
+  "accounts_file": "accounts.csv",
+  "account_count": 288,
+  "code_ranges": {
+    "1": "Assets",
+    "2": "Liabilities; Clearing (temporary control)",
+    "3": "Equity",
+    "4": "Revenue",
+    "5": "Cost of revenue",
+    "6": "Operating expenses",
+    "7": "Other income and expenses",
+    "8": "Income tax",
+    "9": "Memorandum (off-ledger)"
+  },
+  "ledger_class": {
+    "Assets": "asset",
+    "Liabilities": "liability",
+    "Equity": "equity",
+    "Revenue": "revenue",
+    "Cost of revenue": "cogs",
+    "Operating expenses": "opex",
+    "Other income and expenses": "other",
+    "Income tax": "tax",
+    "Clearing": "clearing",
+    "Memorandum": null
+  },
+  "suspense_codes": [
+    "22206"
+  ],
+  "changes_file": "changes.json",
+  "onboarding_rules": {
+    "entity_type": {
+      "company": [
+        "31001",
+        "31009",
+        "21606",
+        "81001"
+      ],
+      "sole_proprietor": [
+        "31005",
+        "31006"
+      ],
+      "partnership": [
+        "31007",
+        "31008"
+      ]
+    },
+    "sales_tax_registered": [
+      "12201",
+      "21601",
+      "21602"
+    ],
+    "business_type": {
+      "shop": [
+        "12001",
+        "51001",
+        "51201",
+        "22205"
+      ],
+      "factory": [
+        "12002",
+        "12003",
+        "12004",
+        "51002",
+        "51003",
+        "51010",
+        "51009",
+        "51205"
+      ],
+      "mall": [
+        "41006",
+        "41008",
+        "51011",
+        "21402"
+      ],
+      "corporate": [
+        "11611",
+        "21807",
+        "11613",
+        "21808"
+      ],
+      "other": []
+    }
+  },
+  "approval": {
+    "required_from": "Reviewer of Record",
+    "approved_by": null,
+    "licence": null,
+    "approved_on": null
+  }
+}

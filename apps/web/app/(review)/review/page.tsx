@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { PlannedInterfacePage } from "@/components/planned-interface";
-import { PLANNED } from "@/lib/content";
+import { ReviewHome } from "@/components/review/review-home";
 
-export const metadata: Metadata = { title: "Reviewer dashboard" };
+export const metadata: Metadata = { title: "Review queue" };
 
 export default function Page() {
-  return <PlannedInterfacePage plan={PLANNED.review} />;
+  return <ReviewHome />;
 }
