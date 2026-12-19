@@ -54,6 +54,7 @@ class Permission(enum.StrEnum):
     PLATFORM_KILL_SWITCH = "platform:kill_switch"
     PLATFORM_AUDIT_READ = "platform:audit_read"
     PLATFORM_REVIEWER_LICENCES_MANAGE = "platform:reviewer_licences_manage"
+    PLATFORM_POLICIES_MANAGE = "platform:policies_manage"
 
 
 P = Permission
@@ -154,11 +155,12 @@ PLATFORM_ROLE_PERMISSIONS: dict[PlatformRole, frozenset[Permission]] = {
             P.PLATFORM_KILL_SWITCH,
             P.PLATFORM_AUDIT_READ,
             P.PLATFORM_REVIEWER_LICENCES_MANAGE,
+            P.PLATFORM_POLICIES_MANAGE,
         }
     ),
     PlatformRole.AI_ENGINEER: frozenset({P.PLATFORM_MODEL_REGISTRY_PROPOSE}),
     PlatformRole.COMPLIANCE_OFFICER: frozenset(
-        {P.PLATFORM_AUDIT_READ, P.PLATFORM_REVIEWER_LICENCES_MANAGE}
+        {P.PLATFORM_AUDIT_READ, P.PLATFORM_REVIEWER_LICENCES_MANAGE, P.PLATFORM_POLICIES_MANAGE}
     ),
 }
 
@@ -184,6 +186,7 @@ STEP_UP_PERMISSIONS = frozenset(
         P.PLATFORM_PAYMENT_PROVIDERS_MANAGE,
         P.PLATFORM_KILL_SWITCH,
         P.PLATFORM_REVIEWER_LICENCES_MANAGE,
+        P.PLATFORM_POLICIES_MANAGE,
     }
 )
 
