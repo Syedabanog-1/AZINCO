@@ -31,7 +31,7 @@ from sqlalchemy import (
     func,
     text,
 )
-from sqlalchemy.dialects.postgresql import BYTEA, CITEXT, JSONB, UUID
+from sqlalchemy.dialects.postgresql import ARRAY, BYTEA, CITEXT, JSONB, UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 SCHEMA = "app"
@@ -645,3 +645,213 @@ class Document(Base):
     created_at: Mapped[datetime] = _created_at()
     upload_expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Policy(Base):
+    """One professional policy in the register, e.g. `KYC-02` (Step 1.3a, migration 0014)."""
+
+    __tablename__ = "policies"
+    __table_args__ = (UniqueConstraint("code", name="policies_code_key"),)
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    code: Mapped[str] = mapped_column(Text, nullable=False)
+    area: Mapped[str] = mapped_column(Text, nullable=False)
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = _created_at()
+
+
+class PolicyVersion(Base):
+    """Immutable content of one policy version and its approval stage (migration 0014)."""
+
+    __tablename__ = "policy_versions"
+    __table_args__ = (
+        UniqueConstraint("policy_id", "version", name="uq_policy_versions_number"),
+        Index(
+            "uq_policy_versions_one_active",
+            "policy_id",
+            unique=True,
+            postgresql_where=text("status = 'active'"),
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    policy_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("policies.id", ondelete="RESTRICT"), nullable=False
+    )
+    version: Mapped[int] = mapped_column(Integer, nullable=False)
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default="draft")
+    content: Mapped[dict[str, object]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
+    source_ref: Mapped[str] = mapped_column(Text, nullable=False)
+    change_note: Mapped[str | None] = mapped_column(Text)
+    required_approvals: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False)
+    effective_from: Mapped[date | None] = mapped_column(Date)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT")
+    )
+    created_at: Mapped[datetime] = _created_at()
+    submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    activated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    superseded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class PolicyApproval(Base):
+    """Insert-only evidence of one approver's decision on a policy version (migration 0014)."""
+
+    __tablename__ = "policy_approvals"
+    __table_args__ = (Index("ix_policy_approvals_version", "policy_version_id"),)
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    policy_version_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("policy_versions.id", ondelete="RESTRICT"), nullable=False
+    )
+    approval_kind: Mapped[str] = mapped_column(Text, nullable=False)
+    decision: Mapped[str] = mapped_column(Text, nullable=False)
+    approver_name: Mapped[str] = mapped_column(Text, nullable=False)
+    approver_organisation: Mapped[str | None] = mapped_column(Text)
+    evidence_ref: Mapped[str] = mapped_column(Text, nullable=False)
+    evidence_sha256: Mapped[str] = mapped_column(CHAR(64), nullable=False)
+    signed_on: Mapped[date] = mapped_column(Date, nullable=False)
+    note: Mapped[str | None] = mapped_column(Text)
+    recorded_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT")
+    )
+    recorded_at: Mapped[datetime] = _created_at()
+
+
+class KycParty(Base):
+    """A person or organisation behind a client: owner, director, signatory (migration 0015)."""
+
+    __tablename__ = "kyc_parties"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "id", name="uq_kyc_parties_tenant_id_id"),
+        Index("ix_kyc_parties_tenant", "tenant_id"),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    tenant_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False
+    )
+    party_kind: Mapped[str] = mapped_column(Text, nullable=False)
+    full_name: Mapped[str] = mapped_column(Text, nullable=False)
+    roles: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False)
+    ownership_percent: Mapped[Decimal | None] = mapped_column(Numeric(7, 4))
+    has_control: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="false")
+    nationality: Mapped[str | None] = mapped_column(CHAR(2))
+    created_by: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
+    )
+    created_at: Mapped[datetime] = _created_at()
+    updated_at: Mapped[datetime] = _updated_at()
+    removed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class KycChecklist(Base):
+    """One generated KYC document checklist, stamped with its document pack (migration 0015)."""
+
+    __tablename__ = "kyc_checklists"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "id", name="uq_kyc_checklists_tenant_id_id"),
+        Index(
+            "uq_kyc_checklists_one_open",
+            "tenant_id",
+            unique=True,
+            postgresql_where=text("status = 'open'"),
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    tenant_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False
+    )
+    jurisdiction: Mapped[str] = mapped_column(CHAR(2), nullable=False)
+    client_type: Mapped[str] = mapped_column(Text, nullable=False)
+    pack_id: Mapped[str] = mapped_column(Text, nullable=False)
+    pack_version: Mapped[str] = mapped_column(Text, nullable=False)
+    pack_sha256: Mapped[str] = mapped_column(CHAR(64), nullable=False)
+    facts: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False)
+    beneficial_owners: Mapped[list[uuid.UUID]] = mapped_column(
+        ARRAY(UUID(as_uuid=True)), nullable=False, server_default=text("'{}'")
+    )
+    bo_rule: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False)
+    escalations: Mapped[list[object]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'[]'::jsonb")
+    )
+    production_ready: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default="open")
+    generated_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT")
+    )
+    generated_at: Mapped[datetime] = _created_at()
+    superseded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class KycChecklistItem(Base):
+    """One document requirement of a checklist, for the client or one party (migration 0015).
+
+    The life cycle (submit, verify, reject, accept an alternative) is enforced by the trigger
+    `app.kyc_item_guard()`; only a reviewer of the tenant decides, never the submitter.
+    """
+
+    __tablename__ = "kyc_checklist_items"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "checklist_id"],
+            ["kyc_checklists.tenant_id", "kyc_checklists.id"],
+            name="fk_kyc_items_checklist",
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "party_id"],
+            ["kyc_parties.tenant_id", "kyc_parties.id"],
+            name="fk_kyc_items_party",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "document_id"],
+            ["documents.tenant_id", "documents.id"],
+            name="fk_kyc_items_document",
+            ondelete="RESTRICT",
+        ),
+        UniqueConstraint(
+            "checklist_id",
+            "requirement_code",
+            "party_id",
+            name="uq_kyc_items_requirement",
+            postgresql_nulls_not_distinct=True,
+        ),
+        Index("ix_kyc_items_checklist", "checklist_id", "position"),
+        Index("ix_kyc_items_tenant", "tenant_id"),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    tenant_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    checklist_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    requirement_code: Mapped[str] = mapped_column(Text, nullable=False)
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    party_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    requirement_state: Mapped[str] = mapped_column(Text, nullable=False)
+    basis: Mapped[str] = mapped_column(Text, nullable=False)
+    recency: Mapped[str | None] = mapped_column(Text)
+    accepted_forms: Mapped[list[str]] = mapped_column(
+        ARRAY(Text), nullable=False, server_default=text("'{}'")
+    )
+    source: Mapped[str] = mapped_column(Text, nullable=False)
+    position: Mapped[int] = mapped_column(Integer, nullable=False)
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default="missing")
+    document_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    submitted_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT")
+    )
+    submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    decided_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT")
+    )
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    decision_note: Mapped[str | None] = mapped_column(Text)
+    issued_on: Mapped[date | None] = mapped_column(Date)
+    expires_on: Mapped[date | None] = mapped_column(Date)
+    carried_from: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("kyc_checklist_items.id", ondelete="RESTRICT")
+    )

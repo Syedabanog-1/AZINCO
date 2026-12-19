@@ -34,3 +34,12 @@ A workbook returned with changes is first checked with
 cell and any template rule the received file breaks. The new version is then built with
 `derive_version.py` from `changes.json` (new accounts, name changes, posting notes, profile rules)
 and exported with `import_xlsx.py`; the received file is kept unchanged under `<version>/received/`.
+
+## KYC document packs (`rule-packs/kyc/`)
+
+`kyc/documents/<version>/pack.json` lists, per jurisdiction and client type, the documents a client
+provides before acceptance, which parties need identity documents, the beneficial-ownership test
+and the recency limits (BS §9.6; ADR-0021). The API validates the pack on load and refuses it on any
+error. A pack is used for real clients only when the ACTIVE version of policy KYC-02 names its id,
+version and SHA-256 (ADR-0020); until then checklists report `production_ready = false`. A published
+version is never edited: changes come as a new version folder.

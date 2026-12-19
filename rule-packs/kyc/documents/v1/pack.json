@@ -1,0 +1,159 @@
+{
+  "pack_id": "azinco-kyc-documents",
+  "version": "v1",
+  "status": "draft",
+  "prepared_on": "2026-12-19",
+  "policy_codes": ["KYC-01", "KYC-02", "KYC-03", "KYC-05"],
+  "approvals_required": ["counsel", "founder"],
+  "note": "Proposed client document lists for Pakistan and the United Kingdom. Not approved. The platform uses this pack for development and testing only until policy KYC-02 is active with this pack's id, version and SHA-256.",
+  "recency": {
+    "identity_must_be_unexpired": true,
+    "registry_extract_max_age_days": 90,
+    "proof_of_address_max_age_days": 90
+  },
+  "beneficial_ownership": {
+    "threshold_percent": "25",
+    "effective_control_regardless_of_percent": true,
+    "trace_indirect_ownership": true,
+    "by_jurisdiction": {
+      "GB": {
+        "comparison": "gt",
+        "source": "Money Laundering, Terrorist Financing and Transfer of Funds (Information on the Payer) Regulations 2017, reg. 5",
+        "confirmed": true
+      },
+      "PK": {
+        "comparison": "gte",
+        "source": "SECP AML/CFT/CPF Regulations 2020 (as amended); wording of the threshold to be confirmed by Counsel",
+        "confirmed": false
+      }
+    }
+  },
+  "jurisdictions": {
+    "PK": {
+      "name": "Pakistan",
+      "identity_forms": [
+        "NADRA CNIC or SNIC (Pakistani nationals)",
+        "NADRA NICOP (overseas Pakistanis)",
+        "Passport (foreign nationals)"
+      ],
+      "client_types": {
+        "individual": {
+          "title": "Individual",
+          "requirements": [
+            {"code": "PK.ID", "title": "Identity document", "subject": "party", "roles": ["individual"], "state": "required", "recency": "identity", "source": "KYC-01"},
+            {"code": "PK.IND.NTN", "title": "FBR NTN registration", "subject": "client", "state": "conditional", "condition": "income_tax_registered", "if_false": "not_applicable", "source": "KYC-01"}
+          ]
+        },
+        "sole_proprietor": {
+          "title": "Sole proprietorship",
+          "requirements": [
+            {"code": "PK.ID", "title": "Identity document of the proprietor", "subject": "party", "roles": ["proprietor", "authorised_signatory"], "state": "required", "recency": "identity", "source": "KYC-01"},
+            {"code": "PK.SP.BUSINESS", "title": "Evidence that the business operates", "subject": "client", "state": "required", "recency": "proof_of_address", "accepted_forms": ["FBR registration record showing the business name", "Trade or municipal licence", "Utility bill for the business premises"], "source": "KYC-02"},
+            {"code": "PK.SP.NTN", "title": "FBR NTN registration", "subject": "client", "state": "conditional", "condition": "income_tax_registered", "if_false": "registration_pending", "source": "KYC-01"},
+            {"code": "PK.STRN", "title": "Sales tax registration (STRN) certificate", "subject": "client", "state": "conditional", "condition": "sales_tax_registered", "if_false": "not_applicable", "source": "Sales Tax Act 1990"}
+          ]
+        },
+        "partnership": {
+          "title": "Partnership firm",
+          "requirements": [
+            {"code": "PK.ID", "title": "Identity document", "subject": "party", "roles": ["partner", "authorised_signatory"], "state": "required", "recency": "identity", "source": "KYC-01"},
+            {"code": "PK.FIRM.DEED", "title": "Partnership deed", "subject": "client", "state": "required", "source": "Partnership Act 1932"},
+            {"code": "PK.FIRM.REGISTRATION", "title": "Certificate of registration issued by the Registrar of Firms", "subject": "client", "state": "conditional", "condition": "firm_registered", "if_false": "not_applicable", "source": "Partnership Act 1932"},
+            {"code": "PK.FIRM.AUTHORITY", "title": "Authority letter signed by all partners naming the authorised signatory", "subject": "client", "state": "required", "source": "KYC-02"},
+            {"code": "PK.FIRM.NTN", "title": "FBR NTN registration of the firm", "subject": "client", "state": "conditional", "condition": "income_tax_registered", "if_false": "registration_pending", "source": "KYC-01"},
+            {"code": "PK.STRN", "title": "Sales tax registration (STRN) certificate", "subject": "client", "state": "conditional", "condition": "sales_tax_registered", "if_false": "not_applicable", "source": "Sales Tax Act 1990"}
+          ]
+        },
+        "llp": {
+          "title": "Limited liability partnership",
+          "requirements": [
+            {"code": "PK.ID", "title": "Identity document", "subject": "party", "roles": ["member", "beneficial_owner", "authorised_signatory"], "state": "required", "recency": "identity", "source": "KYC-01, KYC-03"},
+            {"code": "PK.LLP.REGISTRATION", "title": "Certificate of registration of the LLP issued by SECP", "subject": "client", "state": "required", "source": "Limited Liability Partnership Act 2017"},
+            {"code": "PK.LLP.AGREEMENT", "title": "LLP agreement", "subject": "client", "state": "required", "source": "Limited Liability Partnership Act 2017"},
+            {"code": "PK.LLP.PARTNERS", "title": "Latest particulars of partners and designated partners filed with SECP", "subject": "client", "state": "required", "recency": "registry_extract", "source": "Limited Liability Partnership Act 2017"},
+            {"code": "PK.LLP.AUTHORITY", "title": "Resolution of the partners naming the authorised signatory", "subject": "client", "state": "required", "source": "KYC-02"},
+            {"code": "PK.LLP.NTN", "title": "FBR NTN registration of the LLP", "subject": "client", "state": "required", "source": "KYC-01"},
+            {"code": "PK.STRN", "title": "Sales tax registration (STRN) certificate", "subject": "client", "state": "conditional", "condition": "sales_tax_registered", "if_false": "not_applicable", "source": "Sales Tax Act 1990"}
+          ]
+        },
+        "private_company": {
+          "title": "Private limited company",
+          "requirements": [
+            {"code": "PK.ID", "title": "Identity document", "subject": "party", "roles": ["director", "beneficial_owner", "authorised_signatory"], "state": "required", "recency": "identity", "source": "KYC-01, KYC-03"},
+            {"code": "PK.CO.INCORPORATION", "title": "Certificate of incorporation issued by SECP", "subject": "client", "state": "required", "source": "Companies Act 2017"},
+            {"code": "PK.CO.MEMART", "title": "Memorandum and articles of association", "subject": "client", "state": "required", "source": "Companies Act 2017"},
+            {"code": "PK.CO.OFFICERS", "title": "Latest particulars of directors and officers filed with SECP", "subject": "client", "state": "required", "recency": "registry_extract", "source": "Companies Act 2017"},
+            {"code": "PK.CO.UBO", "title": "Declaration of ultimate beneficial owners from the company's register", "subject": "client", "state": "required", "source": "Companies Act 2017; KYC-03"},
+            {"code": "PK.CO.RESOLUTION", "title": "Board resolution approving the engagement and naming the authorised signatory", "subject": "client", "state": "required", "source": "KYC-02"},
+            {"code": "PK.CO.NTN", "title": "FBR NTN registration of the company", "subject": "client", "state": "required", "source": "KYC-01"},
+            {"code": "PK.STRN", "title": "Sales tax registration (STRN) certificate", "subject": "client", "state": "conditional", "condition": "sales_tax_registered", "if_false": "not_applicable", "source": "Sales Tax Act 1990"}
+          ]
+        }
+      }
+    },
+    "GB": {
+      "name": "United Kingdom",
+      "identity_forms": [
+        "Passport",
+        "UK photocard driving licence",
+        "National identity card (EEA and Swiss nationals)"
+      ],
+      "client_types": {
+        "individual": {
+          "title": "Individual",
+          "requirements": [
+            {"code": "GB.ID", "title": "Identity document", "subject": "party", "roles": ["individual"], "state": "required", "recency": "identity", "source": "KYC-01"},
+            {"code": "GB.ADDRESS", "title": "Proof of residential address", "subject": "party", "roles": ["individual"], "state": "required", "recency": "proof_of_address", "source": "KYC-05"},
+            {"code": "GB.IND.UTR", "title": "HMRC Self Assessment Unique Taxpayer Reference (UTR)", "subject": "client", "state": "conditional", "condition": "income_tax_registered", "if_false": "not_applicable", "source": "KYC-01"}
+          ]
+        },
+        "sole_proprietor": {
+          "title": "Sole trader",
+          "requirements": [
+            {"code": "GB.ID", "title": "Identity document of the sole trader", "subject": "party", "roles": ["proprietor", "authorised_signatory"], "state": "required", "recency": "identity", "source": "KYC-01"},
+            {"code": "GB.ADDRESS", "title": "Proof of residential address", "subject": "party", "roles": ["proprietor"], "state": "required", "recency": "proof_of_address", "source": "KYC-05"},
+            {"code": "GB.SP.UTR", "title": "HMRC Self Assessment Unique Taxpayer Reference (UTR)", "subject": "client", "state": "conditional", "condition": "income_tax_registered", "if_false": "registration_pending", "source": "KYC-01"},
+            {"code": "GB.VAT", "title": "VAT registration certificate", "subject": "client", "state": "conditional", "condition": "sales_tax_registered", "if_false": "not_applicable", "source": "Value Added Tax Act 1994"}
+          ]
+        },
+        "partnership": {
+          "title": "General partnership",
+          "requirements": [
+            {"code": "GB.ID", "title": "Identity document", "subject": "party", "roles": ["partner", "beneficial_owner", "authorised_signatory"], "state": "required", "recency": "identity", "source": "KYC-01, KYC-03"},
+            {"code": "GB.PART.AGREEMENT", "title": "Partnership agreement", "subject": "client", "state": "optional", "source": "Partnership Act 1890"},
+            {"code": "GB.PART.TRADING_ADDRESS", "title": "Evidence of the trading address", "subject": "client", "state": "required", "recency": "proof_of_address", "source": "KYC-02"},
+            {"code": "GB.PART.AUTHORITY", "title": "Letter signed by the partners naming the authorised signatory", "subject": "client", "state": "required", "source": "KYC-02"},
+            {"code": "GB.PART.UTR", "title": "HMRC partnership Unique Taxpayer Reference (UTR)", "subject": "client", "state": "conditional", "condition": "income_tax_registered", "if_false": "registration_pending", "source": "KYC-01"},
+            {"code": "GB.VAT", "title": "VAT registration certificate", "subject": "client", "state": "conditional", "condition": "sales_tax_registered", "if_false": "not_applicable", "source": "Value Added Tax Act 1994"}
+          ]
+        },
+        "llp": {
+          "title": "Limited liability partnership",
+          "requirements": [
+            {"code": "GB.ID", "title": "Identity document", "subject": "party", "roles": ["member", "beneficial_owner", "authorised_signatory"], "state": "required", "recency": "identity", "source": "KYC-01, KYC-03"},
+            {"code": "GB.LLP.INCORPORATION", "title": "Certificate of incorporation of the LLP (Companies House)", "subject": "client", "state": "required", "source": "Limited Liability Partnerships Act 2000"},
+            {"code": "GB.LLP.REGISTER", "title": "Companies House register extract showing the members and registered office", "subject": "client", "state": "required", "recency": "registry_extract", "source": "KYC-02"},
+            {"code": "GB.LLP.PSC", "title": "Register of people with significant control (PSC)", "subject": "client", "state": "required", "source": "Companies Act 2006, Part 21A (as applied to LLPs)"},
+            {"code": "GB.LLP.AGREEMENT", "title": "LLP members' agreement", "subject": "client", "state": "optional", "source": "KYC-02"},
+            {"code": "GB.LLP.AUTHORITY", "title": "Members' resolution naming the authorised signatory", "subject": "client", "state": "required", "source": "KYC-02"},
+            {"code": "GB.LLP.UTR", "title": "HMRC partnership Unique Taxpayer Reference (UTR)", "subject": "client", "state": "conditional", "condition": "income_tax_registered", "if_false": "registration_pending", "source": "KYC-01"},
+            {"code": "GB.VAT", "title": "VAT registration certificate", "subject": "client", "state": "conditional", "condition": "sales_tax_registered", "if_false": "not_applicable", "source": "Value Added Tax Act 1994"}
+          ]
+        },
+        "private_company": {
+          "title": "Private limited company",
+          "requirements": [
+            {"code": "GB.ID", "title": "Identity document", "subject": "party", "roles": ["director", "beneficial_owner", "authorised_signatory"], "state": "required", "recency": "identity", "source": "KYC-01, KYC-03"},
+            {"code": "GB.CO.INCORPORATION", "title": "Certificate of incorporation (Companies House)", "subject": "client", "state": "required", "source": "Companies Act 2006"},
+            {"code": "GB.CO.ARTICLES", "title": "Articles of association", "subject": "client", "state": "required", "source": "Companies Act 2006"},
+            {"code": "GB.CO.REGISTER", "title": "Companies House register extract showing the officers and registered office", "subject": "client", "state": "required", "recency": "registry_extract", "source": "KYC-02"},
+            {"code": "GB.CO.PSC", "title": "Register of people with significant control (PSC)", "subject": "client", "state": "required", "source": "Companies Act 2006, Part 21A"},
+            {"code": "GB.CO.RESOLUTION", "title": "Board minute or resolution approving the engagement and naming the authorised signatory", "subject": "client", "state": "required", "source": "KYC-02"},
+            {"code": "GB.CO.CT_UTR", "title": "HMRC Corporation Tax Unique Taxpayer Reference (UTR)", "subject": "client", "state": "conditional", "condition": "income_tax_registered", "if_false": "registration_pending", "source": "KYC-01"},
+            {"code": "GB.VAT", "title": "VAT registration certificate", "subject": "client", "state": "conditional", "condition": "sales_tax_registered", "if_false": "not_applicable", "source": "Value Added Tax Act 1994"}
+          ]
+        }
+      }
+    }
+  }
+}

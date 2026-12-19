@@ -38,6 +38,7 @@ class Permission(enum.StrEnum):
     JOURNAL_DRAFT = "journal:draft"
     JOURNAL_REVERSE = "journal:reverse"
     REVIEW_ITEM_DECIDE = "review:decide"
+    KYC_VERIFY = "kyc:verify"
     STATEMENT_APPROVE = "statement:approve"
     TAX_APPROVE = "tax:approve"
     PERIOD_LOCK = "period:lock"
@@ -104,6 +105,7 @@ TENANT_ROLE_PERMISSIONS: dict[TenantRole, frozenset[Permission]] = {
             P.JOURNAL_DRAFT,
             P.JOURNAL_REVERSE,
             P.REVIEW_ITEM_DECIDE,
+            P.KYC_VERIFY,
             P.STATEMENT_APPROVE,
             P.TAX_APPROVE,
             P.PERIOD_LOCK,
@@ -180,6 +182,7 @@ STEP_UP_PERMISSIONS = frozenset(
         P.STATEMENT_APPROVE,
         P.TAX_APPROVE,
         P.PERIOD_LOCK,
+        P.KYC_VERIFY,
         P.SECOND_REVIEW_APPROVE,
         P.PARTNER_COSIGN,
         P.JOURNAL_REVERSE,
