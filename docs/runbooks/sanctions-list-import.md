@@ -14,11 +14,14 @@ Invoke-WebRequest -Uri "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List
 
 `.data/` is ignored by git; the files never go to the repository.
 
+`docker compose run` takes `-v`, not `--mount`. Give the full path (`${PWD}`): a relative path is
+read from `infra/docker`, the folder of the compose file.
+
 ## 2. Import them
 
 ```powershell
-docker compose --env-file .env -f infra/docker/compose.yml run --rm --mount "type=bind,source=$PWD\.data\sanctions,target=/data/sanctions,readonly" migrate python -m azinco_api.sanctions.importer --source un_consolidated --file /data/sanctions/consolidated.xml --operator "Your Name"
-docker compose --env-file .env -f infra/docker/compose.yml run --rm --mount "type=bind,source=$PWD\.data\sanctions,target=/data/sanctions,readonly" migrate python -m azinco_api.sanctions.importer --source uk_sanctions_list --file /data/sanctions/UK-Sanctions-List.csv --operator "Your Name"
+docker compose --env-file .env -f infra/docker/compose.yml run --rm -v "${PWD}\.data\sanctions:/data/sanctions:ro" migrate python -m azinco_api.sanctions.importer --source un_consolidated --file /data/sanctions/consolidated.xml --operator "Your Name"
+docker compose --env-file .env -f infra/docker/compose.yml run --rm -v "${PWD}\.data\sanctions:/data/sanctions:ro" migrate python -m azinco_api.sanctions.importer --source uk_sanctions_list --file /data/sanctions/UK-Sanctions-List.csv --operator "Your Name"
 ```
 
 Expected output, one line per file:
