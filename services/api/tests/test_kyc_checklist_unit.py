@@ -9,7 +9,7 @@ from decimal import Decimal
 from typing import Any
 
 import pytest
-from hypothesis import given
+from hypothesis import assume, given
 from hypothesis import strategies as st
 
 from azinco_api.kyc import basis as basis_module
@@ -284,7 +284,7 @@ def test_client_type_from_profile() -> None:
 
 # ----------------------------------------------------------------------------- properties
 shares = st.lists(
-    st.decimals(min_value=0, max_value=40, places=2, allow_nan=False, allow_infinity=False),
+    st.decimals(min_value=0, max_value=60, places=2, allow_nan=False, allow_infinity=False),
     min_size=1,
     max_size=4,
 )
@@ -298,6 +298,7 @@ shares = st.lists(
 def test_properties_of_company_checklists(
     shares: list[Decimal], control: list[bool], cc: str
 ) -> None:
+    assume(sum(shares) <= 100)  # more than 100% is refused (tested above)
     pack = load_pack("v1")
     parties = [
         person(f"Holder {n}", "director", "shareholder", pct=str(s), control=control[n])

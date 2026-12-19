@@ -247,8 +247,8 @@ def check_ledger(stack: Stack) -> list[Result]:
 # opening_balance_uploads (0010); reviewer_licences (0011);
 # review_queries, journal_revisions (0012); documents (0013);
 # policies, policy_versions, policy_approvals (0014);
-# kyc_parties, kyc_checklists, kyc_checklist_items (0015)
-APP_TABLES = 23
+# kyc_parties, kyc_checklists, kyc_checklist_items (0015); risk_assessments (0016)
+APP_TABLES = 24
 LEDGER_TABLES = 5  # accounts, periods, journals, journal_lines, consumed_approvals
 
 

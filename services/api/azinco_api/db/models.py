@@ -855,3 +855,70 @@ class KycChecklistItem(Base):
     carried_from: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("kyc_checklist_items.id", ondelete="RESTRICT")
     )
+
+
+class RiskAssessment(Base):
+    """A client risk assessment computed from the risk pack (Step 1.3c, migration 0016).
+
+    Figures never change after insert. `app.risk_assessment_guard()` enforces who prepares and
+    confirms (reviewers only; a second reviewer for a high band) and sets the next review date.
+    """
+
+    __tablename__ = "risk_assessments"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "checklist_id"],
+            ["kyc_checklists.tenant_id", "kyc_checklists.id"],
+            name="fk_risk_assessments_checklist",
+            ondelete="RESTRICT",
+        ),
+        Index(
+            "uq_risk_assessments_one_prepared",
+            "tenant_id",
+            unique=True,
+            postgresql_where=text("status = 'prepared'"),
+        ),
+        Index(
+            "uq_risk_assessments_one_confirmed",
+            "tenant_id",
+            unique=True,
+            postgresql_where=text("status = 'confirmed'"),
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    tenant_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False
+    )
+    checklist_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    pack_id: Mapped[str] = mapped_column(Text, nullable=False)
+    pack_version: Mapped[str] = mapped_column(Text, nullable=False)
+    pack_sha256: Mapped[str] = mapped_column(CHAR(64), nullable=False)
+    answers: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False)
+    flags: Mapped[list[str]] = mapped_column(
+        ARRAY(Text), nullable=False, server_default=text("'{}'")
+    )
+    factor_scores: Mapped[list[object]] = mapped_column(JSONB, nullable=False)
+    total: Mapped[int] = mapped_column(Integer, nullable=False)
+    score_band: Mapped[str] = mapped_column(Text, nullable=False)
+    escalations: Mapped[list[str]] = mapped_column(
+        ARRAY(Text), nullable=False, server_default=text("'{}'")
+    )
+    final_band: Mapped[str] = mapped_column(Text, nullable=False)
+    incomplete: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    prohibited: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    review_months: Mapped[int] = mapped_column(Integer, nullable=False)
+    needs_second_reviewer: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    production_ready: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    rationale: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default="prepared")
+    prepared_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT")
+    )
+    prepared_at: Mapped[datetime] = _created_at()
+    confirmed_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT")
+    )
+    confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    next_review_due: Mapped[date | None] = mapped_column(Date)
+    superseded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
