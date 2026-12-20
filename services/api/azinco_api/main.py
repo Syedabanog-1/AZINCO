@@ -21,6 +21,8 @@ from azinco_api.core.logging import configure_logging, get_logger
 from azinco_api.core.middleware import RequestContextMiddleware
 from azinco_api.db.session import create_engine, create_session_factory
 from azinco_api.documents.router import router as documents_router
+from azinco_api.engagement.router import admin_router as engagement_admin_router
+from azinco_api.engagement.router import client_router as engagement_client_router
 from azinco_api.health.checks import ReadinessCheck, close_checks, default_checks, warm_up
 from azinco_api.health.router import router as health_router
 from azinco_api.kyc.acceptance import router as acceptance_router
@@ -29,11 +31,16 @@ from azinco_api.kyc.router import router as kyc_router
 from azinco_api.ledger.client import HttpLedgerClient, LedgerClient
 from azinco_api.onboarding.opening_balances import router as opening_balances_router
 from azinco_api.onboarding.router import router as onboarding_router
+from azinco_api.payments.router import admin_router as payments_admin_router
+from azinco_api.payments.router import tenant_router as payments_router
+from azinco_api.payments.router import webhook_router as payments_webhook_router
 from azinco_api.policy.registry import router as policy_router
 from azinco_api.review.client_questions import router as client_questions_router
 from azinco_api.review.licences import router as licences_router
 from azinco_api.review.router import router as review_router
 from azinco_api.sanctions.router import router as sanctions_router
+from azinco_api.tasks.router import admin_router as tasks_admin_router
+from azinco_api.tasks.router import tenant_router as tasks_router
 
 
 def create_app(
@@ -93,6 +100,13 @@ def create_app(
     app.include_router(risk_router)
     app.include_router(sanctions_router)
     app.include_router(acceptance_router)
+    app.include_router(engagement_admin_router)
+    app.include_router(engagement_client_router)
+    app.include_router(tasks_router)
+    app.include_router(tasks_admin_router)
+    app.include_router(payments_router)
+    app.include_router(payments_webhook_router)
+    app.include_router(payments_admin_router)
 
     get_logger("azinco.api").info(
         "api.configured", environment=settings.env.value, docs=settings.docs_enabled

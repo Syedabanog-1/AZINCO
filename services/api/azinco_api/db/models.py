@@ -1176,3 +1176,567 @@ class ClientAcceptanceDecision(Base):
     decided_by_name: Mapped[str | None] = mapped_column(Text)
     decided_at: Mapped[datetime] = _created_at()
     superseded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Jurisdiction(Base):
+    """Platform reference data (migration 0019). Mode A and Option B start disabled."""
+
+    __tablename__ = "jurisdictions"
+
+    code: Mapped[str] = mapped_column(CHAR(2), primary_key=True)
+    name: Mapped[str] = mapped_column(Text, nullable=False)
+    filing_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="false")
+    option_b_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="false")
+    created_at: Mapped[datetime] = _created_at()
+
+
+class Engagement(Base):
+    """An engagement offered by a platform administrator to one client (migration 0019).
+
+    `app.engagement_guard()` enforces who issues it, the client's acceptance, Mode A and Option B
+    switches, the letter hash, and the allowed status changes.
+    """
+
+    __tablename__ = "engagements"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "id", name="uq_engagements_tenant_id"),
+        Index(
+            "uq_engagements_one_issued",
+            "tenant_id",
+            unique=True,
+            postgresql_where=text("status = 'issued'"),
+        ),
+        Index(
+            "uq_engagements_one_accepted",
+            "tenant_id",
+            unique=True,
+            postgresql_where=text("status = 'accepted'"),
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    tenant_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False
+    )
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default="issued")
+    jurisdiction: Mapped[str] = mapped_column(
+        CHAR(2), ForeignKey("jurisdictions.code"), nullable=False
+    )
+    acceptance_decision_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("client_acceptance_decisions.id", ondelete="RESTRICT"), nullable=False
+    )
+    services: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False)
+    period_start: Mapped[date] = mapped_column(Date, nullable=False)
+    period_end: Mapped[date] = mapped_column(Date, nullable=False)
+    delivery_mode: Mapped[str] = mapped_column(Text, nullable=False)
+    payment_model: Mapped[str] = mapped_column(Text, nullable=False)
+    funds_handling: Mapped[str] = mapped_column(Text, nullable=False, server_default="ledger")
+    fee_currency: Mapped[str] = mapped_column(CHAR(3), nullable=False)
+    terms: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False)
+    template_id: Mapped[str] = mapped_column(Text, nullable=False)
+    template_version: Mapped[str] = mapped_column(Text, nullable=False)
+    template_sha256: Mapped[str] = mapped_column(CHAR(64), nullable=False)
+    letter_text: Mapped[str] = mapped_column(Text, nullable=False)
+    letter_sha256: Mapped[str] = mapped_column(CHAR(64), nullable=False)
+    production_ready: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    basis: Mapped[dict[str, object]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
+    issued_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"))
+    issued_by_name: Mapped[str | None] = mapped_column(Text)
+    issued_at: Mapped[datetime] = _created_at()
+    offer_expires_at: Mapped[datetime] = _created_at()
+    signature_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey(
+            "engagement_signatures.id",
+            ondelete="RESTRICT",
+            name="fk_engagements_signature",
+            use_alter=True,
+        )
+    )
+    accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    ended_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"))
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    end_reason: Mapped[str | None] = mapped_column(Text)
+
+
+class EngagementSignature(Base):
+    """The client owner's e-acceptance of one engagement letter (migration 0019). Immutable."""
+
+    __tablename__ = "engagement_signatures"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "engagement_id"],
+            ["engagements.tenant_id", "engagements.id"],
+            name="fk_engagement_signatures_engagement",
+            ondelete="RESTRICT",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    tenant_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    engagement_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), nullable=False, unique=True
+    )
+    signer_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT")
+    )
+    signer_name: Mapped[str] = mapped_column(Text, nullable=False)
+    signer_title: Mapped[str] = mapped_column(Text, nullable=False)
+    letter_sha256: Mapped[str] = mapped_column(CHAR(64), nullable=False)
+    consent_terms: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    consent_ai: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    ip_hash: Mapped[str] = mapped_column(Text, nullable=False)
+    user_agent_hash: Mapped[str] = mapped_column(Text, nullable=False)
+    signed_at: Mapped[datetime] = _created_at()
+    signature_sha256: Mapped[str] = mapped_column(CHAR(64), nullable=False)
+
+
+class TaskTransition(Base):
+    """Allowed task state moves per payment model (migration 0020; Base Standard §4.3)."""
+
+    __tablename__ = "task_transitions"
+
+    source: Mapped[str] = mapped_column(Text, primary_key=True)
+    target: Mapped[str] = mapped_column(Text, primary_key=True)
+    payment_model: Mapped[str] = mapped_column(Text, primary_key=True)
+    actor: Mapped[str] = mapped_column(Text, nullable=False)
+    reason_required: Mapped[bool] = mapped_column(Boolean, nullable=False)
+
+
+class Task(Base):
+    """A piece of work under an engagement (migration 0020). `app.task_guard()` enforces §4.3."""
+
+    __tablename__ = "tasks"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "id", name="uq_tasks_tenant_id"),
+        ForeignKeyConstraint(
+            ["tenant_id", "engagement_id"],
+            ["engagements.tenant_id", "engagements.id"],
+            name="fk_tasks_engagement",
+            ondelete="RESTRICT",
+        ),
+        Index("ix_tasks_tenant_state", "tenant_id", "state"),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    tenant_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False
+    )
+    engagement_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    services: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False)
+    period_start: Mapped[date] = mapped_column(Date, nullable=False)
+    period_end: Mapped[date] = mapped_column(Date, nullable=False)
+    deadline: Mapped[date | None] = mapped_column(Date)
+    priority: Mapped[str] = mapped_column(Text, nullable=False, server_default="normal")
+    payment_model: Mapped[str] = mapped_column(
+        Text, nullable=False, server_default="advance_balance"
+    )
+    state: Mapped[str] = mapped_column(Text, nullable=False, server_default="draft")
+    state_reason: Mapped[str | None] = mapped_column(Text)
+    state_changed_at: Mapped[datetime] = _created_at()
+    scope_version: Mapped[int] = mapped_column(Integer, nullable=False, server_default="1")
+    checklist_pack_id: Mapped[str] = mapped_column(Text, nullable=False)
+    checklist_version: Mapped[str] = mapped_column(Text, nullable=False)
+    checklist_sha256: Mapped[str] = mapped_column(CHAR(64), nullable=False)
+    clock_paused_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    response_due_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    paused_seconds: Mapped[int] = mapped_column(BigInteger, nullable=False, server_default="0")
+    approved_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT")
+    )
+    approved_by_name: Mapped[str | None] = mapped_column(Text)
+    approval_licence_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("reviewer_licences.id", ondelete="RESTRICT")
+    )
+    approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT")
+    )
+    created_at: Mapped[datetime] = _created_at()
+    updated_at: Mapped[datetime] = _created_at()
+
+
+class TaskStateHistory(Base):
+    """Every state a task went through, written only by `app.task_history()` (migration 0020)."""
+
+    __tablename__ = "task_state_history"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "task_id"],
+            ["tasks.tenant_id", "tasks.id"],
+            name="fk_task_history_task",
+            ondelete="CASCADE",
+        ),
+        Index("ix_task_state_history_task", "task_id"),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    tenant_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    task_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    from_state: Mapped[str | None] = mapped_column(Text)
+    to_state: Mapped[str] = mapped_column(Text, nullable=False)
+    actor_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"))
+    reason: Mapped[str | None] = mapped_column(Text)
+    changed_at: Mapped[datetime] = _created_at()
+
+
+class TaskChecklistItem(Base):
+    """One line of a task's completeness checklist (migration 0020; Base Standard §9.5)."""
+
+    __tablename__ = "task_checklist_items"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "id", name="uq_task_checklist_items_tenant_id"),
+        UniqueConstraint("task_id", "code", name="uq_task_checklist_items_code"),
+        ForeignKeyConstraint(
+            ["tenant_id", "task_id"],
+            ["tasks.tenant_id", "tasks.id"],
+            name="fk_task_checklist_items_task",
+            ondelete="CASCADE",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    tenant_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    task_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    code: Mapped[str] = mapped_column(Text, nullable=False)
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    hint: Mapped[str] = mapped_column(Text, nullable=False, server_default="")
+    required: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    services: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False)
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default="needed")
+    note: Mapped[str | None] = mapped_column(Text)
+    updated_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT")
+    )
+    updated_at: Mapped[datetime] = _created_at()
+
+
+class TaskDocument(Base):
+    """A clean document attached to a checklist item (migration 0020)."""
+
+    __tablename__ = "task_documents"
+    __table_args__ = (
+        UniqueConstraint("task_id", "document_id", name="uq_task_documents_document"),
+        ForeignKeyConstraint(
+            ["tenant_id", "task_id"],
+            ["tasks.tenant_id", "tasks.id"],
+            name="fk_task_documents_task",
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "item_id"],
+            ["task_checklist_items.tenant_id", "task_checklist_items.id"],
+            name="fk_task_documents_item",
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "document_id"],
+            ["documents.tenant_id", "documents.id"],
+            name="fk_task_documents_document",
+            ondelete="RESTRICT",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    tenant_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    task_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    item_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    document_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    attached_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT")
+    )
+    attached_at: Mapped[datetime] = _created_at()
+
+
+class ChangeRequest(Base):
+    """Extra scope or client-caused rework on an open task (migration 0020; §9.4)."""
+
+    __tablename__ = "change_requests"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "id", name="uq_change_requests_tenant_id"),
+        ForeignKeyConstraint(
+            ["tenant_id", "task_id"],
+            ["tasks.tenant_id", "tasks.id"],
+            name="fk_change_requests_task",
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "quote_id"],
+            ["quotes.tenant_id", "quotes.id"],
+            name="fk_change_requests_quote",
+            ondelete="RESTRICT",
+            use_alter=True,
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    tenant_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    task_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    kind: Mapped[str] = mapped_column(Text, nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default="open")
+    quote_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    raised_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"))
+    raised_at: Mapped[datetime] = _created_at()
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Quote(Base):
+    """A priced offer for a task or a change request (migration 0020; Base Standard §9.2)."""
+
+    __tablename__ = "quotes"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "id", name="uq_quotes_tenant_id"),
+        UniqueConstraint("task_id", "version", name="uq_quotes_version"),
+        ForeignKeyConstraint(
+            ["tenant_id", "task_id"],
+            ["tasks.tenant_id", "tasks.id"],
+            name="fk_quotes_task",
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "change_request_id"],
+            ["change_requests.tenant_id", "change_requests.id"],
+            name="fk_quotes_change_request",
+            ondelete="RESTRICT",
+        ),
+        Index(
+            "uq_quotes_one_issued_task",
+            "task_id",
+            unique=True,
+            postgresql_where=text("status = 'issued' AND change_request_id IS NULL"),
+        ),
+        Index(
+            "uq_quotes_one_accepted_task",
+            "task_id",
+            unique=True,
+            postgresql_where=text("status = 'accepted' AND change_request_id IS NULL"),
+        ),
+        Index(
+            "uq_quotes_one_issued_change",
+            "change_request_id",
+            unique=True,
+            postgresql_where=text("status = 'issued'"),
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    tenant_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    task_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    change_request_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    version: Mapped[int] = mapped_column(Integer, nullable=False, server_default="1")
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default="issued")
+    pricing_model: Mapped[str] = mapped_column(Text, nullable=False)
+    lines: Mapped[list[object]] = mapped_column(JSONB, nullable=False)
+    factors: Mapped[dict[str, object]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
+    includes: Mapped[str] = mapped_column(Text, nullable=False)
+    requote_triggers: Mapped[str] = mapped_column(Text, nullable=False)
+    currency: Mapped[str] = mapped_column(CHAR(3), nullable=False)
+    subtotal: Mapped[Decimal] = mapped_column(Numeric(20, 4), nullable=False)
+    advance_percent: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
+    advance_amount: Mapped[Decimal | None] = mapped_column(Numeric(20, 4))
+    valid_until: Mapped[date] = mapped_column(Date, nullable=False)
+    scope_version: Mapped[int] = mapped_column(Integer, nullable=False, server_default="1")
+    quote_sha256: Mapped[str] = mapped_column(CHAR(64), nullable=False)
+    issued_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"))
+    issued_by_name: Mapped[str | None] = mapped_column(Text)
+    issued_at: Mapped[datetime] = _created_at()
+    decided_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT")
+    )
+    decided_by_name: Mapped[str | None] = mapped_column(Text)
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    decline_reason: Mapped[str | None] = mapped_column(Text)
+
+
+class FxRate(Base):
+    """PKR per unit of a currency for a day (migration 0021; ADR-0009: SBP M2M READY)."""
+
+    __tablename__ = "fx_rates"
+    __table_args__ = (UniqueConstraint("rate_date", "currency", "source", name="uq_fx_rates_day"),)
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    rate_date: Mapped[date] = mapped_column(Date, nullable=False)
+    currency: Mapped[str] = mapped_column(CHAR(3), nullable=False)
+    pkr_per_unit: Mapped[Decimal] = mapped_column(Numeric(20, 10), nullable=False)
+    source: Mapped[str] = mapped_column(Text, nullable=False)
+    source_doc_url: Mapped[str | None] = mapped_column(Text)
+    source_doc_sha256: Mapped[str | None] = mapped_column(CHAR(64))
+    captured_at: Mapped[datetime] = _created_at()
+
+
+class PaymentProvider(Base):
+    """Back-office payment providers (migration 0021). Never named on client screens."""
+
+    __tablename__ = "payment_providers"
+
+    code: Mapped[str] = mapped_column(Text, primary_key=True)
+    segment: Mapped[str] = mapped_column(Text, nullable=False)
+    display_group: Mapped[str] = mapped_column(Text, nullable=False)
+    enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="false")
+    sandbox: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="true")
+    created_at: Mapped[datetime] = _created_at()
+
+
+class Invoice(Base):
+    """Advance, balance or full invoice of a task, made by the billing rules (migration 0021)."""
+
+    __tablename__ = "invoices"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "id", name="uq_invoices_tenant_id"),
+        UniqueConstraint("tenant_id", "number", name="uq_invoices_number"),
+        ForeignKeyConstraint(
+            ["tenant_id", "task_id"],
+            ["tasks.tenant_id", "tasks.id"],
+            name="fk_invoices_task",
+            ondelete="CASCADE",
+        ),
+        Index(
+            "uq_invoices_one_per_kind",
+            "task_id",
+            "kind",
+            unique=True,
+            postgresql_where=text("status <> 'void'"),
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    tenant_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    task_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    number: Mapped[str] = mapped_column(Text, nullable=False)
+    kind: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default="issued")
+    currency: Mapped[str] = mapped_column(CHAR(3), nullable=False)
+    amount: Mapped[Decimal] = mapped_column(Numeric(20, 4), nullable=False)
+    breakdown: Mapped[dict[str, object]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
+    issued_at: Mapped[datetime] = _created_at()
+    due_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    payment_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("payments.id", ondelete="RESTRICT", name="fk_invoices_payment", use_alter=True)
+    )
+
+
+class Checkout(Base):
+    """One attempt to pay an invoice through a provider (migration 0021)."""
+
+    __tablename__ = "checkouts"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "id", name="uq_checkouts_tenant_id"),
+        ForeignKeyConstraint(
+            ["tenant_id", "invoice_id"],
+            ["invoices.tenant_id", "invoices.id"],
+            name="fk_checkouts_invoice",
+            ondelete="CASCADE",
+        ),
+        Index(
+            "uq_checkouts_provider_ref",
+            "provider_code",
+            "provider_ref",
+            unique=True,
+            postgresql_where=text("provider_ref IS NOT NULL"),
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    tenant_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    invoice_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    provider_code: Mapped[str] = mapped_column(ForeignKey("payment_providers.code"), nullable=False)
+    provider_ref: Mapped[str | None] = mapped_column(Text)
+    redirect_url: Mapped[str | None] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default="open")
+    created_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT")
+    )
+    created_at: Mapped[datetime] = _created_at()
+
+
+class Payment(Base):
+    """A verified payment with its FX at payment time (migration 0021; Base Standard §5.1)."""
+
+    __tablename__ = "payments"
+    __table_args__ = (
+        UniqueConstraint("provider_code", "provider_ref", name="uq_payments_provider_ref"),
+        UniqueConstraint("invoice_id", name="uq_payments_invoice"),
+        ForeignKeyConstraint(
+            ["tenant_id", "invoice_id"],
+            ["invoices.tenant_id", "invoices.id"],
+            name="fk_payments_invoice",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "checkout_id"],
+            ["checkouts.tenant_id", "checkouts.id"],
+            name="fk_payments_checkout",
+            ondelete="RESTRICT",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    tenant_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    invoice_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    checkout_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    provider_code: Mapped[str] = mapped_column(ForeignKey("payment_providers.code"), nullable=False)
+    provider_ref: Mapped[str] = mapped_column(Text, nullable=False)
+    event_id: Mapped[str] = mapped_column(Text, nullable=False)
+    amount: Mapped[Decimal] = mapped_column(Numeric(20, 4), nullable=False)
+    currency: Mapped[str] = mapped_column(CHAR(3), nullable=False)
+    fx_rate_usd: Mapped[Decimal] = mapped_column(Numeric(20, 10), nullable=False)
+    fx_rate_pkr: Mapped[Decimal] = mapped_column(Numeric(20, 10), nullable=False)
+    fx_rate_date: Mapped[date | None] = mapped_column(Date)
+    fx_source: Mapped[str] = mapped_column(Text, nullable=False)
+    fx_rate_ids: Mapped[list[uuid.UUID]] = mapped_column(
+        ARRAY(UUID(as_uuid=True)), nullable=False, server_default="{}"
+    )
+    amount_base: Mapped[Decimal] = mapped_column(Numeric(20, 4), nullable=False)
+    amount_pkr: Mapped[Decimal] = mapped_column(Numeric(20, 4), nullable=False)
+    received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    recorded_at: Mapped[datetime] = _created_at()
+
+
+class WebhookEvent(Base):
+    """A provider event, stored once per (provider, event id) (migration 0021; §5.2)."""
+
+    __tablename__ = "webhook_events"
+    __table_args__ = (
+        UniqueConstraint("provider_code", "event_id", name="uq_webhook_events_event"),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    provider_code: Mapped[str] = mapped_column(ForeignKey("payment_providers.code"), nullable=False)
+    event_id: Mapped[str] = mapped_column(Text, nullable=False)
+    event_type: Mapped[str] = mapped_column(Text, nullable=False)
+    payload_sha256: Mapped[str] = mapped_column(CHAR(64), nullable=False)
+    summary: Mapped[dict[str, object]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default="received")
+    reason: Mapped[str | None] = mapped_column(Text)
+    received_at: Mapped[datetime] = _created_at()
+    processed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    attempts: Mapped[int] = mapped_column(Integer, nullable=False, server_default="1")
+
+
+class SettlementRun(Base):
+    """Daily reconciliation of payments against a provider settlement report (§5.2)."""
+
+    __tablename__ = "settlement_runs"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    provider_code: Mapped[str] = mapped_column(ForeignKey("payment_providers.code"), nullable=False)
+    settlement_date: Mapped[date] = mapped_column(Date, nullable=False)
+    report_source: Mapped[str] = mapped_column(Text, nullable=False)
+    report_sha256: Mapped[str] = mapped_column(CHAR(64), nullable=False)
+    matched: Mapped[int] = mapped_column(Integer, nullable=False)
+    exceptions: Mapped[list[object]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'[]'::jsonb")
+    )
+    status: Mapped[str] = mapped_column(Text, nullable=False)
+    run_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"))
+    run_at: Mapped[datetime] = _created_at()

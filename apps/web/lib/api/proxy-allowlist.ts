@@ -7,7 +7,7 @@ export const PROXY_ALLOWED: readonly RegExp[] = [
   /^me$/,
   /^me\/reviewer-licences$/,
   new RegExp(`^tenants\\/${UUID}$`),
-  /^onboarding\/(status|start|profile|engagement-letter|sign-agreement)$/,
+  /^onboarding\/(status|start|profile)$/,
   // Reviewer of Record workspace (ADR-0018). Access is enforced by the API (RBAC, MFA, RLS).
   new RegExp(`^tenants\\/${UUID}\\/review\\/(journals|periods|queries|accounts)$`),
   new RegExp(`^tenants\\/${UUID}\\/review\\/journals\\/${UUID}$`),
@@ -36,6 +36,33 @@ export const PROXY_ALLOWED: readonly RegExp[] = [
   new RegExp(`^tenants\\/${UUID}\\/sanctions\\/results\\/${UUID}\\/decision$`),
   new RegExp(`^tenants\\/${UUID}\\/acceptance$`),
   new RegExp(`^tenants\\/${UUID}\\/acceptance\\/(status|decisions)$`),
+  // Engagement letter (ADR-0025): the client reads it (tenant:read) and an owner accepts it.
+  new RegExp(`^tenants\\/${UUID}\\/engagement$`),
+  new RegExp(`^tenants\\/${UUID}\\/engagement\\/${UUID}\\/accept$`),
+  // Platform administrators issue engagements (platform:engagements_manage, step-up MFA).
+  /^platform\/clients$/,
+  new RegExp(`^platform\\/clients\\/${UUID}\\/engagements$`),
+  new RegExp(`^platform\\/clients\\/${UUID}\\/engagements\\/preview$`),
+  new RegExp(`^platform\\/clients\\/${UUID}\\/engagements\\/${UUID}\\/(withdraw|terminate)$`),
+  // Tasks, checklist, quotes and change requests (ADR-0026). Moves are checked by the API and DB.
+  new RegExp(`^tenants\\/${UUID}\\/tasks$`),
+  new RegExp(`^tenants\\/${UUID}\\/tasks\\/${UUID}$`),
+  new RegExp(`^tenants\\/${UUID}\\/tasks\\/${UUID}\\/(transitions|change-requests)$`),
+  new RegExp(`^tenants\\/${UUID}\\/tasks\\/${UUID}\\/checklist\\/${UUID}\\/(documents|status)$`),
+  new RegExp(`^tenants\\/${UUID}\\/tasks\\/${UUID}\\/checklist\\/${UUID}\\/documents\\/${UUID}$`),
+  new RegExp(`^tenants\\/${UUID}\\/tasks\\/${UUID}\\/quotes\\/${UUID}\\/(accept|decline)$`),
+  new RegExp(`^tenants\\/${UUID}\\/tasks\\/${UUID}\\/change-requests\\/${UUID}\\/withdraw$`),
+  new RegExp(`^platform\\/clients\\/${UUID}\\/tasks$`),
+  new RegExp(`^platform\\/clients\\/${UUID}\\/tasks\\/${UUID}$`),
+  new RegExp(`^platform\\/clients\\/${UUID}\\/tasks\\/${UUID}\\/(quotes|transitions)$`),
+  new RegExp(`^platform\\/clients\\/${UUID}\\/tasks\\/${UUID}\\/quotes\\/preview$`),
+  new RegExp(`^platform\\/clients\\/${UUID}\\/tasks\\/${UUID}\\/quotes\\/${UUID}\\/withdraw$`),
+  // Invoices and payments (ADR-0027). Provider webhooks go to the API directly, never via here.
+  new RegExp(`^tenants\\/${UUID}\\/invoices$`),
+  new RegExp(`^tenants\\/${UUID}\\/invoices\\/${UUID}\\/checkout$`),
+  new RegExp(`^tenants\\/${UUID}\\/checkouts\\/${UUID}\\/sandbox-complete$`),
+  /^platform\/payments$/,
+  /^platform\/payments\/settlements$/,
   // Licence officers (platform:reviewer_licences_manage, step-up MFA).
   /^platform\/reviewer-licences$/,
   new RegExp(`^platform\\/reviewer-licences\\/${UUID}\\/(verify|revoke)$`),

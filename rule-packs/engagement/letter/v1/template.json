@@ -1,0 +1,231 @@
+{
+  "template_id": "azinco-engagement-letter",
+  "version": "v1",
+  "status": "draft",
+  "prepared_on": "2026-12-20",
+  "policy_code": "ENG-01",
+  "approvals_required": ["counsel", "founder"],
+  "note": "Proposed engagement letter wording covering every clause in Base Standard 9.1, with the payment models of 9.3, scope change and rework of 9.4, the response period of 9.5 and the advance-funds wording of 5.3. Not approved. The legal wording must be confirmed by local counsel for each jurisdiction (Base Standard Appendix A; GAP-LEG-01). Until ENG-01 is active and names this template's SHA-256, letters made from it are marked as drafts and cannot be issued to real clients.",
+  "reviewer_of_record": {
+    "name": "Aun Ali Zaidi, FCMA",
+    "qualification": "Fellow Chartered Management Accountant",
+    "body": "Chartered Institute of Management Accountants (CIMA), United Kingdom"
+  },
+  "jurisdictions": {
+    "PK": {
+      "name": "Pakistan",
+      "governing_law": "the laws of the Islamic Republic of Pakistan",
+      "disputes": "the courts of Pakistan"
+    },
+    "GB": {
+      "name": "the United Kingdom",
+      "governing_law": "the laws of England and Wales",
+      "disputes": "the courts of England and Wales"
+    }
+  },
+  "services": {
+    "bookkeeping": {
+      "title": "Bookkeeping (general ledger, accounts payable and receivable)",
+      "deliverable": "General ledger and trial balance"
+    },
+    "bank_reconciliation": {
+      "title": "Bank and cash reconciliation",
+      "deliverable": "Bank reconciliation statements"
+    },
+    "management_reports": {
+      "title": "Management reporting",
+      "deliverable": "Management reports"
+    },
+    "financial_statements": {
+      "title": "Financial statements",
+      "deliverable": "Financial statements approved by the Reviewer of Record"
+    },
+    "payroll_records": {
+      "title": "Payroll accounting records",
+      "deliverable": "Payroll journals and summaries"
+    },
+    "sales_tax_records": {
+      "title": "Sales tax, VAT or GST records",
+      "deliverable": "Sales tax, VAT or GST working papers"
+    },
+    "income_tax_records": {
+      "title": "Income tax records",
+      "deliverable": "Income tax working papers"
+    }
+  },
+  "blocks": {
+    "delivery_mode": {
+      "mode_a": [
+        "Mode A - Prepare and File. AZINCO prepares the returns and files them with the authority on the Client's behalf, where it is licensed and authorised to do so in {jurisdiction_name}."
+      ],
+      "mode_b": [
+        "Mode B - Prepare and Hand Over. AZINCO prepares reviewed working papers and draft returns and hands them to the Client. The Client, or the Client's adviser, files them with the authority. AZINCO does not file on the Client's behalf."
+      ],
+      "mode_c": [
+        "Mode C - Partner-Reviewed. AZINCO prepares the work and a licensed partner in {jurisdiction_name} reviews and signs the deliverables."
+      ],
+      "mode_d": [
+        "Mode D - Bookkeeping Only. AZINCO maintains the books and prepares management reports. Tax returns are not prepared or filed under this engagement."
+      ]
+    },
+    "payment_model": {
+      "advance_balance": [
+        "Advance and balance. Each task is priced in a quote that the Client accepts. An advance of {advance_percent}% of the quoted fee is paid before work on the task starts. The balance is invoiced after the Reviewer of Record approves the task and is due within {invoice_due_days} days of the invoice."
+      ],
+      "pay_on_completion": [
+        "Pay on completion. Each task is priced in a quote that the Client accepts. The Client pays the full fee after the task is completed and approved by the Reviewer of Record, within {invoice_due_days} days of the invoice.",
+        "The total of unpaid fees on tasks under this model may not exceed {credit_limit}. Work that would exceed this limit starts only after an advance.",
+        "If any invoice is paid late, later tasks move to the advance and balance model, with an advance of {advance_percent}% of the quoted fee."
+      ],
+      "retainer": [
+        "Monthly retainer. The Client pays {monthly_fee} per month, invoiced in advance and due within {invoice_due_days} days of the invoice. The retainer covers up to {included_documents} documents a month.",
+        "Documents above that volume are charged at {overage_rate} per document. Either party may end the retainer by giving {notice_days} days' written notice."
+      ]
+    },
+    "funds_handling": {
+      "ledger": [
+        "Advances are recorded against the task in AZINCO's accounts. They are not held in a segregated client-money account. A task shown as \"In Escrow (Work Active)\" means that its advance has been received and work is active; it does not mean that the money is held in escrow."
+      ],
+      "segregated": [
+        "Advances are held in a segregated client-funds account until the Reviewer of Record approves the task."
+      ]
+    }
+  },
+  "sections": [
+    {
+      "key": "parties",
+      "title": "Parties and period",
+      "body": [
+        "This letter sets out the terms on which AZINCO provides services to {client_name} (the Client), registered in {jurisdiction_name}.",
+        "Period covered: {period_start} to {period_end}.",
+        "Fees are stated in {fee_currency}."
+      ]
+    },
+    {
+      "key": "scope",
+      "title": "Scope of services",
+      "body": [
+        "AZINCO provides the following services for the period covered:",
+        {"list": "services"},
+        "Each piece of work is a task with its own quote. Documents, periods or services beyond this scope are handled as set out under Scope changes and rework."
+      ]
+    },
+    {
+      "key": "deliverables",
+      "title": "Deliverables",
+      "body": [
+        "For the services above, the Client receives:",
+        {"list": "deliverables"},
+        "Deliverables are released only after the Reviewer of Record approves them and the fees for the task are paid."
+      ]
+    },
+    {
+      "key": "delivery_mode",
+      "title": "Delivery mode",
+      "body": [
+        {"block": "delivery_mode"}
+      ]
+    },
+    {
+      "key": "ai_disclosure",
+      "title": "How the work is prepared - AI disclosure and consent",
+      "body": [
+        "AI prepares, deterministic code calculates, and a qualified Reviewer of Record approves before the Client receives any deliverable.",
+        "AI models read documents, extract data and propose categorisations. They do not approve or finalise any deliverable.",
+        "All amounts, totals, balances, tax and currency conversions are calculated by tested software, not by AI models.",
+        "By accepting this letter the Client consents to the processing of its documents by the AI providers that AZINCO has approved for this purpose. AZINCO gives the list of these providers on request."
+      ]
+    },
+    {
+      "key": "reviewer",
+      "title": "Reviewer of Record",
+      "body": [
+        "Reviewer of Record: {reviewer_name}, {reviewer_qualification}, {reviewer_body}.",
+        "Every deliverable is reviewed and approved by a qualified reviewer before release. High-value or high-risk work is also approved by a second qualified reviewer."
+      ]
+    },
+    {
+      "key": "client_responsibilities",
+      "title": "Client responsibilities",
+      "body": [
+        "The Client provides complete, true and unaltered records (invoices, receipts, bank statements and other source documents), answers queries on time and gives access to the documents the work requires.",
+        "The Client remains responsible for its records, for the decisions it takes on the basis of the deliverables, and, under Mode B and Mode D, for filing its returns."
+      ]
+    },
+    {
+      "key": "fees",
+      "title": "Fees and payment",
+      "body": [
+        {"block": "payment_model"},
+        "Under every payment model, final deliverables are released only after payment.",
+        {"block": "funds_handling"}
+      ]
+    },
+    {
+      "key": "refunds_disputes",
+      "title": "Refunds and disputed invoices",
+      "body": [
+        "If a task is cancelled before work starts, the advance for it is refunded in full.",
+        "If the Client disputes an invoice, it tells AZINCO in writing within {invoice_due_days} days of the invoice, giving its reasons. AZINCO reviews the dispute and answers in writing. Deliverables for the disputed task stay locked until the dispute is settled."
+      ]
+    },
+    {
+      "key": "timelines",
+      "title": "Turnaround, client queries and revisions",
+      "body": [
+        "AZINCO aims to complete each task within {turnaround_days} business days of receiving the advance (or, under pay on completion or retainer, of accepting the task) and all the documents the task needs. This is a target, not a guarantee.",
+        "When AZINCO needs information from the Client, the Client answers within {response_period_days} days. AZINCO sends reminders. After that period the task is paused and the turnaround time stops until the Client answers.",
+        "Each task includes {revision_rounds} round(s) of revisions to the deliverables on the information originally provided."
+      ]
+    },
+    {
+      "key": "scope_change",
+      "title": "Scope changes and rework",
+      "body": [
+        "New documents, periods or services beyond the agreed scope need a change request and a revised quote. Work on the extra scope starts only after the Client accepts the revised quote.",
+        "Rework caused by missing, wrong or late information from the Client is charged at the rates in the quote. Rework caused by AZINCO's own error is not charged.",
+        "Errors found after delivery are corrected by reversal and re-issue. Every correction is logged."
+      ]
+    },
+    {
+      "key": "liability",
+      "title": "Limits of responsibility and liability",
+      "body": [
+        "AZINCO's deliverables rest on the records and information the Client provides. AZINCO does not audit them and does not give an audit opinion.",
+        "AZINCO's total liability for a task is limited to the fees paid for that task, except where the law of {jurisdiction_name} does not allow such a limit."
+      ]
+    },
+    {
+      "key": "confidentiality",
+      "title": "Confidentiality",
+      "body": [
+        "AZINCO keeps the Client's information confidential and uses it only to provide the services, except where the law requires disclosure."
+      ]
+    },
+    {
+      "key": "data_processing",
+      "title": "Data protection and records",
+      "body": [
+        "Each client's data is kept in its own isolated workspace and encrypted in transit and at rest.",
+        "Every action on the Client's records is written to an append-only audit trail.",
+        "AZINCO processes personal data in the Client's records only to provide the services, under AZINCO's data-processing terms and the data-protection law that applies in {jurisdiction_name}."
+      ]
+    },
+    {
+      "key": "governing_law",
+      "title": "Governing law and disputes",
+      "body": [
+        "This letter is governed by {governing_law}. Disputes that cannot be settled by discussion are decided by {disputes}."
+      ]
+    },
+    {
+      "key": "termination",
+      "title": "Termination, data return and retention",
+      "body": [
+        "Either party may end this engagement by written notice. Work in progress is either completed and paid for or stopped, as the parties agree. Fees for work already approved remain payable.",
+        "On termination, AZINCO gives the Client an export of its records in open formats.",
+        "AZINCO keeps the Client's records for the period that the law of {jurisdiction_name} requires for accounting records, and then deletes or anonymises them."
+      ]
+    }
+  ]
+}

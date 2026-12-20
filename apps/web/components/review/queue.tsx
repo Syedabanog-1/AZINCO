@@ -60,9 +60,14 @@ export function ReviewQueue({ tenantId }: { tenantId: string }) {
           title={workspace?.tenant_name ?? "Review queue"}
           description="Drafts are listed oldest first. Open an item to see its evidence and decide."
           actions={
-            <ButtonLink href={`/review/${tenantId}/acceptance`} variant="secondary">
-              Client acceptance (KYC)
-            </ButtonLink>
+            <>
+              <ButtonLink href={`/review/${tenantId}/tasks`} variant="secondary">
+                Tasks
+              </ButtonLink>
+              <ButtonLink href={`/review/${tenantId}/acceptance`} variant="secondary">
+                Client acceptance (KYC)
+              </ButtonLink>
+            </>
           }
         />
       </div>

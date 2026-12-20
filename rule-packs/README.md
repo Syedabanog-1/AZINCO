@@ -52,3 +52,21 @@ sanctions sources and the name-matching settings (ADR-0023). Both are used for r
 when the matching policies (RISK-01 to RISK-03, SAN-01) are ACTIVE and name the pack's SHA-256.
 The sanctions list files themselves are never stored in the repository (`.data/` is ignored);
 they are imported with `docs/runbooks/sanctions-list-import.md`.
+
+## Engagement letter templates (`rule-packs/engagement/`)
+
+`engagement/letter/<version>/template.json` holds the wording of the engagement letter (Base
+Standard §9.1, §9.3, §9.4, §9.5, §5.3; ADR-0025): every §9.1 clause as a section, the delivery-mode,
+payment-model and funds-handling options, the services and their deliverables, and per jurisdiction
+the governing law and dispute forum. The API validates it on load (every clause present, every
+placeholder known) and stamps each letter with the template's SHA-256. Status `draft` until policy
+ENG-01 is active and names that SHA-256 (counsel and founder). A published version is never edited:
+changes come as a new version folder and a new ENG-01 version.
+
+## Task completeness checklists (`rule-packs/tasks/`)
+
+`tasks/checklist/<version>/pack.json` lists, per service, the source records a task needs (Base
+Standard §9.5; ADR-0026): each item says for which services it is required or optional. A task's
+checklist is the union over its services, fixed when the task is created and stamped with the
+pack's SHA-256. Status `draft` until the Reviewer of Record approves the list. A published version
+is never edited: changes come as a new version folder.

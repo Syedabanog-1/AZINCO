@@ -36,6 +36,7 @@ PRODUCTION_REQUIRED: tuple[str, ...] = (
     "SEC-02",
     "DEL-02",
     "LEG-01",
+    "ENG-01",
 )
 
 

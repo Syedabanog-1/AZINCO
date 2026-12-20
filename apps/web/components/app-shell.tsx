@@ -28,6 +28,21 @@ const GROUPS: NavGroup[] = [
         show: (me) => !!me?.memberships.some((m) => CLIENT_ROLES.has(m.role)),
       },
       {
+        href: "/engagement",
+        label: "Engagement letter",
+        show: (me) => !!me?.memberships.some((m) => CLIENT_ROLES.has(m.role)),
+      },
+      {
+        href: "/tasks",
+        label: "Tasks",
+        show: (me) => !!me?.memberships.some((m) => CLIENT_ROLES.has(m.role)),
+      },
+      {
+        href: "/invoices",
+        label: "Invoices",
+        show: (me) => !!me?.memberships.some((m) => m.permissions.includes("invoice:read")),
+      },
+      {
         href: "/documents",
         label: "Documents",
         show: (me) => !!me?.memberships.some((m) => m.permissions.includes("document:read")),
@@ -57,6 +72,16 @@ const GROUPS: NavGroup[] = [
         label: "Admin console",
         soon: true,
         show: (me) => !!me?.platform_roles.includes("platform_admin"),
+      },
+      {
+        href: "/admin/clients",
+        label: "Clients and engagements",
+        show: (me) => !!me?.platform_permissions.includes("platform:engagements_manage"),
+      },
+      {
+        href: "/admin/payments",
+        label: "Payments",
+        show: (me) => !!me?.platform_permissions.includes("platform:payment_providers_manage"),
       },
       {
         href: "/admin/licences",

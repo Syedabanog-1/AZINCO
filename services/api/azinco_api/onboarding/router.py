@@ -1,11 +1,15 @@
-"""Onboarding API routes: organization registration, profile, accounting policies, and e-signing."""
+"""Onboarding API routes: organisation registration, business profile, chart of accounts, entity.
+
+The engagement letter is no longer signed here: since Step 1.4 (ADR-0025) a platform
+administrator issues it after the client is accepted (Base Standard §9.6, §9.1), and the client
+accepts it at `/api/v1/tenants/{tenant_id}/engagement`. Letters signed under the earlier flow stay
+in `app.agreements` as history; they do not count as an engagement.
+"""
 
 from __future__ import annotations
 
-import hashlib
 import json
 import uuid
-from datetime import UTC, datetime
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Request
@@ -33,12 +37,6 @@ from azinco_api.onboarding.coa import (
     load_master_template,
     parse_client_mapping_csv,
     select_for_profile,
-)
-from azinco_api.onboarding.engagement import (
-    REVIEWER_OF_RECORD,
-    EngagementLetterError,
-    calculate_agreement_hash,
-    generate_engagement_letter,
 )
 from azinco_common.coa import CoaTemplateError
 
@@ -68,13 +66,6 @@ class ProfileRequest(BaseModel):
         pattern=r"^(fifo|weighted_average|periodic|none)$", default="none"
     )
     sales_tax_registered: bool = False
-
-
-class SignAgreementRequest(BaseModel):
-    tenant_id: uuid.UUID
-    signer_name: str = Field(min_length=2, max_length=100)
-    signer_title: str = Field(min_length=2, max_length=100)
-    confirm_legal_consent: bool
 
 
 class SelectCoaRequest(BaseModel):
@@ -116,11 +107,6 @@ def _require(principal: Principal, tenant_id: uuid.UUID, permission: Permission)
 def get_ledger_client(request: Request) -> LedgerClient:
     client: LedgerClient = request.app.state.ledger_client
     return client
-
-
-def _ip_hash(ip: str | None) -> str:
-    """Store a hash of the signer's IP address, not the address (data minimisation, BS §12)."""
-    return "sha256:" + hashlib.sha256((ip or "unknown").encode()).hexdigest()
 
 
 # ----------------------------------------------------------------------------- endpoints
@@ -165,27 +151,37 @@ async def get_onboarding_status(
             .first()
         )
 
-        agreement_row = (
+        accepted = bool(
+            (
+                await s.execute(
+                    text("SELECT app.client_accepted(:tid)"),
+                    {"tid": tenant_id},
+                )
+            ).scalar()
+        )
+        engagement_row = (
             (
                 await s.execute(
                     text(
-                        "SELECT id, agreement_type, version, signer_name, signed_at, document_hash "
-                        "FROM app.agreements WHERE tenant_id = :tid AND status = 'active'"
-                    ),
-                    {"tid": tenant_id},
+                        "SELECT e.id, e.accepted_at, e.letter_sha256, g.signer_name "
+                        "FROM app.engagements e "
+                        "JOIN app.engagement_signatures g ON g.id = e.signature_id "
+                        "WHERE e.status = 'accepted'"
+                    )
                 )
             )
             .mappings()
             .first()
         )
 
+    # Base Standard order: profile -> KYC and acceptance (§9.6) -> engagement letter (§9.1).
     status_val = str(t_row["status"])
-    if status_val == "active":
-        stage = "completed"
-    elif profile_row is None:
+    if profile_row is None:
         stage = "profile"
-    elif agreement_row is None:
-        stage = "agreement"
+    elif not accepted:
+        stage = "kyc"
+    elif engagement_row is None:
+        stage = "engagement"
     else:
         stage = "completed"
 
@@ -200,13 +196,13 @@ async def get_onboarding_status(
             "base_currency": t_row["base_currency"],
         },
         "profile": dict(profile_row) if profile_row else None,
-        "agreement": {
-            "id": str(agreement_row["id"]),
-            "signed_at": agreement_row["signed_at"].isoformat(),
-            "signer_name": agreement_row["signer_name"],
-            "document_hash": agreement_row["document_hash"],
+        "engagement": {
+            "id": str(engagement_row["id"]),
+            "accepted_at": engagement_row["accepted_at"].isoformat(),
+            "signer_name": engagement_row["signer_name"],
+            "letter_sha256": engagement_row["letter_sha256"],
         }
-        if agreement_row
+        if engagement_row
         else None,
     }
 
@@ -312,158 +308,7 @@ async def save_profile(
             details={"business_type": payload.business_type, "entity_type": payload.entity_type},
         )
 
-    return {"success": True, "next_stage": "agreement"}
-
-
-async def _letter(s: AsyncSession, tenant_id: uuid.UUID) -> tuple[str, str, dict[str, Any]]:
-    """Generate the letter from the stored tenant and profile; both must exist."""
-    tenant = (
-        (
-            await s.execute(
-                text(
-                    "SELECT name, status, home_jurisdiction, base_currency, funds_handling "
-                    "FROM app.tenants WHERE id = :tid"
-                ),
-                {"tid": tenant_id},
-            )
-        )
-        .mappings()
-        .first()
-    )
-    if tenant is None:
-        raise ProblemHTTPException(404, "Not found.", "not_found")
-    profile = (
-        (
-            await s.execute(
-                text(
-                    "SELECT business_type, entity_type, delivery_mode "
-                    "FROM app.tenant_profiles WHERE tenant_id = :tid"
-                ),
-                {"tid": tenant_id},
-            )
-        )
-        .mappings()
-        .first()
-    )
-    if profile is None:
-        raise ProblemHTTPException(
-            409, "Complete the business profile before the engagement letter.", "profile_required"
-        )
-    try:
-        title, content = generate_engagement_letter(
-            tenant_name=str(tenant["name"]),
-            home_jurisdiction=str(tenant["home_jurisdiction"]),
-            base_currency=str(tenant["base_currency"]),
-            business_type=str(profile["business_type"]),
-            entity_type=str(profile["entity_type"]),
-            delivery_mode=str(profile["delivery_mode"]),
-            funds_handling=str(tenant["funds_handling"]),
-        )
-    except EngagementLetterError as exc:
-        raise ProblemHTTPException(422, str(exc), "engagement_letter_unavailable") from exc
-    return title, content, dict(tenant)
-
-
-@router.get("/engagement-letter")
-async def get_engagement_letter_preview(
-    tenant_id: uuid.UUID,
-    principal: Annotated[Principal, Depends(require_principal)],
-    factory: Annotated[async_sessionmaker[AsyncSession], Depends(get_session_factory)],
-) -> dict[str, Any]:
-    """The engagement letter for the tenant's stored details (BS §9.1)."""
-    _require(principal, tenant_id, Permission.TENANT_READ)
-    async with tenant_session(factory, tenant_id, principal.user_id) as s:
-        title, content, _ = await _letter(s, tenant_id)
-    return {
-        "title": title,
-        "content_markdown": content,
-        "reviewer_of_record": REVIEWER_OF_RECORD,
-    }
-
-
-@router.post("/sign-agreement")
-async def sign_engagement_agreement(
-    payload: SignAgreementRequest,
-    request: Request,
-    principal: Annotated[Principal, Depends(require_principal)],
-    factory: Annotated[async_sessionmaker[AsyncSession], Depends(get_session_factory)],
-) -> dict[str, Any]:
-    """E-sign the engagement letter, activate the tenant and write the audit events."""
-    if not payload.confirm_legal_consent:
-        raise ProblemHTTPException(
-            400, "You must confirm legal consent to execute the agreement.", "consent_required"
-        )
-    _require(principal, payload.tenant_id, Permission.ENGAGEMENT_SIGN)
-    now_str = datetime.now(UTC).isoformat()
-    client_ip = _ip_hash(request.client.host if request.client else None)
-
-    async with tenant_session(factory, payload.tenant_id, principal.user_id) as s:
-        title, content, tenant = await _letter(s, payload.tenant_id)
-        if tenant["status"] != "onboarding":
-            raise ProblemHTTPException(
-                409, "The engagement letter for this organisation is already signed.", "signed"
-            )
-        doc_hash = calculate_agreement_hash(
-            content, payload.signer_name.strip(), payload.signer_title.strip(), now_str
-        )
-        agreement_id = uuid.uuid4()
-
-        await s.execute(
-            text(
-                """
-                INSERT INTO app.agreements (
-                    id, tenant_id, agreement_type, version, title, content_html,
-                    signer_user_id, signer_name, signer_title, signer_ip, document_hash, status
-                ) VALUES (
-                    :aid, :tid, 'engagement_letter', '1.0', :title, :content,
-                    :uid, :sname, :stitle, :sip, :dhash, 'active'
-                )
-                """
-            ),
-            {
-                "aid": agreement_id,
-                "tid": payload.tenant_id,
-                "title": title,
-                "content": content,
-                "uid": principal.user_id,
-                "sname": payload.signer_name.strip(),
-                "stitle": payload.signer_title.strip(),
-                "sip": client_ip,
-                "dhash": doc_hash,
-            },
-        )
-
-        # Transition tenant status from onboarding to active
-        await s.execute(
-            text("UPDATE app.tenants SET status = 'active', updated_at = now() WHERE id = :tid"),
-            {"tid": payload.tenant_id},
-        )
-
-        await record(
-            s,
-            "agreement.signed",
-            actor_id=principal.user_id,
-            tenant_id=payload.tenant_id,
-            resource_type="agreement",
-            resource_id=agreement_id,
-            details={"document_hash": doc_hash, "signer_title": payload.signer_title},
-        )
-        await record(
-            s,
-            "tenant.activated",
-            actor_id=principal.user_id,
-            tenant_id=payload.tenant_id,
-            resource_type="tenant",
-            resource_id=payload.tenant_id,
-        )
-
-    return {
-        "success": True,
-        "status": "active",
-        "agreement_id": str(agreement_id),
-        "document_hash": doc_hash,
-        "message": "Engagement agreement executed successfully. Your organisation is active.",
-    }
+    return {"success": True, "next_stage": "kyc"}
 
 
 @router.post("/coa/select")
@@ -836,17 +681,16 @@ async def set_up_entity(
         )
         if tenant is None:
             raise ProblemHTTPException(404, "Not found.", "not_found")
-        signed = (
+        in_force = (
             await s.execute(
-                text("SELECT 1 FROM app.agreements WHERE tenant_id = :tid AND status = 'active'"),
-                {"tid": payload.tenant_id},
+                text("SELECT app.engagement_in_force(:tid)"), {"tid": payload.tenant_id}
             )
-        ).first()
-        if signed is None:
+        ).scalar()
+        if not in_force:
             raise ProblemHTTPException(
                 409,
-                "Sign the engagement letter before setting up the entity.",
-                "agreement_required",
+                "Accept the engagement letter before setting up the entity.",
+                "engagement_required",
             )
         accounts = await _selected_accounts(s, payload.tenant_id)
         legal_name = (payload.legal_name or str(tenant["name"])).strip()

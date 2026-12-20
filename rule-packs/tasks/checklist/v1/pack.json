@@ -1,0 +1,28 @@
+{
+  "pack_id": "azinco-task-checklist",
+  "version": "v1",
+  "status": "draft",
+  "prepared_on": "2026-12-20",
+  "source": "Base Standard 9.5 (a completeness checklist per service type is shown at upload, so gaps are found early)",
+  "approvals_required": ["reviewer_of_record"],
+  "note": "Proposed list of the source records each service needs. It guides the client and the reviewer; it does not decide any figure. The Reviewer of Record approves the list before it is used with real clients.",
+  "items": [
+    {"code": "sales_invoices", "title": "Sales invoices issued in the period", "hint": "Every invoice, credit note and debit note you issued.", "services": {"bookkeeping": "required", "sales_tax_records": "required", "income_tax_records": "optional"}},
+    {"code": "purchase_invoices", "title": "Purchase invoices received in the period", "hint": "Supplier invoices, credit notes and import documents.", "services": {"bookkeeping": "required", "sales_tax_records": "required", "income_tax_records": "optional"}},
+    {"code": "expense_receipts", "title": "Expense receipts and vouchers", "hint": "Receipts for expenses not covered by a supplier invoice.", "services": {"bookkeeping": "required"}},
+    {"code": "bank_statements", "title": "Bank statements for every account, for the whole period", "hint": "Including accounts in other currencies.", "services": {"bookkeeping": "required", "bank_reconciliation": "required", "financial_statements": "required"}},
+    {"code": "bank_balance_confirmation", "title": "Bank balance confirmation at the period end", "hint": "A letter or statement showing each account's closing balance.", "services": {"bank_reconciliation": "optional", "financial_statements": "optional"}},
+    {"code": "cash_records", "title": "Cash book or petty cash records", "hint": "If the business handles cash.", "services": {"bookkeeping": "optional"}},
+    {"code": "prior_trial_balance", "title": "Last approved trial balance or financial statements", "hint": "The opening position for this period.", "services": {"bookkeeping": "optional", "financial_statements": "required", "management_reports": "optional"}},
+    {"code": "fixed_asset_register", "title": "Fixed asset register and purchase or sale documents", "hint": "Assets bought, sold or written off in the period.", "services": {"financial_statements": "required"}},
+    {"code": "inventory_count", "title": "Inventory count at the period end", "hint": "If the business holds stock.", "services": {"financial_statements": "optional", "management_reports": "optional"}},
+    {"code": "loan_statements", "title": "Loan and finance statements", "hint": "Balances and interest for each loan or lease.", "services": {"financial_statements": "optional"}},
+    {"code": "report_requirements", "title": "What the management reports should show", "hint": "The figures, comparisons and layout you need.", "services": {"management_reports": "optional"}},
+    {"code": "payroll_register", "title": "Payroll register for each pay run", "hint": "Gross pay, deductions and net pay per employee.", "services": {"payroll_records": "required"}},
+    {"code": "employee_list", "title": "Employee list with joining and leaving dates", "hint": "", "services": {"payroll_records": "required"}},
+    {"code": "payroll_deductions", "title": "Records of payroll deductions paid over", "hint": "Tax and contributions withheld and paid to the authorities.", "services": {"payroll_records": "optional"}},
+    {"code": "tax_registration", "title": "Sales tax, VAT or GST registration certificate", "hint": "", "services": {"sales_tax_records": "required"}},
+    {"code": "prior_tax_returns", "title": "Previous tax returns and assessments", "hint": "The most recent return for each tax covered.", "services": {"sales_tax_records": "optional", "income_tax_records": "optional"}},
+    {"code": "withholding_certificates", "title": "Tax withholding certificates received", "hint": "", "services": {"income_tax_records": "optional"}}
+  ]
+}

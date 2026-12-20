@@ -51,6 +51,8 @@ def test_secrets_are_unique_and_long() -> None:
         line.split("=", 1)[1].split()[0]
         for line in text.splitlines()
         if line.split("=", 1)[0].endswith(("PASSWORD", "SECRET", "SECRET_KEY", "ACCESS_KEY"))
+        # Provider-issued keys (Stripe test keys) start empty; they are not generated here.
+        and line.split("=", 1)[1].split("#")[0].strip()
     ]
     assert len(secret_values) == len(set(secret_values))
     assert all(len(v) >= 32 for v in secret_values)

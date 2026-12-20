@@ -55,7 +55,7 @@ def client(ledger: FakeLedger) -> Iterator[TestClient]:
 
 
 def _onboarded(c: TestClient, *, sign: bool = True, select: bool = True) -> str:
-    """A signed-up client with profile, (optionally) signed letter and chart selection."""
+    """A signed-up client with profile, (optionally) an accepted engagement and chart selection."""
     email = _email()
     _register_and_login(c, email)
     r = c.post(
@@ -78,17 +78,10 @@ def _onboarded(c: TestClient, *, sign: bool = True, select: bool = True) -> str:
     )
     assert r.status_code == 200, r.text
     if sign:
-        r = c.post(
-            "/api/v1/onboarding/sign-agreement",
-            headers=_csrf(c),
-            json={
-                "tenant_id": tenant_id,
-                "signer_name": "Ravi Kumar",
-                "signer_title": "Director",
-                "confirm_legal_consent": True,
-            },
-        )
-        assert r.status_code == 200, r.text
+        # Accepted client with an engagement letter in force (Step 1.4).
+        from tests.engagement_support import engage
+
+        engage(c, tenant_id)
     if select:
         r = c.post(
             "/api/v1/onboarding/coa/select",
@@ -152,7 +145,7 @@ def test_entity_and_accounts_are_created_from_the_selection(
 def test_overrides_and_preconditions(client: TestClient) -> None:
     unsigned = _onboarded(client, sign=False, select=False)
     r = _setup(client, unsigned)
-    assert r.status_code == 409 and r.json()["code"] == "agreement_required"
+    assert r.status_code == 409 and r.json()["code"] == "engagement_required"
 
     no_chart = _onboarded(client, select=False)
     r = _setup(client, no_chart)

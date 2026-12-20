@@ -115,9 +115,33 @@ class Settings(BaseSettings):
         default=15.0, alias="AZINCO_LEDGER_TIMEOUT_SECONDS", gt=0, le=120
     )
 
+    # Payments (Step 1.6, ADR-0027). [SANDBOX] only in Phase 1: Stripe test keys, and the [MOCK]
+    # Banking Channels provider. Without a secret the provider is shown as unavailable.
+    payments_mock_secret: SecretStr | None = Field(
+        default=None, alias="AZINCO_PAYMENTS_MOCK_SECRET"
+    )
+    stripe_secret_key: SecretStr | None = Field(default=None, alias="STRIPE_SECRET_KEY")
+    stripe_webhook_secret: SecretStr | None = Field(default=None, alias="STRIPE_WEBHOOK_SECRET")
+    stripe_api_url: str = Field(default="https://api.stripe.com", alias="STRIPE_API_URL")
+
     readiness_timeout_seconds: float = Field(
         default=5.0, alias="AZINCO_READINESS_TIMEOUT_SECONDS", gt=0, le=30
     )
+
+    @field_validator(
+        "payments_mock_secret", "stripe_secret_key", "stripe_webhook_secret", mode="before"
+    )
+    @classmethod
+    def _blank_secret_is_unset(cls, value: object) -> object:
+        return None if isinstance(value, str) and not value.strip() else value
+
+    @field_validator("stripe_secret_key")
+    @classmethod
+    def _stripe_test_keys_only(cls, value: SecretStr | None) -> SecretStr | None:
+        # Phase 1 is sandbox only (ADR-0027): a live key is refused, whatever the environment.
+        if value is not None and not value.get_secret_value().startswith(("sk_test_", "rk_test_")):
+            raise ValueError("STRIPE_SECRET_KEY must be a Stripe test-mode key in Phase 1")
+        return value
 
     @field_validator("s3_public_endpoint", "s3_sse", "s3_sse_kms_key_id", mode="before")
     @classmethod

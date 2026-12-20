@@ -1,4 +1,5 @@
-"""Client onboarding, business profile and engagement-letter signing (Phase 1 steps 1.1, 1.4)."""
+"""Client onboarding: organisation, business profile, then KYC, acceptance and the engagement
+letter (Phase 1 steps 1.1, 1.4), chart of accounts and client mapping."""
 
 from __future__ import annotations
 
@@ -123,73 +124,28 @@ def test_onboarding_lifecycle_end_to_end(client: TestClient) -> None:
         },
     )
     assert prof_resp.status_code == 200, prof_resp.text
-    assert prof_resp.json()["next_stage"] == "agreement"
+    assert prof_resp.json()["next_stage"] == "kyc"
 
-    # 3. Retrieve tailored engagement letter
-    letter_resp = client.get(f"/api/v1/onboarding/engagement-letter?tenant_id={tenant_id}")
-    assert letter_resp.status_code == 200
-    letter_data = letter_resp.json()
-    assert "Khyber Logistics Ltd" in letter_data["title"]
-    markdown = letter_data["content_markdown"]
-
-    # Mandatory clause checks
-    assert "Aun Ali Zaidi, FCMA" in markdown
-    assert "Chartered Institute of Management Accountants (CIMA)" in markdown
-    assert "Mode B - Prepare and Hand Over" in markdown
-    assert "AI prepares, deterministic code calculates" in markdown
-    assert "not held in a segregated client-money account" in markdown  # funds_handling=ledger
-    assert "released for download when the balance" in markdown
-    for wrong in ("autonomous", "DEC-13", "owner directive", "licensed Reviewer", "Verified"):
-        assert wrong not in markdown
-
-    # 4. Attempt signing without consent should fail
-    bad_sign = client.post(
+    # 3. Base Standard order: KYC and acceptance first; the old pre-acceptance signing is gone.
+    assert client.get("/api/v1/onboarding/status").json()["stage"] == "kyc"
+    old = client.get(f"/api/v1/onboarding/engagement-letter?tenant_id={tenant_id}")
+    assert old.status_code == 404
+    old = client.post(
         "/api/v1/onboarding/sign-agreement",
         headers=_csrf(client),
-        json={
-            "tenant_id": tenant_id,
-            "signer_name": "Tariq Khan",
-            "signer_title": "Managing Director",
-            "confirm_legal_consent": False,
-        },
+        json={"tenant_id": tenant_id, "signer_name": "T", "signer_title": "D"},
     )
-    assert bad_sign.status_code == 400
+    assert old.status_code == 404
 
-    # 5. Sign agreement with legal consent
-    sign_resp = client.post(
-        "/api/v1/onboarding/sign-agreement",
-        headers=_csrf(client),
-        json={
-            "tenant_id": tenant_id,
-            "signer_name": "Tariq Khan",
-            "signer_title": "Managing Director",
-            "confirm_legal_consent": True,
-        },
-    )
-    assert sign_resp.status_code == 200, sign_resp.text
-    sign_data = sign_resp.json()
-    assert sign_data["status"] == "active"
-    assert "agreement_id" in sign_data
-    assert len(sign_data["document_hash"]) == 64  # SHA-256
-    again = client.post(
-        "/api/v1/onboarding/sign-agreement",
-        headers=_csrf(client),
-        json={
-            "tenant_id": tenant_id,
-            "signer_name": "Tariq Khan",
-            "signer_title": "Managing Director",
-            "confirm_legal_consent": True,
-        },
-    )
-    assert again.status_code == 409  # signed once only
+    # 4-6. Accepted, letter issued by a platform administrator and accepted by the owner.
+    from tests.engagement_support import engage
 
-    # 6. Verify final status is "completed" and tenant is active
-    final_st = client.get("/api/v1/onboarding/status")
-    assert final_st.status_code == 200
-    final_data = final_st.json()
+    engage(client, tenant_id)
+    final_data = client.get("/api/v1/onboarding/status").json()
     assert final_data["stage"] == "completed"
     assert final_data["tenant"]["status"] == "active"
-    assert final_data["agreement"]["signer_name"] == "Tariq Khan"
+    assert final_data["engagement"]["signer_name"] == "Zarmeen Qoravani"
+    assert len(final_data["engagement"]["letter_sha256"]) == 64
 
     # 7. Select Chart of Accounts from client profile
     coa_resp = client.post(
@@ -279,18 +235,14 @@ def test_other_users_cannot_read_or_change_a_tenant(client: TestClient) -> None:
     client.cookies.clear()
     _register_and_login(client, _email())  # a different user
     for path in (
-        f"/api/v1/onboarding/engagement-letter?tenant_id={tenant_id}",
         f"/api/v1/onboarding/client-mapping?tenant_id={tenant_id}",
+        f"/api/v1/tenants/{tenant_id}/engagement",
     ):
         assert client.get(path).status_code == 404, path
     for path, body in (
         ("/api/v1/onboarding/profile", {"business_type": "shop", "entity_type": "llc"}),
         ("/api/v1/onboarding/coa/select", {}),
         ("/api/v1/onboarding/client-mapping", {"csv_content": "x"}),
-        (
-            "/api/v1/onboarding/sign-agreement",
-            {"signer_name": "Eve", "signer_title": "Director", "confirm_legal_consent": True},
-        ),
     ):
         resp = client.post(path, headers=_csrf(client), json={"tenant_id": tenant_id, **body})
         assert resp.status_code == 404, path
