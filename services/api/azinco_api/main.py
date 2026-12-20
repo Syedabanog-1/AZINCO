@@ -23,6 +23,7 @@ from azinco_api.db.session import create_engine, create_session_factory
 from azinco_api.documents.router import router as documents_router
 from azinco_api.health.checks import ReadinessCheck, close_checks, default_checks, warm_up
 from azinco_api.health.router import router as health_router
+from azinco_api.kyc.acceptance import router as acceptance_router
 from azinco_api.kyc.risk_router import router as risk_router
 from azinco_api.kyc.router import router as kyc_router
 from azinco_api.ledger.client import HttpLedgerClient, LedgerClient
@@ -91,6 +92,7 @@ def create_app(
     app.include_router(kyc_router)
     app.include_router(risk_router)
     app.include_router(sanctions_router)
+    app.include_router(acceptance_router)
 
     get_logger("azinco.api").info(
         "api.configured", environment=settings.env.value, docs=settings.docs_enabled

@@ -1077,3 +1077,102 @@ class SanctionsScreeningResult(Base):
     )
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     decision_note: Mapped[str | None] = mapped_column(Text)
+
+
+class PepRecord(Base):
+    """A PEP declaration (client) or determination (reviewer) for one person (migration 0018)."""
+
+    __tablename__ = "pep_records"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "party_id"],
+            ["kyc_parties.tenant_id", "kyc_parties.id"],
+            name="fk_pep_records_party",
+            ondelete="RESTRICT",
+        ),
+        Index(
+            "uq_pep_records_current",
+            "party_id",
+            "record_kind",
+            unique=True,
+            postgresql_where=text("status = 'current'"),
+        ),
+        Index("ix_pep_records_tenant", "tenant_id"),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    tenant_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    party_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    record_kind: Mapped[str] = mapped_column(Text, nullable=False)
+    category: Mapped[str] = mapped_column(Text, nullable=False)
+    position: Mapped[str | None] = mapped_column(Text)
+    country: Mapped[str | None] = mapped_column(CHAR(2))
+    note: Mapped[str | None] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default="current")
+    recorded_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT")
+    )
+    recorded_at: Mapped[datetime] = _created_at()
+    superseded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class ClientAcceptanceDecision(Base):
+    """A reviewer's decision to accept or reject a client (migration 0018).
+
+    `app.acceptance_guard()` checks the KYC checklist, risk assessment, sanctions screening, PEP
+    records and the decider's licence before an `accepted` decision is stored.
+    """
+
+    __tablename__ = "client_acceptance_decisions"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "checklist_id"],
+            ["kyc_checklists.tenant_id", "kyc_checklists.id"],
+            name="fk_acceptance_checklist",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "screening_run_id"],
+            ["sanctions_screening_runs.tenant_id", "sanctions_screening_runs.id"],
+            name="fk_acceptance_screening",
+            ondelete="RESTRICT",
+        ),
+        Index(
+            "uq_acceptance_one_current",
+            "tenant_id",
+            unique=True,
+            postgresql_where=text("status = 'current'"),
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    tenant_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False
+    )
+    decision: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default="current")
+    checklist_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    risk_assessment_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("risk_assessments.id", ondelete="RESTRICT")
+    )
+    screening_run_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    final_band: Mapped[str | None] = mapped_column(Text)
+    conflict_check: Mapped[str] = mapped_column(Text, nullable=False)
+    conflict_note: Mapped[str | None] = mapped_column(Text)
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    pep_summary: Mapped[list[object]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'[]'::jsonb")
+    )
+    basis_sha256: Mapped[str] = mapped_column(CHAR(64), nullable=False)
+    production_ready: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    jurisdiction: Mapped[str | None] = mapped_column(CHAR(2))
+    licence_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("reviewer_licences.id", ondelete="RESTRICT")
+    )
+    licence_status: Mapped[str] = mapped_column(Text, nullable=False, server_default="not_recorded")
+    decided_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT")
+    )
+    decided_by_name: Mapped[str | None] = mapped_column(Text)
+    decided_at: Mapped[datetime] = _created_at()
+    superseded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

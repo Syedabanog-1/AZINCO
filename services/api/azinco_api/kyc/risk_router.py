@@ -7,8 +7,9 @@
   showing it to the client could amount to tipping off.
 * `POST .../risk/assessments` (`kyc:verify`, verified MFA): a reviewer answers the factors and
   raises any mandatory escalation by hand; the current sanctions screening (Step 1.3d) adds
-  `possible_sanctions_match` / `confirmed_sanctions_prohibition` itself and these cannot be
-  left out; the engine computes the score, bands and escalations.
+  `possible_sanctions_match` / `confirmed_sanctions_prohibition` itself, and the PEP
+  determinations (Step 1.3e) add `foreign_pep` / `domestic_or_io_pep`; these cannot be left
+  out; the engine computes the score, bands and escalations.
   A newer prepared assessment replaces an older one.
 * `POST .../risk/assessments/{id}/confirm` (`kyc:verify` or `review:second_approve`, verified MFA):
   confirms it. A high final band needs a second reviewer who did not prepare it; an incomplete
@@ -42,6 +43,7 @@ from azinco_api.auth.deps import (
 from azinco_api.auth.rbac import Permission, tenant_permissions
 from azinco_api.auth.service import Principal
 from azinco_api.db.tenancy import tenant_session
+from azinco_api.kyc.acceptance import pep_flags
 from azinco_api.kyc.basis import risk_production_basis
 from azinco_api.kyc.risk import (
     RiskInputError,
@@ -162,6 +164,7 @@ async def _derived(s: AsyncSession, tenant_id: uuid.UUID) -> dict[str, Any]:
         "escalations": raised,
         "outstanding_required": outstanding,
         "screening_flags": await screening_flags(s),
+        "pep_flags": await pep_flags(s),
     }
 
 
@@ -235,6 +238,7 @@ async def _state(s: AsyncSession, pack: RiskPack, tenant_id: uuid.UUID) -> dict[
             "outstanding_required": derived["outstanding_required"],
         },
         "from_screening": {"escalations": derived["screening_flags"]},
+        "from_pep": {"escalations": derived["pep_flags"]},
         "pack": _pack_out(pack),
         "policy_basis": await risk_production_basis(s, pack),
     }
@@ -267,7 +271,9 @@ async def prepare_assessment(
         async with tenant_session(factory, tenant_id, principal.user_id) as s:
             derived = await _derived(s, tenant_id)
             try:
-                flags = sorted(set(payload.flags) | set(derived["screening_flags"]))
+                flags = sorted(
+                    set(payload.flags) | set(derived["screening_flags"]) | set(derived["pep_flags"])
+                )
                 result = assess(
                     pack,
                     payload.answers,

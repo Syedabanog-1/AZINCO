@@ -249,8 +249,8 @@ def check_ledger(stack: Stack) -> list[Result]:
 # policies, policy_versions, policy_approvals (0014);
 # kyc_parties, kyc_checklists, kyc_checklist_items (0015); risk_assessments (0016);
 # sanctions_list_imports, sanctions_entries, sanctions_names, sanctions_screening_runs,
-# sanctions_screening_results (0017)
-APP_TABLES = 29
+# sanctions_screening_results (0017); pep_records, client_acceptance_decisions (0018)
+APP_TABLES = 31
 LEDGER_TABLES = 5  # accounts, periods, journals, journal_lines, consumed_approvals
 
 
