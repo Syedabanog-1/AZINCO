@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { Alert, Field } from "@/components/auth-ui";
-import { Badge, Button, PageHeader, Panel } from "@/components/ui";
+import { Badge, Button, ButtonLink, PageHeader, Panel } from "@/components/ui";
 import { apiCall, type Me, messageFor } from "@/lib/auth/client";
 import { type JournalStatus, type Period, type QueueItem, reviewApi, SOURCE_LABEL } from "@/lib/review/api";
 import { formatDate } from "@/lib/review/format";
@@ -59,6 +59,11 @@ export function ReviewQueue({ tenantId }: { tenantId: string }) {
         <PageHeader
           title={workspace?.tenant_name ?? "Review queue"}
           description="Drafts are listed oldest first. Open an item to see its evidence and decide."
+          actions={
+            <ButtonLink href={`/review/${tenantId}/acceptance`} variant="secondary">
+              Client acceptance (KYC)
+            </ButtonLink>
+          }
         />
       </div>
 

@@ -61,3 +61,5 @@ async function forward(req: NextRequest, ctx: Ctx): Promise<Response> {
 
 export const GET = forward;
 export const POST = forward;
+export const PUT = forward;
+export const DELETE = forward;

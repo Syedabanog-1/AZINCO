@@ -2,7 +2,8 @@
 
 // Browser-side helpers for the auth pages. Calls go to the same-origin proxy (/api/v1/...).
 
-export type Problem = { status: number; title: string; detail?: string; code?: string };
+export type ProblemItem = { message?: string; msg?: string; code?: string; field?: string };
+export type Problem = { status: number; title: string; detail?: string; code?: string; errors?: ProblemItem[] };
 
 export type Membership = {
   tenant_id: string;
@@ -33,7 +34,7 @@ function csrfToken(): string {
 
 export async function apiCall<T>(
   path: string,
-  options: { method?: "GET" | "POST"; body?: unknown } = {},
+  options: { method?: "GET" | "POST" | "PUT" | "DELETE"; body?: unknown } = {},
 ): Promise<Result<T>> {
   const method = options.method ?? "GET";
   const headers: Record<string, string> = { accept: "application/json" };
@@ -59,7 +60,13 @@ export async function apiCall<T>(
   const p = json as Partial<Problem>;
   return {
     ok: false,
-    problem: { status: res.status, title: p.title ?? "Error", detail: p.detail, code: p.code },
+    problem: {
+      status: res.status,
+      title: p.title ?? "Error",
+      detail: p.detail,
+      code: p.code,
+      errors: Array.isArray(p.errors) ? p.errors : undefined,
+    },
   };
 }
 

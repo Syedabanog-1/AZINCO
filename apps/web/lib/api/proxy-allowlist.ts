@@ -22,6 +22,20 @@ export const PROXY_ALLOWED: readonly RegExp[] = [
   new RegExp(`^tenants\\/${UUID}\\/documents$`),
   new RegExp(`^tenants\\/${UUID}\\/documents\\/${UUID}$`),
   new RegExp(`^tenants\\/${UUID}\\/documents\\/${UUID}\\/(complete|download-link)$`),
+  // KYC parties and document checklist (ADR-0021): client manages, reviewer decides.
+  new RegExp(`^tenants\\/${UUID}\\/kyc\\/(parties|checklist|pep)$`),
+  new RegExp(`^tenants\\/${UUID}\\/kyc\\/parties\\/${UUID}$`),
+  new RegExp(`^tenants\\/${UUID}\\/kyc\\/checklist\\/items\\/${UUID}\\/(document|decision)$`),
+  new RegExp(`^tenants\\/${UUID}\\/kyc\\/pep\\/${UUID}\\/(declaration|determination)$`),
+  // Risk, sanctions and acceptance (ADR-0022 to ADR-0024). Reviewer-only except the status.
+  new RegExp(`^tenants\\/${UUID}\\/risk$`),
+  new RegExp(`^tenants\\/${UUID}\\/risk\\/assessments$`),
+  new RegExp(`^tenants\\/${UUID}\\/risk\\/assessments\\/${UUID}\\/confirm$`),
+  new RegExp(`^tenants\\/${UUID}\\/sanctions$`),
+  new RegExp(`^tenants\\/${UUID}\\/sanctions\\/screenings$`),
+  new RegExp(`^tenants\\/${UUID}\\/sanctions\\/results\\/${UUID}\\/decision$`),
+  new RegExp(`^tenants\\/${UUID}\\/acceptance$`),
+  new RegExp(`^tenants\\/${UUID}\\/acceptance\\/(status|decisions)$`),
   // Licence officers (platform:reviewer_licences_manage, step-up MFA).
   /^platform\/reviewer-licences$/,
   new RegExp(`^platform\\/reviewer-licences\\/${UUID}\\/(verify|revoke)$`),

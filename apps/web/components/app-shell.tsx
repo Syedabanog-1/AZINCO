@@ -23,6 +23,11 @@ const GROUPS: NavGroup[] = [
     items: [
       { href: "/dashboard", label: "Overview", soon: true },
       {
+        href: "/kyc",
+        label: "Identity and acceptance",
+        show: (me) => !!me?.memberships.some((m) => CLIENT_ROLES.has(m.role)),
+      },
+      {
         href: "/documents",
         label: "Documents",
         show: (me) => !!me?.memberships.some((m) => m.permissions.includes("document:read")),
