@@ -60,9 +60,9 @@ def test_template_is_complete_and_its_hash_is_the_one_in_eng01() -> None:
     assert all(k in keys for k in REQUIRED_SECTIONS)
     assert template.status == "draft" and template.approvals_required == ["counsel", "founder"]
     migration = Path(versions_path[0]) / "0019_engagements.py"
-    assert (
-        f'TEMPLATE_SHA256 = "{template.sha256}"' in migration.read_text()
-    ), "the template changed: add a new template version and a new ENG-01 version"
+    expected = f'TEMPLATE_SHA256 = "{template.sha256}"'
+    hint = "the template changed: add a new template version and a new ENG-01 version"
+    assert expected in migration.read_text(), hint
 
 
 @pytest.mark.parametrize(
