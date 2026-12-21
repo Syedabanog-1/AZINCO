@@ -18,11 +18,12 @@ from azinco_api.auth.mailer import CAPTURED
 from azinco_api.core.config import Settings
 from azinco_api.main import create_app
 from tests.conftest import TEST_FERNET_KEY
+from tests.credentials import TEST_PASSWORD, WRONG_PASSWORD
 from tests.db_helpers import DB_INTEGRATION, connect, create_tenant, set_context
 
 pytestmark = [pytest.mark.integration, DB_INTEGRATION]
 
-PASSWORD = "Tea-in-Karachi-2026!"
+PASSWORD = TEST_PASSWORD
 
 
 @pytest.fixture
@@ -166,9 +167,9 @@ def test_unverified_account_cannot_sign_in(client: TestClient) -> None:
 def test_wrong_password_and_unknown_user_give_same_answer(client: TestClient) -> None:
     email = _email()
     _register_and_verify(client, email)
-    wrong = client.post("/api/v1/auth/login", json={"email": email, "password": "Wrong-pass-123!"})
+    wrong = client.post("/api/v1/auth/login", json={"email": email, "password": WRONG_PASSWORD})
     unknown = client.post(
-        "/api/v1/auth/login", json={"email": _email(), "password": "Wrong-pass-123!"}
+        "/api/v1/auth/login", json={"email": _email(), "password": WRONG_PASSWORD}
     )
     assert wrong.status_code == unknown.status_code == 401
     assert wrong.json()["detail"] == unknown.json()["detail"]
@@ -178,7 +179,7 @@ def test_lockout_after_repeated_failures(client: TestClient) -> None:
     email = _email()
     _register_and_verify(client, email)
     for _ in range(5):
-        client.post("/api/v1/auth/login", json={"email": email, "password": "Wrong-pass-123!"})
+        client.post("/api/v1/auth/login", json={"email": email, "password": WRONG_PASSWORD})
     locked = client.post("/api/v1/auth/login", json={"email": email, "password": PASSWORD})
     assert locked.status_code == 429
 

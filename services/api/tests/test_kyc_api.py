@@ -19,6 +19,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from azinco_api.main import create_app
+from tests.credentials import TEST_PASSWORD
 from tests.db_helpers import DB_INTEGRATION, connect, set_context
 from tests.review_support import _reviewer
 from tests.test_onboarding import _csrf, _email, _register_and_login
@@ -53,7 +54,7 @@ def _client(
     )
     assert r.status_code == 200, r.text
     tenant_id = str(r.json()["tenant_id"])
-    c.post("/api/v1/auth/login", json={"email": email, "password": "Tea-in-Karachi-2026!"})
+    c.post("/api/v1/auth/login", json={"email": email, "password": TEST_PASSWORD})
     r = c.post(
         "/api/v1/onboarding/profile",
         headers=_csrf(c),

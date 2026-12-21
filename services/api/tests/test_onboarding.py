@@ -14,11 +14,12 @@ from azinco_api.auth.mailer import CAPTURED
 from azinco_api.core.config import Settings
 from azinco_api.main import create_app
 from tests.conftest import TEST_FERNET_KEY
+from tests.credentials import TEST_PASSWORD
 from tests.db_helpers import DB_INTEGRATION
 
 pytestmark = [pytest.mark.integration, DB_INTEGRATION]
 
-PASSWORD = "Tea-in-Karachi-2026!"
+PASSWORD = TEST_PASSWORD
 
 
 @pytest.fixture

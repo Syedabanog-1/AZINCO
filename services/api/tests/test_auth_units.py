@@ -24,6 +24,7 @@ from azinco_api.auth.rbac import (
 from azinco_api.auth.tokens import hash_token, new_token
 from azinco_api.db.models import PlatformRole, TenantRole
 from tests.conftest import TEST_FERNET_KEY
+from tests.credentials import TEST_PASSWORD
 
 KEY = SecretStr(TEST_FERNET_KEY)
 
@@ -55,7 +56,7 @@ def test_password_policy_rejects(password: str, email: str) -> None:
 
 
 def test_password_policy_accepts_reasonable_password() -> None:
-    validate_password("Tea-in-Karachi-2026!", "owner@example.com")
+    validate_password(TEST_PASSWORD, "owner@example.com")
 
 
 # ------------------------------------------------------------------ tokens
