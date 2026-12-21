@@ -83,9 +83,9 @@ def test_check_postgres_with_fake_runner_all_good() -> None:
         if "alembic_version" in sql:
             return 0, "0001"
         if "pg_tables" in sql:
-            return 0, "8"
+            return 0, str(vs.APP_TABLES)
         if "relforcerowsecurity" in sql:
-            return 0, "5" if "'ledger'" in sql else "8"
+            return 0, str(vs.LEDGER_TABLES if "'ledger'" in sql else vs.APP_TABLES)
         if "FROM app.tenants" in sql:
             return 0, "0"
         if sql.startswith("CREATE TABLE"):

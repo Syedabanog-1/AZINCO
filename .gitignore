@@ -64,3 +64,11 @@ desktop.ini
 # ---- Logs ----
 *.log
 logs/
+
+# local diagnostics (PowerShell output captures)
+/migrate-output.txt
+/api-test-output.txt
+/db-version.txt
+/db-check.sql
+/db-check.txt
+/ledger-test-output.txt

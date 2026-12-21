@@ -79,10 +79,32 @@ class AccountIn(_Body):
     code: Annotated[str, Field(pattern=r"^[0-9A-Za-z][0-9A-Za-z.\-]{0,19}$")]
     name: Annotated[str, Field(min_length=1, max_length=200)]
     account_class: Literal[
-        "asset", "liability", "equity", "revenue", "cogs", "opex", "other", "tax"
+        "asset", "liability", "equity", "revenue", "cogs", "opex", "other", "tax", "clearing"
+    ]  # `clearing`: temporary control accounts, reclassified before reporting (ADR-0017)
+    is_suspense: bool = False
+    currency: Annotated[str, Field(pattern=r"^[A-Z]{3}$")] | None = None
+
+
+class AccountSpecIn(_Body):
+    code: Annotated[str, Field(pattern=r"^[0-9A-Za-z][0-9A-Za-z.\-]{0,19}$")]
+    name: Annotated[str, Field(min_length=1, max_length=200)]
+    account_class: Literal[
+        "asset", "liability", "equity", "revenue", "cogs", "opex", "other", "tax", "clearing"
     ]
     is_suspense: bool = False
     currency: Annotated[str, Field(pattern=r"^[A-Z]{3}$")] | None = None
+
+
+class AccountSyncIn(_Body):
+    """Create an entity's chart in one transaction; existing codes are kept (idempotent)."""
+
+    entity_id: uuid.UUID
+    accounts: Annotated[list[AccountSpecIn], Field(min_length=1, max_length=1000)]
+
+
+class AccountSyncOut(_Body):
+    created: list[str]
+    existing: list[str]
 
 
 class PeriodIn(_Body):
@@ -248,6 +270,25 @@ def create_app(
                 currency=body.currency,
             )
         )
+
+    @app.post(f"{base}/accounts/sync", dependencies=api_scope)
+    async def sync_accounts(body: AccountSyncIn, c: CallerDep, p: PoolDep) -> AccountSyncOut:
+        result = await service.sync_accounts(
+            p,
+            c,
+            entity_id=body.entity_id,
+            accounts=[
+                service.AccountSpec(
+                    code=a.code,
+                    name=a.name,
+                    account_class=a.account_class,
+                    is_suspense=a.is_suspense,
+                    currency=a.currency,
+                )
+                for a in body.accounts
+            ],
+        )
+        return AccountSyncOut(created=list(result.created), existing=list(result.existing))
 
     @app.post(f"{base}/periods", status_code=201, dependencies=api_scope)
     async def create_period(body: PeriodIn, c: CallerDep, p: PoolDep) -> Created:

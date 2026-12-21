@@ -6,10 +6,11 @@ import { type ReactNode, useEffect, useState } from "react";
 import { Logo } from "@/components/ui";
 import { apiCall, type Me } from "@/lib/auth/client";
 
-type NavItem = { href: string; label: string; soon?: boolean };
+type NavItem = { href: string; label: string; soon?: boolean; show?: (me: Me | null) => boolean };
 type NavGroup = { label: string; items: NavItem[]; visible: (me: Me | null) => boolean };
 
 const REVIEW_ROLES = new Set(["reviewer", "second_reviewer"]);
+const CLIENT_ROLES = new Set(["client_owner", "client_staff"]);
 
 /**
  * Navigation is filtered by role for clarity only. Access is enforced by the API (RBAC + RLS);
@@ -21,18 +22,73 @@ const GROUPS: NavGroup[] = [
     visible: () => true,
     items: [
       { href: "/dashboard", label: "Overview", soon: true },
+      {
+        href: "/kyc",
+        label: "Identity and acceptance",
+        show: (me) => !!me?.memberships.some((m) => CLIENT_ROLES.has(m.role)),
+      },
+      {
+        href: "/engagement",
+        label: "Engagement letter",
+        show: (me) => !!me?.memberships.some((m) => CLIENT_ROLES.has(m.role)),
+      },
+      {
+        href: "/tasks",
+        label: "Tasks",
+        show: (me) => !!me?.memberships.some((m) => CLIENT_ROLES.has(m.role)),
+      },
+      {
+        href: "/invoices",
+        label: "Invoices",
+        show: (me) => !!me?.memberships.some((m) => m.permissions.includes("invoice:read")),
+      },
+      {
+        href: "/documents",
+        label: "Documents",
+        show: (me) => !!me?.memberships.some((m) => m.permissions.includes("document:read")),
+      },
+      {
+        href: "/questions",
+        label: "Questions from reviewer",
+        show: (me) => !!me?.memberships.some((m) => CLIENT_ROLES.has(m.role)),
+      },
       { href: "/account", label: "Account and security" },
     ],
   },
   {
     label: "Review",
     visible: (me) => !!me?.memberships.some((m) => REVIEW_ROLES.has(m.role)),
-    items: [{ href: "/review", label: "Review queue", soon: true }],
+    items: [
+      { href: "/review", label: "Review queue" },
+      { href: "/review/licences", label: "My licences" },
+    ],
   },
   {
     label: "Platform",
-    visible: (me) => !!me?.platform_roles.includes("platform_admin"),
-    items: [{ href: "/admin", label: "Admin console", soon: true }],
+    visible: (me) => (me?.platform_permissions.length ?? 0) > 0,
+    items: [
+      {
+        href: "/admin",
+        label: "Admin console",
+        soon: true,
+        show: (me) => !!me?.platform_roles.includes("platform_admin"),
+      },
+      {
+        href: "/admin/clients",
+        label: "Clients and engagements",
+        show: (me) => !!me?.platform_permissions.includes("platform:engagements_manage"),
+      },
+      {
+        href: "/admin/payments",
+        label: "Payments",
+        show: (me) => !!me?.platform_permissions.includes("platform:payment_providers_manage"),
+      },
+      {
+        href: "/admin/licences",
+        label: "Reviewer licences",
+        show: (me) => !!me?.platform_permissions.includes("platform:reviewer_licences_manage"),
+      },
+    ],
   },
 ];
 
@@ -85,8 +141,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div key={g.label} className="shrink-0">
               <h2 className="px-2 font-sans text-xs font-semibold tracking-normal text-ink-faint">{g.label}</h2>
               <ul className="mt-1.5 flex gap-1 lg:flex-col">
-                {g.items.map((item) => {
-                  const active = pathname === item.href;
+                {g.items.filter((item) => !item.show || item.show(me)).map((item) => {
+                  const active =
+                    pathname === item.href ||
+                    (item.href === "/review" &&
+                      pathname.startsWith("/review/") &&
+                      !pathname.startsWith("/review/licences"));
                   return (
                     <li key={item.href}>
                       <Link

@@ -113,7 +113,7 @@ ID format: `FR-<MODULE>-<nn>`. These IDs are used in the Traceability Matrix (§
 ### M6 — Ledger & Bookkeeping (LED)
 | ID | Requirement | Label |
 |---|---|---|
-| FR-LED-01 | Tenant CoA from template ranges 1000–8000 + industry extensions | [Source] BS §6.2 |
+| FR-LED-01 | Tenant CoA from template ranges 1000–8000 + industry extensions. Template content: AZINCO master chart of accounts v1 (DEC-15, ADR-0017) — 5-digit codes in the same class order, 9xxxx memorandum (off-ledger) | [Source] BS §6.2; content DEC-15 |
 | FR-LED-02 | Categorisation: tenant rules & vendor history first, model only for the rest; one-line reason per decision | [Source] BS §8.1, §7.3(5) |
 | FR-LED-03 | Journal drafts are double-entry; DR = CR enforced by ledger service **and** database | [Source] BS §8.4 |
 | FR-LED-04 | Posted entries immutable; corrections only by reversal linked to original + re-post | [Source] BS §6.4(6), §8.4 |
@@ -331,7 +331,7 @@ Hard rules: no role can edit a posted entry; no agent can approve, file, move mo
 - Framework selectable per tenant/country (GAAP, IFRS, IFRS for SMEs, local), read from the Layer 1 pack — **never assumed**.
 - Method: accrual or cash, as agreed and applied consistently.
 - Principles: double entry, consistency, materiality, prudence, period matching, capital vs revenue separation.
-- CoA template 1000–8000 + industry extensions (retail, factory, mall/property, corporate).
+- CoA template 1000–8000 + industry extensions (retail, factory, mall/property, corporate). Content: AZINCO master chart of accounts v1 (DEC-15, ADR-0017).
 - Transaction rules, close checklist and accounting policies as in M6/M7.
 
 ### Initial packs — *indicative starting points only; Reviewer verifies the current framework for each client's entity type and size before use* [Source, BS §6.6]

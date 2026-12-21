@@ -31,7 +31,19 @@ x-api-env: &api-env
   S3_ACCESS_KEY: ${S3_ACCESS_KEY}
   S3_SECRET_KEY: ${S3_SECRET_KEY}
   S3_BUCKET_DOCUMENTS: ${S3_BUCKET_DOCUMENTS:-azinco-documents}
+  # Signed upload/download links are signed for the address the BROWSER uses (ADR-0019).
+  S3_PUBLIC_ENDPOINT: http://localhost:${S3_PORT:-9000}
+  S3_SSE: ${S3_SSE:-}
+  # Upload virus scan (Step 1.2): clamd on the internal network.
+  AZINCO_CLAMAV_HOST: clamav
   AZINCO_MFA_ENCRYPTION_KEY: ${AZINCO_MFA_ENCRYPTION_KEY}
+  # Ledger Service (internal network only); entity set-up creates the client's accounts there.
+  AZINCO_LEDGER_URL: http://ledger:8100
+  AZINCO_LEDGER_API_TOKEN: ${AZINCO_LEDGER_API_TOKEN}
+  # Payments [SANDBOX] (ADR-0027): mock Banking Channels webhook secret; Stripe test keys only.
+  AZINCO_PAYMENTS_MOCK_SECRET: ${AZINCO_PAYMENTS_MOCK_SECRET:-}
+  STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+  STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
   AZINCO_SESSION_TTL_MINUTES: ${AZINCO_SESSION_TTL_MINUTES:-60}
   AZINCO_SESSION_ABSOLUTE_HOURS: ${AZINCO_SESSION_ABSOLUTE_HOURS:-12}
   AZINCO_LOGIN_MAX_FAILURES: ${AZINCO_LOGIN_MAX_FAILURES:-5}
@@ -118,6 +130,9 @@ services:
       MINIO_ROOT_USER: ${S3_ACCESS_KEY:?set S3_ACCESS_KEY in .env}
       MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:?set S3_SECRET_KEY in .env}
       MINIO_BROWSER: "on"
+      # Browsers post uploads straight to storage with a signed form (ADR-0019): only the web
+      # app's origin may do so.
+      MINIO_API_CORS_ALLOW_ORIGIN: http://localhost:${WEB_PORT:-3000}
     volumes:
       - s3_data:/data
     ports:
@@ -212,6 +227,8 @@ services:
       <<: *api-depends
       mailpit:
         condition: service_healthy
+      ledger:
+        condition: service_healthy
     environment: *api-env
     ports:
       - "127.0.0.1:${API_PORT:-8000}:8000"
@@ -255,10 +272,17 @@ services:
       dockerfile: services/api/Dockerfile
       target: dev
     image: azinco-api:dev-test
-    depends_on: *api-depends
+    depends_on:
+      <<: *api-depends
+      # Document tests stream real files through ClamAV (EICAR must be quarantined).
+      clamav:
+        condition: service_healthy
     environment:
       <<: *api-env
       AZINCO_ENV: ci
+      # Inside Docker the tests reach storage by its service name, so links are signed for it.
+      S3_PUBLIC_ENDPOINT: http://storage:9000
+      AZINCO_INTEGRATION_STORAGE: "1"
       AZINCO_INTEGRATION: "1"
       AZINCO_INTEGRATION_DB: "1"
       AZINCO_DB_MIGRATOR_PASSWORD: ${AZINCO_DB_MIGRATOR_PASSWORD}

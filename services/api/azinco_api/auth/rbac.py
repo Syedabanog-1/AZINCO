@@ -38,6 +38,7 @@ class Permission(enum.StrEnum):
     JOURNAL_DRAFT = "journal:draft"
     JOURNAL_REVERSE = "journal:reverse"
     REVIEW_ITEM_DECIDE = "review:decide"
+    KYC_VERIFY = "kyc:verify"
     STATEMENT_APPROVE = "statement:approve"
     TAX_APPROVE = "tax:approve"
     PERIOD_LOCK = "period:lock"
@@ -53,6 +54,9 @@ class Permission(enum.StrEnum):
     PLATFORM_MODEL_REGISTRY_PROPOSE = "platform:model_registry_propose"
     PLATFORM_KILL_SWITCH = "platform:kill_switch"
     PLATFORM_AUDIT_READ = "platform:audit_read"
+    PLATFORM_REVIEWER_LICENCES_MANAGE = "platform:reviewer_licences_manage"
+    PLATFORM_POLICIES_MANAGE = "platform:policies_manage"
+    PLATFORM_ENGAGEMENTS_MANAGE = "platform:engagements_manage"
 
 
 P = Permission
@@ -102,6 +106,7 @@ TENANT_ROLE_PERMISSIONS: dict[TenantRole, frozenset[Permission]] = {
             P.JOURNAL_DRAFT,
             P.JOURNAL_REVERSE,
             P.REVIEW_ITEM_DECIDE,
+            P.KYC_VERIFY,
             P.STATEMENT_APPROVE,
             P.TAX_APPROVE,
             P.PERIOD_LOCK,
@@ -152,10 +157,15 @@ PLATFORM_ROLE_PERMISSIONS: dict[PlatformRole, frozenset[Permission]] = {
             P.PLATFORM_RULE_PACKS_MANAGE,
             P.PLATFORM_KILL_SWITCH,
             P.PLATFORM_AUDIT_READ,
+            P.PLATFORM_REVIEWER_LICENCES_MANAGE,
+            P.PLATFORM_POLICIES_MANAGE,
+            P.PLATFORM_ENGAGEMENTS_MANAGE,
         }
     ),
     PlatformRole.AI_ENGINEER: frozenset({P.PLATFORM_MODEL_REGISTRY_PROPOSE}),
-    PlatformRole.COMPLIANCE_OFFICER: frozenset({P.PLATFORM_AUDIT_READ}),
+    PlatformRole.COMPLIANCE_OFFICER: frozenset(
+        {P.PLATFORM_AUDIT_READ, P.PLATFORM_REVIEWER_LICENCES_MANAGE, P.PLATFORM_POLICIES_MANAGE}
+    ),
 }
 
 # Roles whose holders must use MFA (BS §12: "MFA for staff and Reviewers").
@@ -174,11 +184,16 @@ STEP_UP_PERMISSIONS = frozenset(
         P.STATEMENT_APPROVE,
         P.TAX_APPROVE,
         P.PERIOD_LOCK,
+        P.KYC_VERIFY,
         P.SECOND_REVIEW_APPROVE,
         P.PARTNER_COSIGN,
         P.JOURNAL_REVERSE,
         P.PLATFORM_PAYMENT_PROVIDERS_MANAGE,
         P.PLATFORM_KILL_SWITCH,
+        P.PLATFORM_REVIEWER_LICENCES_MANAGE,
+        P.PLATFORM_POLICIES_MANAGE,
+        P.PLATFORM_ENGAGEMENTS_MANAGE,
+        P.PLATFORM_PRICING_MANAGE,
     }
 )
 
