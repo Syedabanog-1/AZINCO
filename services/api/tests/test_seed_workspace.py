@@ -18,6 +18,7 @@ from azinco_api.db.session import create_session_factory
 from azinco_api.devtools.seed_workspace import SeedError, mock_name, seed_workspace
 from azinco_api.main import create_app
 from tests.conftest import TEST_FERNET_KEY, make_settings
+from tests.credentials import TEST_PASSWORD
 from tests.db_helpers import DB_INTEGRATION
 
 
@@ -62,7 +63,7 @@ def client(settings: Settings) -> Iterator[TestClient]:
 @DB_INTEGRATION
 def test_seeded_workspace_appears_for_the_user(client: TestClient, settings: Settings) -> None:
     email = f"seed-{uuid.uuid4().hex[:10]}@example.com"
-    pw = "Tea-in-Karachi-2026!"
+    pw = TEST_PASSWORD
     client.post("/api/v1/auth/register", json={"email": email, "password": pw, "display_name": "S"})
 
     with pytest.raises(SeedError, match="Verify the e-mail"):

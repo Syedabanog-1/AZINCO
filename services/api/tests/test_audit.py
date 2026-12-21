@@ -24,6 +24,7 @@ from azinco_api.auth.mailer import CAPTURED
 from azinco_api.core.config import Settings
 from azinco_api.main import create_app
 from tests.conftest import TEST_FERNET_KEY
+from tests.credentials import TEST_PASSWORD, WRONG_PASSWORD
 from tests.db_helpers import DB_INTEGRATION, connect, create_tenant, set_context
 
 pytestmark = [pytest.mark.integration, DB_INTEGRATION]
@@ -212,13 +213,13 @@ def client() -> Iterator[TestClient]:
 
 def _register_verify_login(c: TestClient) -> tuple[str, str]:
     email = f"audit-{uuid.uuid4().hex[:10]}@example.com"
-    pw = "Tea-in-Karachi-2026!"
+    pw = TEST_PASSWORD
     c.post("/api/v1/auth/register", json={"email": email, "password": pw, "display_name": "A"})
     mail = next(m for m in reversed(CAPTURED) if m.to == email)
     token = re.search(r"token=([A-Za-z0-9_\-]+)", mail.body)
     assert token
     c.post("/api/v1/auth/verify-email", json={"token": token.group(1)})
-    c.post("/api/v1/auth/login", json={"email": email, "password": "Wrong-pass-123!"})
+    c.post("/api/v1/auth/login", json={"email": email, "password": WRONG_PASSWORD})
     assert c.post("/api/v1/auth/login", json={"email": email, "password": pw}).status_code == 200
     return email, c.get("/api/v1/me").json()["id"]
 

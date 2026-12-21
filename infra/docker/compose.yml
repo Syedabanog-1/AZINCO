@@ -287,6 +287,8 @@ services:
       AZINCO_INTEGRATION_DB: "1"
       AZINCO_DB_MIGRATOR_PASSWORD: ${AZINCO_DB_MIGRATOR_PASSWORD}
       AZINCO_DB_READONLY_PASSWORD: ${AZINCO_DB_READONLY_PASSWORD}
+      # Password of the synthetic test users; empty means the tests make one per run.
+      AZINCO_TEST_USER_PASSWORD: ${AZINCO_TEST_USER_PASSWORD:-}
       # Ledger invariant tests run as the real Ledger Service role.
       AZINCO_DB_LEDGER_PASSWORD: ${AZINCO_DB_LEDGER_PASSWORD}
       # Used only by the negative test proving a privileged role is refused.

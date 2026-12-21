@@ -28,6 +28,7 @@ from azinco_api.ledger.client import (
 )
 from azinco_api.main import create_app
 from tests.conftest import TEST_FERNET_KEY
+from tests.credentials import TEST_PASSWORD
 from tests.db_helpers import DB_INTEGRATION
 from tests.ledger_fakes import FakeLedger
 from tests.test_onboarding import _csrf, _email, _register_and_login
@@ -65,7 +66,7 @@ def _onboarded(c: TestClient, *, sign: bool = True, select: bool = True) -> str:
     )
     assert r.status_code == 200, r.text
     tenant_id = str(r.json()["tenant_id"])
-    c.post("/api/v1/auth/login", json={"email": email, "password": "Tea-in-Karachi-2026!"})
+    c.post("/api/v1/auth/login", json={"email": email, "password": TEST_PASSWORD})
     r = c.post(
         "/api/v1/onboarding/profile",
         headers=_csrf(c),
