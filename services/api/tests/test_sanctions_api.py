@@ -128,9 +128,11 @@ def test_importer_supersedes_refuses_and_is_idempotent() -> None:
         tx = conn.transaction()
         await tx.start()
         try:
-            first = await import_list(conn, pack, "un_consolidated", UN_XML, "un.xml", "Test Suite")
+            # Other tests leave UN_XML itself active, so start from a file no test commits.
+            fresh = UN_XML.replace(b"2026-12-18T00", b"2026-12-17T00")
+            first = await import_list(conn, pack, "un_consolidated", fresh, "un.xml", "Test Suite")
             assert (first.entries, first.names, first.unchanged) == (2, 4, False)
-            again = await import_list(conn, pack, "un_consolidated", UN_XML, "un.xml", "Test")
+            again = await import_list(conn, pack, "un_consolidated", fresh, "un.xml", "Test")
             assert again.unchanged and again.import_id == first.import_id
             changed = UN_XML.replace(b"2026-12-18T00", b"2026-12-19T00")
             second = await import_list(conn, pack, "un_consolidated", changed, "un.xml", "Test")

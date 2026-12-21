@@ -25,12 +25,13 @@ from azinco_api.payments.providers import (
     verify_signature,
 )
 from azinco_api.payments.service import PaymentError, ReportLine, parse_report_csv, reconcile
+from tests.conftest import make_settings
 
 SECRET = "whsec_test_" + "x" * 24
 
 
 def _settings(**update: object) -> Settings:
-    return Settings().model_copy(update=update)
+    return make_settings().model_copy(update=update)
 
 
 def test_signature_is_verified_like_stripe_documents_it() -> None:
@@ -107,9 +108,7 @@ def test_stripe_checkout_completed_event_is_read() -> None:
 
 def test_live_stripe_keys_are_refused_in_phase_1() -> None:
     with pytest.raises(ValidationError, match="test-mode key"):
-        Settings.model_validate(
-            {**Settings().model_dump(by_alias=True), "STRIPE_SECRET_KEY": "sk_live_x"}
-        )
+        make_settings(stripe_secret_key=SecretStr("sk_live_x"))
 
 
 def test_cross_rates_and_converted_amounts() -> None:
