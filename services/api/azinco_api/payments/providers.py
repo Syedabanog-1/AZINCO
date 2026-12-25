@@ -269,7 +269,7 @@ class StripeProvider:
             "success_url": req.success_url,
             "cancel_url": req.cancel_url,
             "client_reference_id": str(req.checkout_id),
-            # New Stripe accounts enable Managed Payments by default, which requires a product tax_code.
+            # New Stripe accounts default Managed Payments ON, which needs a product tax_code.
             "managed_payments[enabled]": "false",
             "line_items[0][quantity]": "1",
             "line_items[0][price_data][currency]": req.currency.lower(),
