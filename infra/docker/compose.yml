@@ -264,6 +264,30 @@ services:
       - no-new-privileges:true
     logging: *default-logging
 
+  # ---------------------------------------------------------------- Stripe webhooks [SANDBOX]
+  # Not started by a plain `up`; use setup/run-stripe-sandbox.ps1. Stripe cannot reach localhost,
+  # so its official CLI receives this test account's events and forwards them, signed, to the API
+  # (ADR-0027). Its own log shows the signing secret: do not share that log.
+  stripe-cli:
+    profiles: ["stripe"]
+    image: ${STRIPE_CLI_IMAGE:-stripe/stripe-cli:latest@sha256:06cd14c5758daa6f7b5155b911a8d7b6c0499d069fdad5f3a05a6e4d11779585}
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      STRIPE_API_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_DEVICE_NAME: azinco-local
+    command:
+      - listen
+      - --events
+      - checkout.session.completed
+      - --forward-to
+      - http://api:8000/api/v1/payments/webhooks/stripe
+    security_opt:
+      - no-new-privileges:true
+    logging: *default-logging
+
   # Test runner (not started by `up`): docker compose ... --profile test run --rm api-test
   api-test:
     profiles: ["test"]
@@ -289,6 +313,9 @@ services:
       AZINCO_DB_READONLY_PASSWORD: ${AZINCO_DB_READONLY_PASSWORD}
       # Password of the synthetic test users; empty means the tests make one per run.
       AZINCO_TEST_USER_PASSWORD: ${AZINCO_TEST_USER_PASSWORD:-}
+      # Tests never use the developer's Stripe account, even when .env holds test keys.
+      STRIPE_SECRET_KEY: ""
+      STRIPE_WEBHOOK_SECRET: ""
       # Ledger invariant tests run as the real Ledger Service role.
       AZINCO_DB_LEDGER_PASSWORD: ${AZINCO_DB_LEDGER_PASSWORD}
       # Used only by the negative test proving a privileged role is refused.

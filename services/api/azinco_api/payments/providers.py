@@ -28,6 +28,9 @@ from typing import Any, Protocol
 import httpx
 
 from azinco_api.core.config import Settings
+from azinco_api.core.logging import get_logger
+
+log = get_logger("azinco.payments")
 
 SIGNATURE_TOLERANCE_SECONDS = 300
 CARD_CURRENCIES = frozenset({"USD", "GBP", "EUR", "PKR"})  # two-decimal currencies only
@@ -42,7 +45,15 @@ class WebhookRejectedError(ValueError):
 
 
 class ProviderUnavailableError(RuntimeError):
-    """The provider is not configured in this environment."""
+    """The provider is not configured, cannot be reached or refused the request.
+
+    The message is safe for clients. `reason` is the provider's own explanation: for logs and the
+    set-up check only, never for a client screen.
+    """
+
+    def __init__(self, message: str, reason: str | None = None) -> None:
+        super().__init__(message)
+        self.reason = reason
 
 
 @dataclass(frozen=True)
@@ -224,6 +235,15 @@ class MockBankingProvider:
 
 
 # ----------------------------------------------------------------------------- stripe
+def _stripe_reason(response: httpx.Response) -> str | None:
+    """Stripe's own error message, if the body has one."""
+    try:
+        message = response.json()["error"]["message"]
+    except (ValueError, KeyError, TypeError):
+        return None
+    return str(message)[:500]
+
+
 class StripeProvider:
     """[SANDBOX] Card payments through Stripe Checkout, test mode only (DEC-14)."""
 
@@ -249,6 +269,8 @@ class StripeProvider:
             "success_url": req.success_url,
             "cancel_url": req.cancel_url,
             "client_reference_id": str(req.checkout_id),
+            # New Stripe accounts enable Managed Payments by default, which requires a product tax_code.
+            "managed_payments[enabled]": "false",
             "line_items[0][quantity]": "1",
             "line_items[0][price_data][currency]": req.currency.lower(),
             "line_items[0][price_data][unit_amount]": str(minor),
@@ -257,18 +279,23 @@ class StripeProvider:
             "metadata[invoice_id]": str(req.invoice_id),
             "metadata[checkout_id]": str(req.checkout_id),
         }
-        async with httpx.AsyncClient(timeout=15) as client:
-            r = await client.post(
-                f"{self._api}/v1/checkout/sessions",
-                data=form,
-                headers={
-                    "Authorization": f"Bearer {self._key.get_secret_value()}",
-                    "Idempotency-Key": f"checkout-{req.checkout_id}",
-                },
-            )
+        try:
+            async with httpx.AsyncClient(timeout=15) as client:
+                r = await client.post(
+                    f"{self._api}/v1/checkout/sessions",
+                    data=form,
+                    headers={
+                        "Authorization": f"Bearer {self._key.get_secret_value()}",
+                        "Idempotency-Key": f"checkout-{req.checkout_id}",
+                    },
+                )
+        except httpx.HTTPError as exc:
+            raise ProviderUnavailableError("the card provider could not be reached") from exc
         if r.status_code >= 400:
+            reason = _stripe_reason(r)
+            log.warning("payment.provider_refused", http_status=r.status_code, reason=reason)
             raise ProviderUnavailableError(
-                f"the card provider refused the checkout ({r.status_code})"
+                f"the card provider refused the checkout ({r.status_code})", reason
             )
         session = r.json()
         url = session.get("url")
