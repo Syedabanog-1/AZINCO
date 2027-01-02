@@ -1740,3 +1740,128 @@ class SettlementRun(Base):
     status: Mapped[str] = mapped_column(Text, nullable=False)
     run_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"))
     run_at: Mapped[datetime] = _created_at()
+
+
+class FounderAccount(Base):
+    """The one designated Founder account (migration 0022). Written only by the schema owner."""
+
+    __tablename__ = "founder"
+    __table_args__ = (
+        UniqueConstraint("user_id", name="uq_founder_user"),
+        CheckConstraint("singleton", name="ck_founder_singleton"),
+        CheckConstraint("failed_codes >= 0", name="ck_founder_failed_codes"),
+    )
+
+    singleton: Mapped[bool] = mapped_column(Boolean, primary_key=True, server_default="true")
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
+    )
+    designated_at: Mapped[datetime] = _created_at()
+    failed_codes: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+    locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class FounderRecord(Base):
+    """Encrypted value only the Founder can read (migration 0022, ADR-0029)."""
+
+    __tablename__ = "founder_records"
+
+    kind: Mapped[str] = mapped_column(Text, primary_key=True)
+    ciphertext: Mapped[str] = mapped_column(Text, nullable=False)
+    updated_by: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
+    )
+    updated_at: Mapped[datetime] = _created_at()
+
+
+def _tenant_fk(column: str, table: str, name: str) -> ForeignKeyConstraint:
+    return ForeignKeyConstraint(
+        ["tenant_id", column],
+        [f"{SCHEMA}.{table}.tenant_id", f"{SCHEMA}.{table}.id"],
+        name=name,
+        ondelete="RESTRICT",
+    )
+
+
+class IngestionRun(Base):
+    """One document of one task, waiting for or read by the Ingestion Agent (migration 0023)."""
+
+    __tablename__ = "ingestion_runs"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "id", name="uq_ingestion_runs_tenant_id"),
+        UniqueConstraint("tenant_id", "task_id", "document_id", name="uq_ingestion_runs_document"),
+        _tenant_fk("task_id", "tasks", "fk_ingestion_runs_task"),
+        _tenant_fk("document_id", "documents", "fk_ingestion_runs_document"),
+        Index(
+            "ix_ingestion_runs_due",
+            "not_before",
+            postgresql_where=text("status IN ('queued', 'running')"),
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    tenant_id: Mapped[uuid.UUID] = mapped_column(nullable=False)
+    task_id: Mapped[uuid.UUID] = mapped_column(nullable=False)
+    document_id: Mapped[uuid.UUID] = mapped_column(nullable=False)
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default="queued")
+    attempts: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+    not_before: Mapped[datetime] = _created_at()
+    lease_token: Mapped[uuid.UUID | None] = mapped_column()
+    failure: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = _created_at()
+    updated_at: Mapped[datetime] = _created_at()
+
+
+class Extraction(Base):
+    """What the agent read from a document; never changed (migration 0023, ADR-0028)."""
+
+    __tablename__ = "extractions"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "id", name="uq_extractions_tenant_id"),
+        UniqueConstraint("run_id", name="uq_extractions_run"),
+        _tenant_fk("run_id", "ingestion_runs", "fk_extractions_run"),
+        _tenant_fk("document_id", "documents", "fk_extractions_document"),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    tenant_id: Mapped[uuid.UUID] = mapped_column(nullable=False)
+    run_id: Mapped[uuid.UUID] = mapped_column(nullable=False)
+    document_id: Mapped[uuid.UUID] = mapped_column(nullable=False)
+    document_sha256: Mapped[str] = mapped_column(CHAR(64), nullable=False)
+    idempotency_key: Mapped[str] = mapped_column(CHAR(64), nullable=False)
+    engine_id: Mapped[str] = mapped_column(Text, nullable=False)
+    engine_version: Mapped[str] = mapped_column(Text, nullable=False)
+    model: Mapped[str] = mapped_column(Text, nullable=False)
+    prompt_version: Mapped[str] = mapped_column(Text, nullable=False)
+    model_call_id: Mapped[uuid.UUID] = mapped_column(nullable=False)
+    pages: Mapped[int] = mapped_column(Integer, nullable=False)
+    doc_type: Mapped[str] = mapped_column(Text, nullable=False)
+    doc_type_confidence: Mapped[Decimal] = mapped_column(Numeric(5, 4), nullable=False)
+    flags: Mapped[list[object]] = mapped_column(JSONB, nullable=False)
+    created_at: Mapped[datetime] = _created_at()
+
+
+class ExtractionField(Base):
+    """One value with its evidence: source text, page and box (migration 0023; PI §5.3)."""
+
+    __tablename__ = "extraction_fields"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "id", name="uq_extraction_fields_tenant_id"),
+        UniqueConstraint("extraction_id", "path", name="uq_extraction_fields_path"),
+        _tenant_fk("extraction_id", "extractions", "fk_extraction_fields_extraction"),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    tenant_id: Mapped[uuid.UUID] = mapped_column(nullable=False)
+    extraction_id: Mapped[uuid.UUID] = mapped_column(nullable=False)
+    position: Mapped[int] = mapped_column(Integer, nullable=False)
+    path: Mapped[str] = mapped_column(Text, nullable=False)
+    value: Mapped[str] = mapped_column(Text, nullable=False)
+    reading: Mapped[str] = mapped_column(Text, nullable=False)
+    confidence: Mapped[Decimal | None] = mapped_column(Numeric(5, 4))
+    source_text: Mapped[str] = mapped_column(Text, nullable=False)
+    page: Mapped[int] = mapped_column(Integer, nullable=False)
+    bbox_x: Mapped[Decimal] = mapped_column(Numeric(9, 8), nullable=False)
+    bbox_y: Mapped[Decimal] = mapped_column(Numeric(9, 8), nullable=False)
+    bbox_w: Mapped[Decimal] = mapped_column(Numeric(9, 8), nullable=False)
+    bbox_h: Mapped[Decimal] = mapped_column(Numeric(9, 8), nullable=False)

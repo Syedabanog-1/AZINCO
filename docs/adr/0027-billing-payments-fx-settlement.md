@@ -36,7 +36,11 @@ Pending Advance → In Escrow (Work Active) and the settlement moves can happen,
    - **Banking Channels** — the domestic provider is chosen in back-office settings and never named
      to clients. Phase 1 uses `mock_banking` **[MOCK]/[SANDBOX]**.
    - **Card (processed by Stripe)** — Stripe Checkout in test mode only. Live keys (`sk_live_`) are
-     refused at start-up. Not yet tried against a real test account (GAP-PAY-05).
+     refused at start-up. A full test payment with a real Stripe test account passed on 2027-01-02
+     (GAP-PAY-05 closed): a [MOCK] client's USD 50.00 advance invoice was paid on Stripe's page, the
+     signed webhook marked it Paid, and the task moved to In Escrow (Work Active).
+     `setup/demo-stripe-payment.ps1` repeats this test on the local stack. Checkout sends
+     `managed_payments[enabled]=false`, because new Stripe accounts can have it on by default.
      Locally, the `stripe-cli` container (compose profile `stripe`) forwards signed webhooks;
      `setup/run-stripe-sandbox.ps1` sets it up and checks it (added 2026-12-25).
 4. **Webhooks** (`POST /api/v1/payments/webhooks/{provider}`, not behind the web proxy):
@@ -66,7 +70,7 @@ Pending Advance → In Escrow (Work Active) and the settlement moves can happen,
 |---|---|---|
 | GAP-PAY-02 | Refunds and disputes that move money need a person and a design | Founder + Reviewer of Record |
 | GAP-PAY-03 | Retainer cycle (amount, period, top-up) | Founder |
-| GAP-PAY-05 | Stripe test account and end-to-end test with real test keys | Technical Lead |
+| GAP-PAY-05 | **Closed 2027-01-02:** Stripe test account and end-to-end test with real test keys | Technical Lead |
 | GAP-PAY-06 | Real domestic Banking Channels provider contract and sandbox | Founder |
 | GAP-FX-01 | SBP M2M PDF importer and 17:00 PKT schedule | Technical Lead (Step 1.9) |
 

@@ -252,8 +252,10 @@ def check_ledger(stack: Stack) -> list[Result]:
 # sanctions_screening_results (0017); pep_records, client_acceptance_decisions (0018);
 # jurisdictions, engagements, engagement_signatures (0019); task_transitions, tasks,
 # task_state_history, task_checklist_items, task_documents, change_requests, quotes (0020);
-# fx_rates, payment_providers, invoices, checkouts, payments, webhook_events, settlement_runs (0021)
-APP_TABLES = 48
+# fx_rates, payment_providers, invoices, checkouts, payments, webhook_events,
+# settlement_runs (0021);
+# founder, founder_records (0022); ingestion_runs, extractions, extraction_fields (0023)
+APP_TABLES = 53
 LEDGER_TABLES = 5  # accounts, periods, journals, journal_lines, consumed_approvals
 
 

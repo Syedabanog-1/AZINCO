@@ -15,7 +15,9 @@ dependencies = [
   "psycopg[binary]>=3.2,<4",
   "psycopg-pool>=3.2,<4",
   "pyyaml>=6.0.2,<7",
-  "pillow>=13.0,<14",  # OCR trial renderer (synthetic documents only)
+  "pillow>=13.0,<14",  # page images for OCR; also the trial renderer
+  "pypdfium2>=5,<6",  # PDF pages to images (ingestion)
+  "boto3>=1.35,<2",  # object storage
 ]
 
 [project.optional-dependencies]
@@ -63,5 +65,5 @@ follow_untyped_imports = true
 
 [[tool.mypy.overrides]]
 # Optional `gcp` / `easyocr` / `paddle` extras; imported lazily by their OCR engines.
-module = ["google.*", "easyocr", "easyocr.*", "paddleocr", "paddleocr.*", "numpy", "numpy.*"]
+module = ["boto3", "botocore.*", "pypdfium2", "google.*", "easyocr", "easyocr.*", "paddleocr", "paddleocr.*", "numpy", "numpy.*"]
 ignore_missing_imports = true

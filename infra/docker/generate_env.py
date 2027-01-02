@@ -27,7 +27,7 @@ PLACEHOLDER = re.compile(r"^(?P<key>[A-Z0-9_]+)=change-me[^\s#]*(?P<rest>.*)$")
 URL_SAFE_ALNUM = {"REDIS_PASSWORD", "S3_ACCESS_KEY"}
 
 
-FERNET_KEYS = {"AZINCO_MFA_ENCRYPTION_KEY"}
+FERNET_KEYS = {"AZINCO_MFA_ENCRYPTION_KEY", "AZINCO_FOUNDER_DATA_KEY"}
 
 
 def new_secret(key: str) -> str:
