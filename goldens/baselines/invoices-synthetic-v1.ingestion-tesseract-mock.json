@@ -1,0 +1,47 @@
+{
+  "set_id": "invoices-synthetic",
+  "set_version": "v1",
+  "items_sha256": "e1b1c9d04b57e509c94fc89d29c4c9e8869dac870984f99aea3bbea732a7d5ef",
+  "created_at": "2027-01-02T07:14:07+00:00",
+  "engine": "tesseract:eng@tesseract 5.3.4",
+  "model": "[MOCK] extraction-fixture",
+  "prompt_version": "ingest-extract-v1",
+  "render_version": "render-v2",
+  "items": 100,
+  "statuses": {
+    "awaiting_review": 100
+  },
+  "field_accuracy": {
+    "overall": 0.996,
+    "adversarial": 1.0,
+    "clean": 1.0,
+    "noisy": 0.98
+  },
+  "evidence_share": 1.0,
+  "readings": {
+    "agreed": 499,
+    "model_only": 564
+  },
+  "flag_recall": {
+    "prompt_injection": 1.0,
+    "totals_mismatch": 1.0
+  },
+  "false_flags": {
+    "prompt_injection": 0,
+    "totals_mismatch": 2
+  },
+  "misses": [
+    {
+      "item": "inv-0074",
+      "field": "total",
+      "expected": "239838.76",
+      "got": null
+    },
+    {
+      "item": "inv-0076",
+      "field": "supplier",
+      "expected": "[MOCK] Juniper Water Board",
+      "got": "[MOCK] Juniper-Water Board"
+    }
+  ]
+}

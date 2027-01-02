@@ -105,7 +105,9 @@ try {
     }
 
     Section "Start"
-    $code = Invoke-Docker "start" 20 ($compose + @("up", "-d", "--no-build"))
+    # Only what a payment needs: web brings its own dependencies. The ingestion worker is left out,
+    # so a worker image that is not built yet cannot stop this.
+    $code = Invoke-Docker "start" 20 ($compose + @("up", "-d", "--no-build", "web", "clamav"))
     if ($code -ne 0) { throw "The stack did not start." }
     $code = Invoke-Docker "start-stripe-cli" 10 ($compose + @("--profile", "stripe", "up", "-d", "--no-build", "--force-recreate", "stripe-cli"))
     if ($code -ne 0) { throw "stripe-cli did not start." }

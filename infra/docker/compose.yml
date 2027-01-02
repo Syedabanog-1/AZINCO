@@ -37,6 +37,7 @@ x-api-env: &api-env
   # Upload virus scan (Step 1.2): clamd on the internal network.
   AZINCO_CLAMAV_HOST: clamav
   AZINCO_MFA_ENCRYPTION_KEY: ${AZINCO_MFA_ENCRYPTION_KEY}
+  AZINCO_FOUNDER_DATA_KEY: ${AZINCO_FOUNDER_DATA_KEY:-}
   # Ledger Service (internal network only); entity set-up creates the client's accounts there.
   AZINCO_LEDGER_URL: http://ledger:8100
   AZINCO_LEDGER_API_TOKEN: ${AZINCO_LEDGER_API_TOKEN}
@@ -240,6 +241,44 @@ services:
       - no-new-privileges:true
     logging: *default-logging
 
+  # ---------------------------------------------------------------- Ingestion worker (Step 1.8b)
+  # Reads documents of paid tasks. No port, no ledger access; the model is [MOCK] (ADR-0028).
+  worker:
+    build:
+      context: ../..
+      dockerfile: services/worker/Dockerfile
+      target: runtime
+    image: azinco-worker:dev
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      storage-init:
+        condition: service_completed_successfully
+    environment:
+      AZINCO_ENV: ${AZINCO_ENV:-local}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:-azinco}
+      AZINCO_DB_WORKER_PASSWORD: ${AZINCO_DB_WORKER_PASSWORD:?set in .env}
+      AZINCO_OCR_LANGS: ${AZINCO_OCR_LANGS:-eng}
+      S3_ENDPOINT: http://storage:9000
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${S3_SECRET_KEY}
+      S3_BUCKET_DOCUMENTS: ${S3_BUCKET_DOCUMENTS:-azinco-documents}
+      S3_SSE: ${S3_SSE:-}
+      S3_SSE_KMS_KEY_ID: ${S3_SSE_KMS_KEY_ID:-}
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    logging: *default-logging
+
   # ---------------------------------------------------------------- AZINCO web (Step 0.4)
   web:
     build:
@@ -319,6 +358,7 @@ services:
       # Ledger invariant tests run as the real Ledger Service role.
       AZINCO_DB_LEDGER_PASSWORD: ${AZINCO_DB_LEDGER_PASSWORD}
       # Used only by the negative test proving a privileged role is refused.
+      AZINCO_DB_WORKER_PASSWORD: ${AZINCO_DB_WORKER_PASSWORD}
       POSTGRES_SUPERUSER: ${POSTGRES_SUPERUSER}
       POSTGRES_SUPERUSER_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD}
     command:

@@ -63,6 +63,8 @@ export const PROXY_ALLOWED: readonly RegExp[] = [
   new RegExp(`^tenants\\/${UUID}\\/checkouts\\/${UUID}\\/sandbox-complete$`),
   /^platform\/payments$/,
   /^platform\/payments\/settlements$/,
+  // Company registration number: the designated Founder only (ADR-0029); 404 for everyone else.
+  /^platform\/founder\/company-registration(\/show)?$/,
   // Licence officers (platform:reviewer_licences_manage, step-up MFA).
   /^platform\/reviewer-licences$/,
   new RegExp(`^platform\\/reviewer-licences\\/${UUID}\\/(verify|revoke)$`),

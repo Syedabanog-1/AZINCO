@@ -100,6 +100,9 @@ class Settings(BaseSettings):
     login_max_failures: int = Field(default=5, alias="AZINCO_LOGIN_MAX_FAILURES", ge=3, le=20)
     login_lockout_minutes: int = Field(default=15, alias="AZINCO_LOGIN_LOCKOUT_MINUTES", ge=1)
     mfa_encryption_key: SecretStr | None = Field(default=None, alias="AZINCO_MFA_ENCRYPTION_KEY")
+    # 32 random bytes, urlsafe base64. Encrypts the Founder's records only (ADR-0029). Unset: those
+    # routes answer 503 and nothing else changes.
+    founder_data_key: SecretStr | None = Field(default=None, alias="AZINCO_FOUNDER_DATA_KEY")
     mfa_issuer: str = Field(default="AZINCO", alias="AZINCO_MFA_ISSUER")
     public_web_url: str = Field(default="http://localhost:3000", alias="AZINCO_PUBLIC_WEB_URL")
     mail_mode: str = Field(default="smtp", alias="AZINCO_MAIL_MODE", pattern="^(smtp|capture)$")
@@ -129,7 +132,11 @@ class Settings(BaseSettings):
     )
 
     @field_validator(
-        "payments_mock_secret", "stripe_secret_key", "stripe_webhook_secret", mode="before"
+        "payments_mock_secret",
+        "stripe_secret_key",
+        "stripe_webhook_secret",
+        "founder_data_key",
+        mode="before",
     )
     @classmethod
     def _blank_secret_is_unset(cls, value: object) -> object:
@@ -203,6 +210,8 @@ class Settings(BaseSettings):
         }
         if self.ledger_api_token is not None:
             secrets["AZINCO_LEDGER_API_TOKEN"] = self.ledger_api_token
+        if self.founder_data_key is not None:
+            secrets["AZINCO_FOUNDER_DATA_KEY"] = self.founder_data_key
         bad = [name for name, s in secrets.items() if _PLACEHOLDER_PREFIX in s.get_secret_value()]
         if bad:
             raise ValueError(f"placeholder secrets not allowed in {self.env}: {', '.join(bad)}")

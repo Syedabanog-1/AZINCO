@@ -32,6 +32,8 @@ describe("API proxy allow-list", () => {
     "tenants/0f1e2d3c-4b5a-6978-8a9b-0c1d2e3f4a5b/documents/1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
     "tenants/0f1e2d3c-4b5a-6978-8a9b-0c1d2e3f4a5b/documents/1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d/complete",
     "tenants/0f1e2d3c-4b5a-6978-8a9b-0c1d2e3f4a5b/documents/1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d/download-link",
+    "platform/founder/company-registration",
+    "platform/founder/company-registration/show",
     "platform/reviewer-licences",
     "platform/reviewer-licences/1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d/verify",
     "platform/reviewer-licences/1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d/revoke",

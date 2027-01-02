@@ -27,6 +27,20 @@ Agents call `ModelGateway.complete(ModelRequest, OutputModel)`, never a provider
 Proven by tests: a child process reaches the interrupt and is killed with `os._exit(1)`; a fresh
 process resumes from PostgreSQL and finishes **without calling the model again**.
 
+## Document Ingestion Agent (`azinco_worker.ingestion`, ADR-0028, Step 1.8)
+
+`gate → read_pages → extract → human_review`, one run per document. The gate refuses to read
+anything unless the task is in a processing state. The model (**[MOCK]** for now) proposes printed
+text; code finds it on the page, parses it and checks the arithmetic. Failures go to manual entry,
+and every document waits for a person.
+
+`python -m azinco_worker.ingestion.service` is the worker process (compose service `worker`): it
+claims queued documents, reads them and stores the extraction. Review screens follow in Step 1.8c.
+
+```
+python -m azinco_worker.ingestion goldens/sets/invoices-synthetic/v1 --out report.json
+```
+
 ## OCR trial harness (`azinco_worker.ocr`, ADR-0010, DEC-09)
 
 Renders synthetic golden-set documents (English, and Urdu in Naskh / Nastaliq) as page images,

@@ -23,6 +23,7 @@ from azinco_api.db.session import create_engine, create_session_factory
 from azinco_api.documents.router import router as documents_router
 from azinco_api.engagement.router import admin_router as engagement_admin_router
 from azinco_api.engagement.router import client_router as engagement_client_router
+from azinco_api.founder.router import router as founder_router
 from azinco_api.health.checks import ReadinessCheck, close_checks, default_checks, warm_up
 from azinco_api.health.router import router as health_router
 from azinco_api.kyc.acceptance import router as acceptance_router
@@ -94,6 +95,7 @@ def create_app(
     app.include_router(review_router)
     app.include_router(licences_router)
     app.include_router(policy_router)
+    app.include_router(founder_router)
     app.include_router(client_questions_router)
     app.include_router(documents_router)
     app.include_router(kyc_router)
