@@ -37,6 +37,8 @@ Pending Advance → In Escrow (Work Active) and the settlement moves can happen,
      to clients. Phase 1 uses `mock_banking` **[MOCK]/[SANDBOX]**.
    - **Card (processed by Stripe)** — Stripe Checkout in test mode only. Live keys (`sk_live_`) are
      refused at start-up. Not yet tried against a real test account (GAP-PAY-05).
+     Locally, the `stripe-cli` container (compose profile `stripe`) forwards signed webhooks;
+     `setup/run-stripe-sandbox.ps1` sets it up and checks it (added 2026-12-25).
 4. **Webhooks** (`POST /api/v1/payments/webhooks/{provider}`, not behind the web proxy):
    - signature checked (HMAC-SHA256 `t=…,v1=…`, 5-minute tolerance) before anything is read;
    - each event stored once by (provider, event id); a repeat returns 200 without a second payment;

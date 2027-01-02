@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import time
 import uuid
 from datetime import date
 from decimal import Decimal
 
+import httpx
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
@@ -17,7 +19,9 @@ from azinco_api.core.config import Settings
 from azinco_api.fx.rates import Conversion, cross
 from azinco_api.payments.providers import (
     DISPLAY,
+    CheckoutRequest,
     MockBankingProvider,
+    ProviderUnavailableError,
     StripeProvider,
     WebhookRejectedError,
     sign,
@@ -109,6 +113,61 @@ def test_stripe_checkout_completed_event_is_read() -> None:
 def test_live_stripe_keys_are_refused_in_phase_1() -> None:
     with pytest.raises(ValidationError, match="test-mode key"):
         make_settings(stripe_secret_key=SecretStr("sk_live_x"))
+
+
+def test_unreachable_card_provider_is_reported_as_unavailable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def no_network(*_: object, **__: object) -> httpx.Response:
+        raise httpx.ConnectError("no route")
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", no_network)
+    stripe = StripeProvider(_settings(stripe_secret_key=SecretStr("sk_test_abc")))
+    assert not stripe.configured()  # the webhook secret is missing
+    req = CheckoutRequest(
+        checkout_id=uuid.uuid4(),
+        tenant_id=uuid.uuid4(),
+        invoice_id=uuid.uuid4(),
+        invoice_number="INV-2026-00001",
+        amount=Decimal("1.00"),
+        currency="USD",
+        success_url="http://localhost:3000/",
+        cancel_url="http://localhost:3000/",
+    )
+    with pytest.raises(ProviderUnavailableError, match="could not be reached"):
+        asyncio.run(stripe.start(req))
+
+
+def test_stripe_refusal_keeps_the_reason_out_of_the_client_message(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    answers = [
+        httpx.Response(400, json={"error": {"message": "set a business name"}}),
+        httpx.Response(502, text="<html>"),
+    ]
+
+    async def refuse(*_: object, **__: object) -> httpx.Response:
+        return answers.pop(0)
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", refuse)
+    stripe = StripeProvider(_settings(stripe_secret_key=SecretStr("sk_test_abc")))
+    req = CheckoutRequest(
+        checkout_id=uuid.uuid4(),
+        tenant_id=uuid.uuid4(),
+        invoice_id=uuid.uuid4(),
+        invoice_number="INV-2026-00001",
+        amount=Decimal("1.00"),
+        currency="USD",
+        success_url="http://localhost:3000/",
+        cancel_url="http://localhost:3000/",
+    )
+    with pytest.raises(ProviderUnavailableError, match=r"\(400\)") as refused:
+        asyncio.run(stripe.start(req))
+    assert refused.value.reason == "set a business name"
+    assert "business" not in str(refused.value)
+    with pytest.raises(ProviderUnavailableError, match=r"\(502\)") as refused:
+        asyncio.run(stripe.start(req))
+    assert refused.value.reason is None
 
 
 def test_cross_rates_and_converted_amounts() -> None:

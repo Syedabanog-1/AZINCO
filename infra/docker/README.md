@@ -30,6 +30,14 @@ docker compose --env-file .env -f infra/docker/compose.yml down          # remov
 docker compose --env-file .env -f infra/docker/compose.yml down -v       # DELETE all local data (roles re-created on next up)
 ```
 
+## Card payments with Stripe test mode [SANDBOX]
+
+1. Put the test-mode `STRIPE_SECRET_KEY` (`sk_test_...`) in `.env`. Live keys are refused.
+2. Run `powershell -ExecutionPolicy Bypass -File .\setup\run-stripe-sandbox.ps1`. It stores the webhook
+   secret in `.env`, rebuilds the stack, starts `stripe-cli` (profile `stripe`) and checks the setup.
+3. A payment is recorded only while `stripe-cli` runs, because Stripe cannot reach `localhost` itself.
+   Stop it with `docker compose --env-file .env -f infra/docker/compose.yml stop stripe-cli`.
+
 ## Database roles (created once by `postgres/init/`)
 
 | Role | Purpose | Superuser | BYPASSRLS | Owns tables |
